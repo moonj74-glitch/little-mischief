@@ -1,0 +1,65 @@
+{
+  "completeBackup": {
+    "file": "downloaded-complete-backup.json",
+    "downloadName": "little-mischief-backup-2026-11-11.json",
+    "bytes": 447,
+    "sha256": "d81971ea0444dbb180903ab686f9676fd39d8fd11c341fbdfea4778f5a79323c",
+    "content": {
+      "game": "little-mischief",
+      "kind": "story-backup",
+      "format": 1,
+      "exportedAt": "2026-11-11T18:24:58.038Z",
+      "story": {
+        "step": 6,
+        "poster": true,
+        "rally": true,
+        "chant": "A bus for everybody! / No more last-bus blues!",
+        "slogan": "OUR TOWN, OUR RIDE",
+        "palette": "mint",
+        "training": 3,
+        "history": 1,
+        "crowd": "care",
+        "x": -12.676993299337719,
+        "z": 8.104877355923279,
+        "started": true
+      }
+    }
+  },
+  "partialBackup": {
+    "file": "downloaded-partial-backup.json",
+    "downloadName": "little-mischief-backup-2026-11-11.json",
+    "bytes": 386,
+    "sha256": "cd3dc74f4f441ae7e9987850d1ad5fa6e3573598454339af8191005b31c0ade9",
+    "content": {
+      "game": "little-mischief",
+      "kind": "story-backup",
+      "format": 1,
+      "exportedAt": "2026-11-11T18:24:24.233Z",
+      "story": {
+        "step": 3,
+        "poster": false,
+        "rally": false,
+        "chant": "",
+        "slogan": "",
+        "palette": "sunshine",
+        "training": 3,
+        "history": 1,
+        "crowd": "",
+        "x": 14.255862048990949,
+        "z": -7.2450475880627545,
+        "started": true
+      }
+    }
+  },
+  "livePosition": {
+    "storedBeforeDownload": {
+      "x": -11.92916062842646,
+      "z": 6.430272239390492
+    },
+    "inBackup": {
+      "x": -12.676993299337719,
+      "z": 8.104877355923279
+    },
+    "unitsApart": 1.8340000000000145
+  }
+}

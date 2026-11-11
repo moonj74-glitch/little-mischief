@@ -1,0 +1,124 @@
+commit ca77484cc42bc5b8e6f1f61311508404d482f224
+node v22.23.4 | playwright 1.63.0 | Google Chrome for Testing 153.0.8010.12  | Linux 6.18.44-fc-v378
+
+$ node --check dist/world.js
+exit 0
+
+$ node --check dist/game.js
+exit 0
+
+$ node tests/logic.cjs
+PASS character, renderer and first mission
+PASS interactive historical mural
+PASS three-step nonviolence rehearsal
+PASS original chant workshop and rhythm
+PASS interactive poster workshop
+PASS branching finale, safe exit, state persistence
+exit 0
+
+$ node tests/regression.cjs
+PASS mural stops and BRING THE LESSON HOME work when the panel itself carries data-history
+PASS notice board shows whichever of the three slogans the player printed
+PASS older and unusual saves: saved slogan restored, missing or unknown slogan falls back, no poster stays blank
+PASS starting a new story returns the board to NOTICE BOARD
+exit 0
+
+$ node tests/backup.cjs
+PASS validation accepts steps 0 to 6, keeps every durable field, defaults missing ones and copies only known fields
+PASS 57 refused files (malformed, wrong shape, wrong game, future version, bad types and ranges, oversize, unsafe properties, read failure) changed neither memory nor stored bytes
+PASS backups for steps 0 to 6 restore exactly: stored bytes, memory, quest, town flags and position; unknown properties are dropped
+PASS 6 legacy save shapes (fixtures) load, save, export and restore with defaults filled and the notice-board fallback kept
+PASS imported text is escaped in the preview and the ledger and never reaches the notice board unless it is a known slogan
+PASS download writes a small envelope (game, kind, format 1, date, story) with the LIVE position and changes nothing
+PASS cancelling at the confirmation, or closing the preview, keeps the current story and cancels the pending restore
+PASS choosing a new file invalidates the earlier preview and confirmation, including a slow earlier read
+PASS repeated imports each replace the story cleanly
+PASS restore persists first, then switches the live story; later autosave and pagehide save the restored story
+PASS a storage write failure during restore leaves stored bytes and the live story unchanged
+PASS 10 unreadable stored saves survive startup, play, autosave and pagehide byte for byte; only New Story or Restore replaces them
+PASS a storage read failure at startup blocks every write, keeps the stored story and still allows a backup download
+PASS an autosave write failure keeps the last good save, warns the player, and recovers when storage works again
+PASS loading and leaving without playing writes nothing
+PASS a second tab changing the story stops this tab’s autosave and pagehide save until reload or an explicit choice
+
+16 backup checks passed
+exit 0
+
+$ SLOGAN=2 node tests/journey.cjs
+PASS: fresh profile, title and start
+PASS: walked to Jax and joined the crew
+PASS: REGRESSION 1: three mural stops, then BRING THE LESSON HOME advances the quest with no page error
+PASS: safety rehearsal: one retry, three safe choices
+PASS: chant built and four beats tapped
+PASS: poster printed with slogan "NEIGHBORS OVER NONSENSE"
+PASS: Last Bus finale reached the safe ending
+PASS: Town Ledger shows 6/6 chapters, 3/3 skills, six checked entries, the slogan and the chant
+PASS: REGRESSION 2: the town notice board shows the slogan the player printed
+PASS: reload on the same address and profile keeps completed progress and the printed poster
+PASS: closing and reopening the browser with the same profile keeps completed progress and the printed poster
+PASS: zero uncaught page errors
+exit 0
+
+$ SLOGAN=1 node tests/journey.cjs
+PASS: fresh profile, title and start
+PASS: walked to Jax and joined the crew
+PASS: REGRESSION 1: three mural stops, then BRING THE LESSON HOME advances the quest with no page error
+PASS: safety rehearsal: one retry, three safe choices
+PASS: chant built and four beats tapped
+PASS: poster printed with slogan "OUR TOWN, OUR RIDE"
+PASS: Last Bus finale reached the safe ending
+PASS: Town Ledger shows 6/6 chapters, 3/3 skills, six checked entries, the slogan and the chant
+PASS: REGRESSION 2: the town notice board shows the slogan the player printed
+PASS: reload on the same address and profile keeps completed progress and the printed poster
+PASS: closing and reopening the browser with the same profile keeps completed progress and the printed poster
+PASS: zero uncaught page errors
+exit 0
+
+$ SLOGAN=0 node tests/journey.cjs
+PASS: fresh profile, title and start
+PASS: walked to Jax and joined the crew
+PASS: REGRESSION 1: three mural stops, then BRING THE LESSON HOME advances the quest with no page error
+PASS: safety rehearsal: one retry, three safe choices
+PASS: chant built and four beats tapped
+PASS: poster printed with slogan "LET THE BUS ROLL"
+PASS: Last Bus finale reached the safe ending
+PASS: Town Ledger shows 6/6 chapters, 3/3 skills, six checked entries, the slogan and the chant
+PASS: REGRESSION 2: the town notice board shows the slogan the player printed
+PASS: reload on the same address and profile keeps completed progress and the printed poster
+PASS: closing and reopening the browser with the same profile keeps completed progress and the printed poster
+PASS: zero uncaught page errors
+exit 0
+
+$ node tests/backup-journey.cjs
+PASS: played to the chant chapter with real controls and downloaded a part-way backup from the Town Ledger
+PASS: finished the story (slogan "OUR TOWN, OUR RIDE", mint ink, chant, safe ending) and downloaded the complete backup using only the keyboard
+PASS: the backup holds the live position, 1.83 units from the last autosave, and every durable field
+PASS: a brand-new browser profile restored the actual downloaded file through the file picker, using only the keyboard
+PASS: restored story matches the original: all 12 saved fields, position, quest, Town Ledger and the poster on the notice board
+PASS: reload keeps the restored story
+PASS: closing and reopening the browser keeps the restored story, and play carries on from it
+PASS: a part-way backup restored in a fresh profile resumes at the chant, which was then completed with real controls
+PASS: 8 bad files (fixtures) were refused in the browser and the story in progress was untouched
+PASS: cancelling at the confirmation keeps the current story
+PASS: choosing a different file replaces the preview, and the confirmation restores the newly chosen file
+PASS: three imports in a row each replaced the story cleanly
+PASS: a FOUNDATIONv11-shaped raw save (fixture) restores through the file picker and exports again with every field
+PASS: a forced storage write failure (fixture) during restore left the stored and live story unchanged
+PASS: a real second tab changed the story: the first tab stopped saving, warned the player, and reload picked up the saved story
+PASS: on a 390×844 touch-emulated screen the backup buttons fit, are tappable, and restore and download both work
+PASS: zero uncaught page errors in any profile
+exit 0
+
+$ node tests/smoke.cjs   (original script, unchanged; injects saves; run through a temporary /usr/bin/chromium link)
+PASS: title, art, start, and rendered town
+PASS: Jax introduction advances chapter
+PASS: historical archive reveal and progression
+PASS: nonviolence rehearsal, retry, three safe choices
+PASS: chant composer and four physical beat taps
+PASS: poster editor, live preview, placement state
+PASS: finale safe path, warning, replay, progress ledger
+PASS: phone viewport, touch controls, zero uncaught errors
+exit 0
+[1]+  Terminated              python3 -I -m http.server 8715 --bind 127.0.0.1 -d "$PWD/dist" > /dev/null 2>&1
+
+after: 0 changed or stray files in the repo
