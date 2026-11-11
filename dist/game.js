@@ -21,7 +21,7 @@
   const safeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const setNotice=(s,time=3000)=>{clearTimeout(toastTimer);$('toast').textContent=s;$('toast').classList.add('show');toastTimer=setTimeout(()=>$('toast').classList.remove('show'),time)};
   const save=()=>{try{const p=world.getPlayer();localStorage.setItem(SAVE,JSON.stringify({...state,x:p.x,z:p.z,started:hasStarted}))}catch(e){/* private browsing */}};
-  const update=()=>{const q=quests[Math.min(state.step,6)];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.rally=state.rally;save()};
+  const update=()=>{const q=quests[Math.min(state.step,6)];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.rally=state.rally;save()};
   const advance=(from,to)=>{if(state.step===from){state.step=to;update();setNotice(to===6?'Mischiefville noticed. The story continues.':'New chapter unlocked. Follow the golden marker.')}};
   const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';world.paused=true;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus()};
   const close=()=>{$('panelModal').classList.remove('visible');$('panelModal').classList.add('hidden');world.paused=false;sceneMode='';$('world').focus()};
@@ -111,7 +111,7 @@
   function pulse(freq=180){if(world.mute)return;try{const context=new (window.AudioContext||window.webkitAudioContext)(),osc=context.createOscillator(),gain=context.createGain();osc.type='triangle';osc.frequency.setValueAtTime(freq,context.currentTime);osc.frequency.exponentialRampToValueAtTime(82,context.currentTime+.14);gain.gain.setValueAtTime(.07,context.currentTime);gain.gain.exponentialRampToValueAtTime(.001,context.currentTime+.16);osc.connect(gain);gain.connect(context.destination);osc.start();osc.stop(context.currentTime+.18);osc.onended=()=>context.close()}catch(e){/* sound is optional */}}
   $('panelContent').addEventListener('change',e=>{if(e.target.matches('#slogan,#ink'))updatePoster()});
   $('panelContent').addEventListener('click',e=>{
-    const h=e.target.closest('[data-history]');if(h&&sceneMode==='history'){
+    const h=e.target.closest('.history-stop[data-history]');if(h&&sceneMode==='history'){
       const i=+h.dataset.history,cards=JSON.parse($('panelContent').dataset.history);historyCards.add(i);h.classList.add('visited');$('historyReveal').innerHTML=`<strong>${cards[i][0]} · ${cards[i][1]}</strong><p>${cards[i][2]}</p>`;if(historyCards.size===3)$('historyNext').innerHTML=button('history-done','BRING THE LESSON HOME','primary');return;
     }
     const b=e.target.closest('[data-act]');if(!b)return;
