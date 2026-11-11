@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#182e35">
+  <meta name="description" content="Little Mischief — a playful nonviolent adventure in Mischiefville.">
+  <title>Little Mischief · The Last Bus</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game" aria-label="Little Mischief playable prototype">
+    <canvas id="world" aria-label="Explorable Mischiefville town" tabindex="0"></canvas>
+    <div id="skyline"></div>
+
+    <header class="hud">
+      <div class="brand"><span class="asterisk">✳</span> LITTLE <strong>MISCHIEF</strong> <small>PHASE 1 · THE LAST BUS</small></div>
+      <div class="hud-actions">
+        <button id="soundToggle" class="circle-button" aria-label="Toggle sound" title="Toggle sound">♫</button>
+        <button id="journalButton" class="circle-button" aria-label="Open town ledger" title="Town ledger">▤</button>
+        <button id="helpButton" class="circle-button" aria-label="Show controls" title="Controls">?</button>
+      </div>
+    </header>
+
+    <div class="quest-wrap" id="questWrap"><div class="quest-label">YOUR NEXT LITTLE PROBLEM</div><div id="questText">Talk to Jax outside the bus stop.</div><div id="questHint">Follow the bouncing yellow marker.</div></div>
+    <div id="toast" aria-live="polite"></div>
+    <div id="interact" class="hidden"><span class="interact-key">E</span><div><strong id="interactLabel">Talk to Jax</strong><small id="interactSub">Press E or tap to interact</small></div></div>
+    <div class="world-caption" id="worldCaption">Mischiefville · Civic Square</div>
+
+    <div class="mobile-pad" aria-label="Movement and camera controls">
+      <div class="move-pad"><button data-move="up" aria-label="Walk forward">▲</button><div class="pad-mid"><button data-move="left" aria-label="Walk left">◀</button><button data-move="down" aria-label="Walk backward">▼</button><button data-move="right" aria-label="Walk right">▶</button></div></div>
+      <div class="look-pad"><button data-rotate="-1" aria-label="Rotate camera left">↶</button><button data-rotate="1" aria-label="Rotate camera right">↷</button><button id="mobileAction" aria-label="Interact">ACT</button></div>
+    </div>
+
+    <section class="modal visible" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="intro-art"><div class="intro-shade"></div><span class="intro-kicker">WELCOME TO MISCHIEFVILLE</span><h1 id="introTitle">A little trouble.<br><em>A lot of good.</em></h1><p>When the mayor cancels the last bus, your crew learns how much trouble a little music can make.</p><button class="primary" id="startButton">LET'S MAKE TROUBLE <span>→</span></button><span class="intro-footnote">A nonviolent, comedy-first playable prototype · about 10 minutes</span></div>
+    </section>
+
+    <section class="modal hidden" id="panelModal" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+      <div class="modal-card">
+        <button id="closePanel" class="close-button" aria-label="Close">×</button>
+        <div class="panel-eyebrow" id="panelEyebrow">THE NEST</div>
+        <h2 id="panelTitle">Panel</h2>
+        <div id="panelContent"></div>
+      </div>
+    </section>
+
+    <footer class="desktop-controls">WASD / arrows: walk <span>·</span> drag: look around <span>·</span> scroll: zoom <span>·</span> E: interact <span>·</span> Q/R: rotate</footer>
+  </main>
+  <script src="./world.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

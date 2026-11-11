@@ -1,0 +1,45 @@
+{
+  "project": "little-mischief",
+  "provenance": {
+    "version": "FOUNDATIONv11",
+    "accepted_archive_sha256": "24d66bd81fd2aab8449c74d46209944f14ddfd319afff5e83d0ca6ead89dbc26"
+  },
+  "files": [
+    {
+      "path": "dist/index.html",
+      "sha256": "b4b64861d1cb80d7a9babcf0fac7aef3059aa7a685e7093223f1bdc46b6c2c2f"
+    },
+    {
+      "path": "dist/style.css",
+      "sha256": "af0e8b29df779b8c3dd6f0152ce0253604d23bd251cf216ab7e00d19dd3fcc58"
+    },
+    {
+      "path": "dist/game.js",
+      "sha256": "4c138afe5ab997c6e0191302837fea059f0fabea969e797e642f7ef3c36ce514"
+    },
+    {
+      "path": "dist/assets/town-concept.png",
+      "sha256": "cb8e0a77bc707352b4c61fe1230326dd25a2edfc15eda95fd193d147f6f4850a"
+    },
+    {
+      "path": "dist/world.js",
+      "sha256": "71d54fb84741ec91418f637dafc60e555ec735020b590a539844fe76335f63a1"
+    },
+    {
+      "path": ".openai/hosting.json",
+      "sha256": "c4c91d5ced09678d071e6274bd8a29386a868ef2f5af0d4b1febc1feffbe2ce8"
+    },
+    {
+      "path": "README.md",
+      "sha256": "85cb7a46464e42da201e3468f83c0dea8e48598541c76b1510a3b6e8dadbddcb"
+    },
+    {
+      "path": "tests/smoke.cjs",
+      "sha256": "7784b989d32723e42e8a414a0ed997ede19c8a5e4c0e5b67e2481049c6639414"
+    },
+    {
+      "path": "tests/logic.cjs",
+      "sha256": "b82d846d8877567337cda1a69912296396e6746692bed27166e24f7caca4091c"
+    }
+  ]
+}
