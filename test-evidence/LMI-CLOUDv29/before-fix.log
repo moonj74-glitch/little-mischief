@@ -1,0 +1,10 @@
+$ node tests/ink.cjs   (new test, run against the unrepaired code at b8a51e8)
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: sunshine / LET THE BUS ROLL
++ actual - expected
++     '#bc594f'
+-     '#ffce76'
+
+$ node tests/ink-journey.cjs   (new test, run against the unrepaired code at b8a51e8)
+PASS: played to the poster chapter with real controls and downloaded a backup there
+AssertionError [ERR_ASSERTION]: "NEIGHBORS OVER NONSENSE" on the notice board is written in #ffce76 in town; the game used #1e3439 and #bc594f

@@ -1,0 +1,20 @@
+{
+  "game": "little-mischief",
+  "kind": "story-backup",
+  "format": 1,
+  "exportedAt": "2026-11-11T19:19:33.110Z",
+  "story": {
+    "step": 5,
+    "poster": true,
+    "rally": false,
+    "chant": "A bus for everybody! / No more last-bus blues!",
+    "slogan": "NEIGHBORS OVER NONSENSE",
+    "palette": "coral",
+    "training": 3,
+    "history": 1,
+    "crowd": "",
+    "x": -12.065255051714189,
+    "z": 6.534005417711752,
+    "started": true
+  }
+}
