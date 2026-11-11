@@ -1,3 +1,63 @@
+/* LITTLE MISCHIEF — story save format, validation and backup files.
+ * Pure helpers: no DOM and no storage access, so tests can call them directly.
+ * The save format is unchanged from FOUNDATIONv11. The backup file wraps one save in a small envelope.
+ */
+window.MischiefSave=(()=>{
+  'use strict';
+  const GAME='little-mischief',KIND='story-backup',FORMAT=1,MAX_BYTES=65536;
+  const fresh=()=>({step:0,poster:false,rally:false,chant:'',slogan:'',palette:'sunshine',training:0,history:0,crowd:'',x:1,z:5,started:false});
+  const FIELDS=Object.keys(fresh());
+  const UNSAFE=['__proto__','constructor','prototype'];
+  const isObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+  const fail=(reason,field)=>({ok:false,reason,field:field||''});
+  const whole=(lo,hi)=>v=>Number.isInteger(v)&&v>=lo&&v<=hi;
+  const flag=v=>typeof v==='boolean';
+  const text=max=>v=>typeof v==='string'&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v);
+  const oneOf=list=>v=>typeof v==='string'&&list.includes(v);
+  const coordinate=v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1000;
+  const RULES={step:whole(0,6),poster:flag,rally:flag,chant:text(200),slogan:text(80),palette:oneOf(['sunshine','mint','coral']),
+    training:whole(0,3),history:whole(0,1),crowd:oneOf(['','care','regroup']),x:coordinate,z:coordinate,started:flag};
+  // Checks one saved story and copies only the known fields. Older saves may leave optional fields out.
+  // canStand(x,z) is optional and lets the town reject a position outside the map or inside a building.
+  function readStory(raw,canStand){
+    if(!isObject(raw))return fail('shape');
+    for(const k of UNSAFE)if(own(raw,k))return fail('unsafe');
+    if(!own(raw,'step'))return fail('shape');
+    const story=fresh();
+    for(const k of FIELDS){
+      if(!own(raw,k))continue;
+      if(!RULES[k](raw[k]))return fail('field',k);
+      story[k]=raw[k];
+    }
+    if(canStand&&!canStand(story.x,story.z))return fail('field','position');
+    return {ok:true,story};
+  }
+  // Reads the whole text of a chosen file. Accepts a backup envelope, or a raw save copied from an older build.
+  function parseBackup(fileText,canStand){
+    if(typeof fileText!=='string')return fail('read');
+    if(fileText.length>MAX_BYTES)return fail('size');
+    let data;try{data=JSON.parse(fileText.replace(/^﻿/,''))}catch(e){return fail('json')}
+    if(!isObject(data))return fail('shape');
+    for(const k of UNSAFE)if(own(data,k))return fail('unsafe');
+    if(!['game','kind','format','story'].some(k=>own(data,k))){
+      const legacy=readStory(data,canStand);
+      return legacy.ok?{ok:true,story:legacy.story,exportedAt:'',legacy:true}:legacy;
+    }
+    if(data.game!==GAME||data.kind!==KIND)return fail('game');
+    if(!Number.isInteger(data.format)||data.format<1)return fail('format');
+    if(data.format>FORMAT)return fail('newer');
+    const result=readStory(data.story,canStand);if(!result.ok)return result;
+    const stamp=data.exportedAt;
+    const exportedAt=typeof stamp==='string'&&stamp.length<=40&&Number.isFinite(Date.parse(stamp))?stamp:'';
+    return {ok:true,story:result.story,exportedAt,legacy:false};
+  }
+  const ordered=story=>{const copy={};for(const k of FIELDS)copy[k]=story[k];return copy};
+  const serialize=story=>JSON.stringify(ordered(story));
+  const makeBackup=(story,when)=>JSON.stringify({game:GAME,kind:KIND,format:FORMAT,exportedAt:when.toISOString(),story:ordered(story)},null,2)+'\n';
+  return {GAME,KIND,FORMAT,MAX_BYTES,FIELDS,fresh,readStory,parseBackup,serialize,makeBackup};
+})();
+
 /* LITTLE MISCHIEF — Phase 1 playable vertical slice. All names and audio original.
  * This is a fictional town; the Freedom Riders history is nonfiction and sourced.
  */
@@ -6,8 +66,14 @@
   const $=id=>document.getElementById(id);
   const world=new window.MischiefWorld($('world'));
   const SAVE='little-mischief-foundation-v11';
-  const initial=()=>({step:0,poster:false,rally:false,chant:'',slogan:'',palette:'sunshine',training:0,history:0,crowd:'',x:1,z:5,started:false});
+  const Save=window.MischiefSave;
+  const initial=Save.fresh;
+  const canStand=(x,z)=>world.canStand(x,z);
   let state=initial(),toastTimer=null,sceneMode='',beatCount=0,historyCards=new Set(),trainingRound=0,trainingResponses=[],songPieces=[],hasStarted=false;
+  // Save safety. lastRaw is the exact text this tab last read from or wrote to storage.
+  // saveHold stops every automatic save: 'unreadable' (stored story could not be understood), 'unavailable'
+  // (storage could not be read) or 'conflict' (another tab changed the story). Only a player decision clears it.
+  let lastRaw=null,saveHold='',heldRaw=null,saveTrouble=false,pendingImport=null,importToken=0;
   const quests=[
     ['Meet Jax at the square','Follow the glowing marker to the blue-jacketed neighbor.'],
     ['Investigate the history mural','See how the Freedom Riders confronted segregation in 1961.'],
@@ -20,11 +86,31 @@
   const source='https://www.nps.gov/frri/learn/historyculture.htm';
   const safeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const setNotice=(s,time=3000)=>{clearTimeout(toastTimer);$('toast').textContent=s;$('toast').classList.add('show');toastTimer=setTimeout(()=>$('toast').classList.remove('show'),time)};
-  const save=()=>{try{const p=world.getPlayer();localStorage.setItem(SAVE,JSON.stringify({...state,x:p.x,z:p.z,started:hasStarted}))}catch(e){/* private browsing */}};
+  const snapshot=()=>{const p=world.getPlayer();return {...state,x:p.x,z:p.z,started:hasStarted||state.started}};
+  const readRaw=()=>{try{return {ok:true,raw:localStorage.getItem(SAVE)}}catch(e){return {ok:false,raw:null}}};
+  // Writes only while storage still holds what this tab last saw, unless the player chose to replace it.
+  // Returns '' on success, or 'read', 'write' or 'conflict'. A failed write leaves the stored story as it was.
+  function persist(raw,replace){
+    const now=readRaw();if(!now.ok)return 'read';
+    if(!replace&&now.raw!==lastRaw)return 'conflict';
+    if(now.raw!==raw){
+      try{localStorage.setItem(SAVE,raw)}catch(e){return 'write'}
+      const check=readRaw();if(!check.ok||check.raw!==raw)return 'write';
+    }
+    lastRaw=raw;return '';
+  }
+  function holdSaves(kind){saveHold=kind;if(kind==='conflict'){setNotice('This story changed in another tab. This tab has stopped saving.',7000);if(hasStarted&&!world.paused)saveHelp()}}
+  function save(){
+    if(saveHold)return;
+    const problem=persist(Save.serialize(snapshot()));
+    if(problem==='conflict'){holdSaves('conflict');return}
+    if(problem){if(!saveTrouble){saveTrouble=true;setNotice('This browser could not save your progress. Open the Town Ledger to download a backup.',7000)}return}
+    saveTrouble=false;
+  }
   const update=()=>{const q=quests[Math.min(state.step,6)];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.rally=state.rally;save()};
   const advance=(from,to)=>{if(state.step===from){state.step=to;update();setNotice(to===6?'Mischiefville noticed. The story continues.':'New chapter unlocked. Follow the golden marker.')}};
-  const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';world.paused=true;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus()};
-  const close=()=>{$('panelModal').classList.remove('visible');$('panelModal').classList.add('hidden');world.paused=false;sceneMode='';$('world').focus()};
+  const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus()};
+  const close=()=>{pendingImport=null;$('panelModal').classList.remove('visible');$('panelModal').classList.add('hidden');world.paused=false;sceneMode='';$('world').focus()};
   const button=(action,label,cls='choice')=>`<button class="${cls}" data-act="${action}">${label}</button>`;
   const art=(icon,css='')=>`<div class="story-art ${css}" aria-hidden="true">${icon}</div>`;
   const finish=(what,copy)=>`<div class="result"><div class="result-check" aria-hidden="true">✳</div><h3>${what}</h3><p>${copy}</p>${button('close','BACK TO THE TOWN','primary')}</div>`;
@@ -73,7 +159,92 @@
     ['Regrouped safely at the bus',state.rally,state.rally?'A movement is bigger than a single gathering.':'The neighborhood waits.']
   ];
   open('THE TOWN LEDGER · PROGRESS','The things you changed',
-    `<div class="ledger-grid"><div class="ledger-stat"><small>STORY CHAPTER</small><strong>${Math.min(state.step+1,6)} / 6</strong></div><div class="ledger-stat"><small>NONVIOLENT SKILLS</small><strong>${state.training?3:0} / 3</strong></div></div>${lines.map(l=>`<div class="ledger-entry"><strong>${l[1]?'✓':'○'} ${l[0]}</strong><div>${safeText(l[2])}</div></div>`).join('')}<p class="small-note">Save is stored locally on this device. The game does not collect information about you.</p><div class="choices">${button('close','BACK TO MISCHIEFVILLE','primary')}${button('reset-confirm','START A NEW STORY','secondary')}</div>`, 'ledger')}
+    `<div class="ledger-grid"><div class="ledger-stat"><small>STORY CHAPTER</small><strong>${Math.min(state.step+1,6)} / 6</strong></div><div class="ledger-stat"><small>NONVIOLENT SKILLS</small><strong>${state.training?3:0} / 3</strong></div></div>${lines.map(l=>`<div class="ledger-entry"><strong>${l[1]?'✓':'○'} ${l[0]}</strong><div>${safeText(l[2])}</div></div>`).join('')}${saveAlert()}${backupBox()}<p class="small-note">Save is stored locally on this device. The game does not collect information about you.</p><div class="choices">${button('close','BACK TO MISCHIEFVILLE','primary')}${button('reset-confirm','START A NEW STORY','secondary')}</div>`, 'ledger')}
+  // ---- Backup and restore -------------------------------------------------------------------
+  const panelStatus=msg=>{const el=$('panelStatus');if(el)el.textContent=msg};
+  const statusLine=()=>'<p id="panelStatus" class="panel-status" role="status" aria-live="polite"></p>';
+  const chapterOf=story=>`${Math.min(story.step+1,6)} / 6`;
+  const ALERTS={
+    unreadable:['This browser’s saved story could not be read','It has not been changed or deleted, and this visit is not being saved over it.'],
+    unavailable:['This browser is not letting Little Mischief save','You can keep playing, but progress will be lost when you leave unless you download a backup.'],
+    conflict:['This story changed in another tab','This tab has stopped saving so it cannot overwrite the other one.'],
+    write:['Your latest progress could not be saved','The last successful save is still stored. Download a backup to keep what you have done since.']
+  };
+  const saveAlert=()=>{const a=ALERTS[saveHold||(saveTrouble?'write':'')];return a?`<div class="save-alert" role="alert"><strong>${a[0]}</strong><div>${a[1]}</div><div class="choices">${button('save-help','WHAT CAN I DO?','secondary')}</div></div>`:''};
+  const backupBox=()=>`<div class="backup-box"><strong>Keep your story safe</strong><p>Your progress is saved only in this browser on this device. A backup file lets you move your story to another browser or device, or keep a spare copy.</p><div class="choices">${button('backup-download','DOWNLOAD BACKUP','secondary')}${button('backup-restore','RESTORE BACKUP','secondary')}</div>${statusLine()}</div>`;
+  function saveHelp(){
+    const kind=saveHold||(saveTrouble?'write':'');
+    if(!kind){ledger();return}
+    const a=ALERTS[kind],download=button('backup-download',kind==='conflict'?'DOWNLOAD THIS TAB’S STORY AS A BACKUP':'DOWNLOAD A BACKUP OF THIS VISIT','secondary');
+    const choices={
+      unreadable:button('save-raw-download','DOWNLOAD THE UNREADABLE SAVE','secondary')+button('backup-restore','RESTORE A BACKUP','secondary')+button('reset-confirm','START A NEW STORY','secondary')+button('close','LOOK AROUND WITHOUT SAVING','primary'),
+      unavailable:download+button('close','KEEP PLAYING WITHOUT SAVING','primary'),
+      conflict:button('save-reload','RELOAD AND USE THE SAVED STORY','primary')+download+button('save-keep','KEEP THIS TAB’S STORY INSTEAD','danger secondary'),
+      write:download+button('close','BACK TO MISCHIEFVILLE','primary')
+    }[kind];
+    const more={
+      unreadable:'Nothing is lost yet. You can download the unreadable save to keep it, restore a backup file, or start a new story. Until you choose, nothing you do on this visit is saved.',
+      unavailable:'This can happen in private browsing or when site storage is turned off. A backup file is the only way to keep this visit.',
+      conflict:'Little Mischief keeps one story per browser. Reload to carry on from the story the other tab saved, or choose to keep this tab’s story instead, which replaces the other one.',
+      write:'The browser may be out of storage space. The game will keep trying. A backup file keeps your story safe in the meantime.'
+    }[kind];
+    open('SAVING · YOUR STORY',a[0],`<p>${a[1]}</p><p>${more}</p><div class="choices">${choices}</div>${statusLine()}`,'save-help');
+  }
+  function downloadFile(name,content,type){
+    try{const url=URL.createObjectURL(new Blob([content],{type})),link=$('backupLink');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);return true}catch(e){return false}
+  }
+  function downloadBackup(){
+    const now=new Date(),name=`little-mischief-backup-${now.toISOString().slice(0,10)}.json`;
+    panelStatus(downloadFile(name,Save.makeBackup(snapshot(),now),'application/json')?`Backup file created: ${name}. Keep it somewhere safe.`:'This browser could not create the backup file.');
+  }
+  // The file chooser is opened by the player's own click or key press. Nothing changes until they confirm.
+  function chooseBackup(){const input=$('backupFile');input.value='';input.click()}
+  const IMPORT_PROBLEMS={
+    size:'That file is too big to be a Little Mischief backup.',
+    read:'The browser could not read that file.',
+    json:'That file is not a Little Mischief backup, or it has been damaged.',
+    shape:'That file is not a Little Mischief story backup.',
+    game:'That file is not a Little Mischief story backup.',
+    format:'That file is not a Little Mischief story backup.',
+    newer:'That backup was made by a newer version of Little Mischief. Update the game, then try again.',
+    unsafe:'That file contains something a backup should never contain, so it was refused.',
+    field:'Part of that backup is damaged or not allowed'
+  };
+  function importProblem(result){
+    pendingImport=null;
+    const why=IMPORT_PROBLEMS[result.reason]||IMPORT_PROBLEMS.shape;
+    open('TOWN LEDGER · RESTORE A BACKUP','That file can’t be restored',`<p id="importProblem">${why}${result.reason==='field'&&result.field?` (${safeText(result.field)}).`:''}</p><p>Your current story has not been changed.</p><div class="choices">${button('backup-restore','CHOOSE A DIFFERENT FILE','secondary')}${button('journal','BACK TO THE TOWN LEDGER','primary')}</div>`,'restore-problem');
+  }
+  function importPreview(){
+    const p=pendingImport,s=p.story,when=p.exportedAt?new Date(p.exportedAt).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'';
+    const row=(label,value)=>`<div class="ledger-entry"><strong>${label}</strong><div>${safeText(value)}</div></div>`;
+    open('TOWN LEDGER · RESTORE A BACKUP','Replace your current story?',
+      `<p>This backup file was read and checked. Nothing has changed yet.</p><div class="ledger-grid"><div class="ledger-stat"><small>BACKUP CHAPTER</small><strong id="backupChapter">${chapterOf(s)}</strong></div><div class="ledger-stat"><small>YOUR CURRENT CHAPTER</small><strong id="currentChapter">${chapterOf(state)}</strong></div></div>${row('Next in the backup',quests[s.step][0])}${row('Chant in the backup',s.chant||'None yet')}${row('Poster in the backup',s.poster?(s.slogan||'Printed'):'None yet')}${when?row('Backup made',when):''}${p.legacy?row('File type','A save copied from an earlier build'):''}<p><strong>Restoring replaces the story saved in this browser, and it cannot be undone.</strong> To keep your current story, download a backup of it first.</p><div class="choices">${button('backup-confirm:'+p.token,'REPLACE MY STORY WITH THIS BACKUP','danger secondary')}${button('backup-download','DOWNLOAD MY CURRENT STORY FIRST','secondary')}${button('backup-restore','CHOOSE A DIFFERENT FILE','secondary')}${button('journal','KEEP MY CURRENT STORY','primary')}</div>${statusLine()}`,'restore-preview');
+  }
+  $('backupFile').addEventListener('change',()=>{
+    const input=$('backupFile'),file=input.files&&input.files[0];if(!file)return;
+    const token=++importToken;pendingImport=null; // a newly chosen file cancels any earlier preview
+    if(file.size>Save.MAX_BYTES){importProblem({reason:'size'});return}
+    let reader;try{reader=new FileReader()}catch(e){importProblem({reason:'read'});return}
+    reader.onload=()=>{
+      if(token!==importToken)return;
+      const result=Save.parseBackup(typeof reader.result==='string'?reader.result:null,canStand);
+      if(!result.ok){importProblem(result);return}
+      pendingImport={token,story:result.story,exportedAt:result.exportedAt,legacy:result.legacy};importPreview();
+    };
+    reader.onerror=()=>{if(token===importToken)importProblem({reason:'read'})};
+    try{reader.readAsText(file)}catch(e){importProblem({reason:'read'})}
+  });
+  // The restored story is saved first. The live game only switches over once that save has succeeded.
+  function restoreConfirmed(token){
+    const p=pendingImport;pendingImport=null;
+    if(!p||p.token!==token){ledger();panelStatus('Choose the backup file again.');return}
+    const problem=persist(Save.serialize(p.story),true);
+    if(problem){open('TOWN LEDGER · RESTORE A BACKUP','The backup could not be saved here',`<p>${problem==='read'?'This browser is not letting Little Mischief read its saved story, so the backup cannot be restored here.':'This browser could not save the restored story. It may be out of storage space.'}</p><p>Your current story has not been changed.</p><div class="choices">${button('journal','BACK TO THE TOWN LEDGER','primary')}</div>`,'restore-problem');return}
+    saveHold='';heldRaw=null;saveTrouble=false;
+    state=p.story;world.setState(state);update();
+    open('TOWN LEDGER · STORY RESTORED','Your story is back',`${art('🗂️')}<p>The backup is now the story saved in this browser. You are at chapter ${chapterOf(state)}.</p><div class="dialogue-line">Next: ${safeText(quests[state.step][0])}</div><div class="choices">${button('journal','SEE YOUR TOWN LEDGER','primary')}${button('close','BACK TO MISCHIEFVILLE','secondary')}</div>`,'restored');
+  }
   function guide(){open('HOW TO PLAY · ACCESSIBILITY','Your town, your pace',
     `${art('🧭')}<p>Explore anywhere. Follow the yellow marker for the main story. Workshops teach before the finale asks you to act.</p><div class="ledger-entry"><strong>Keyboard</strong><div>WASD or arrow keys: walk · Drag: rotate view · Q / R: rotate · Scroll: zoom · E: interact</div></div><div class="ledger-entry"><strong>Phone / tablet</strong><div>Use the arrows to walk, curved arrows to turn, and ACT near a person or sign. Drag the view to look around.</div></div><div class="ledger-entry"><strong>Comfort</strong><div>No countdowns, combat, punishment for mistakes, or required sound. You can close any panel and come back.</div></div><div class="choices">${button('close','GOT IT','primary')}</div>`, 'guide')}
   function ambient(id,p){const lines={
@@ -104,7 +275,7 @@
   world.onInteract=interact;
   let lastNearby='';world.onNearby=p=>{let el=$('interact');if(p){const name=p.name||p.id;el.classList.remove('hidden');$('interactLabel').textContent=p.id==='jax'?'Talk to Jax':name;if(lastNearby!==p.id){lastNearby=p.id;el.setAttribute('aria-label','Interact with '+name)}}else{lastNearby='';el.classList.add('hidden')}};
   $('interact').addEventListener('click',()=>world.tryInteract());$('mobileAction').addEventListener('click',()=>world.tryInteract());
-  $('startButton').addEventListener('click',()=>{hasStarted=true;world.started=true;world.paused=false;$('introModal').classList.remove('visible');$('introModal').classList.add('hidden');$('world').focus();update();setNotice('Welcome to Mischiefville. Walk to Jax, then press E or ACT.',4600)});
+  $('startButton').addEventListener('click',()=>{hasStarted=true;world.started=true;world.paused=false;$('introModal').classList.remove('visible');$('introModal').classList.add('hidden');$('world').focus();update();setNotice('Welcome to Mischiefville. Walk to Jax, then press E or ACT.',4600);if(saveHold)saveHelp()});
   $('closePanel').addEventListener('click',close);
   $('helpButton').addEventListener('click',guide);$('journalButton').addEventListener('click',ledger);
   $('soundToggle').addEventListener('click',()=>{world.mute=!world.mute;$('soundToggle').textContent=world.mute?'♪':'♫';$('soundToggle').setAttribute('aria-label',world.mute?'Enable sound':'Mute sound');setNotice(world.mute?'Sound off':'Sound on for original beat taps')});
@@ -127,8 +298,15 @@
     if(act.startsWith('finale:')){const c=act.split(':')[1];if(c==='reckless'){open('THE LAST BUS · REHEARSAL','The situation is getting dangerous',`${art('⚠️')}<p>Staying near thrown objects risks injury and unwanted involvement. There is no bonus for danger, and no shame in leaving.</p><p>The game pauses here so your crew can choose how to protect people.</p><div class="choices">${button('try-finale','CHOOSE A SAFER RESPONSE','primary')}</div>`,'warning');return}ending(c);return}
     if(act==='try-finale'){rally();return}
     if(act==='journal'){ledger();return}
-    if(act==='reset-confirm'){open('TOWN LEDGER · NEW STORY','Start from the beginning?',`<p>This clears only this game’s local progress. It does not change any other files.</p><div class="choices">${button('reset','YES, START OVER','danger')}${button('journal','KEEP MY CURRENT STORY','secondary')}</div>`,'reset-confirm');return}
-    if(act==='reset'){state=initial();world.setState(state);hasStarted=true;world.started=true;update();close();setNotice('A fresh start. Jax is waiting.');return}
+    if(act==='reset-confirm'){open('TOWN LEDGER · NEW STORY','Start from the beginning?',`<p>This clears only this game’s local progress. It does not change any other files.</p>${heldRaw!==null?'<p>The saved story this browser could not read will be replaced. Download it first if you might want it.</p>':''}<div class="choices">${button('reset','YES, START OVER','danger')}${button('journal','KEEP MY CURRENT STORY','secondary')}</div>`,'reset-confirm');return}
+    if(act==='reset'){const problem=persist(Save.serialize({...initial(),started:true}),true);if(!problem){saveHold='';heldRaw=null;saveTrouble=false}state=initial();world.setState(state);hasStarted=true;world.started=true;update();close();setNotice(problem?'A fresh start, but this browser could not save it.':'A fresh start. Jax is waiting.',problem?7000:3000);return}
+    if(act==='backup-download'){downloadBackup();return}
+    if(act==='backup-restore'){chooseBackup();return}
+    if(act.startsWith('backup-confirm:')){restoreConfirmed(+act.split(':')[1]);return}
+    if(act==='save-help'){saveHelp();return}
+    if(act==='save-raw-download'){panelStatus(downloadFile('little-mischief-unreadable-save.txt',heldRaw||'','text/plain')?'The unreadable save was downloaded exactly as stored.':'This browser could not create the file.');return}
+    if(act==='save-reload'){location.reload();return}
+    if(act==='save-keep'){const problem=persist(Save.serialize(snapshot()),true);if(problem){panelStatus('This browser could not save this tab’s story. Nothing was changed.');return}saveHold='';saveTrouble=false;ledger();panelStatus('This tab’s story is now the saved one.');return}
   });
   // Virtual controls: pointer release works even if pointer leaves a button.
   const release=()=>{world.mobileMove=null;world.mobileRotate=0};
@@ -136,8 +314,18 @@
   document.querySelectorAll('[data-rotate]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);world.mobileRotate=+b.dataset.rotate});b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release)});
   window.addEventListener('pointerup',release);
   // Don't interrupt a page refresh with a forced start: the visitor chooses Play.
-  try{const data=JSON.parse(localStorage.getItem(SAVE)||'null');if(data&&Number.isInteger(data.step)&&data.step>=0&&data.step<=6)state={...initial(),...data}}catch(e){/* corrupt saves are ignored */}
+  // A stored story that cannot be read or understood is left exactly as it is. The player decides what happens to it.
+  const stored=readRaw();
+  if(!stored.ok)saveHold='unavailable';
+  else if(stored.raw!==null){
+    lastRaw=stored.raw;
+    let data;try{data=JSON.parse(stored.raw)}catch(e){data=undefined}
+    const result=Save.readStory(data,canStand);
+    if(result.ok)state=result.story;else{saveHold='unreadable';heldRaw=stored.raw}
+  }
   world.setState(state);update();
   window.addEventListener('pagehide',save);
+  // Another tab or window saved a different story: stop saving here so this tab cannot overwrite it.
+  window.addEventListener('storage',e=>{if(e.key!==null&&e.key!==SAVE)return;const now=readRaw();if(saveHold||!now.ok||now.raw===lastRaw)return;holdSaves('conflict')});
   setInterval(()=>{if(hasStarted&&!world.paused)save()},8000);
 })();
