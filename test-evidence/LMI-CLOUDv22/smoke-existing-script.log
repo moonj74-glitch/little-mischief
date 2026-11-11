@@ -1,0 +1,23 @@
+$ node tests/smoke.cjs   (unmodified; fixture-based: writes save data to jump between stations)
+PASS: title, art, start, and rendered town
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'Panel'
+- 'Meet Jax'
+
+    at /home/user/little-mischief/tests/smoke.cjs:33:32 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Panel',
+  expected: 'Meet Jax',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+exit 1
+$ node tests/smoke.cjs on untouched pinned source 17bcbd8 (diagnostic)
+PASS: title, art, start, and rendered town
++ actual - expected
+    at <scratch>/pin/tests/smoke.cjs:33:32 {
+  actual: 'Panel',
+  expected: 'Meet Jax',

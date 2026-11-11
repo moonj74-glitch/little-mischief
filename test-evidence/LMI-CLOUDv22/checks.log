@@ -1,0 +1,70 @@
+commit bb1cb19b9aa026419b6ebe4812ab0faa2ba00a2b
+node v22.23.4 | playwright 1.63.0 | Linux 6.18.44-fc-v378
+
+$ node --check dist/world.js
+exit 0
+
+$ node --check dist/game.js
+exit 0
+
+$ node tests/logic.cjs
+PASS character, renderer and first mission
+PASS interactive historical mural
+PASS three-step nonviolence rehearsal
+PASS original chant workshop and rhythm
+PASS interactive poster workshop
+PASS branching finale, safe exit, state persistence
+exit 0
+
+$ node tests/regression.cjs
+PASS mural stops and BRING THE LESSON HOME work when the panel itself carries data-history
+PASS notice board shows whichever of the three slogans the player printed
+PASS older and unusual saves: saved slogan restored, missing or unknown slogan falls back, no poster stays blank
+PASS starting a new story returns the board to NOTICE BOARD
+exit 0
+
+$ SLOGAN=2 node tests/journey.cjs
+PASS: fresh profile, title and start
+PASS: walked to Jax and joined the crew
+PASS: REGRESSION 1: three mural stops, then BRING THE LESSON HOME advances the quest with no page error
+PASS: safety rehearsal: one retry, three safe choices
+PASS: chant built and four beats tapped
+PASS: poster printed with slogan "NEIGHBORS OVER NONSENSE"
+PASS: Last Bus finale reached the safe ending
+PASS: Town Ledger shows 6/6 chapters, 3/3 skills, six checked entries, the slogan and the chant
+PASS: REGRESSION 2: the town notice board shows the slogan the player printed
+PASS: reload on the same address and profile keeps completed progress and the printed poster
+PASS: closing and reopening the browser with the same profile keeps completed progress and the printed poster
+PASS: zero uncaught page errors
+exit 0
+
+$ SLOGAN=1 node tests/journey.cjs
+PASS: fresh profile, title and start
+PASS: walked to Jax and joined the crew
+PASS: REGRESSION 1: three mural stops, then BRING THE LESSON HOME advances the quest with no page error
+PASS: safety rehearsal: one retry, three safe choices
+PASS: chant built and four beats tapped
+PASS: poster printed with slogan "OUR TOWN, OUR RIDE"
+PASS: Last Bus finale reached the safe ending
+PASS: Town Ledger shows 6/6 chapters, 3/3 skills, six checked entries, the slogan and the chant
+PASS: REGRESSION 2: the town notice board shows the slogan the player printed
+PASS: reload on the same address and profile keeps completed progress and the printed poster
+PASS: closing and reopening the browser with the same profile keeps completed progress and the printed poster
+PASS: zero uncaught page errors
+exit 0
+
+$ SLOGAN=0 node tests/journey.cjs
+PASS: fresh profile, title and start
+PASS: walked to Jax and joined the crew
+PASS: REGRESSION 1: three mural stops, then BRING THE LESSON HOME advances the quest with no page error
+PASS: safety rehearsal: one retry, three safe choices
+PASS: chant built and four beats tapped
+PASS: poster printed with slogan "LET THE BUS ROLL"
+PASS: Last Bus finale reached the safe ending
+PASS: Town Ledger shows 6/6 chapters, 3/3 skills, six checked entries, the slogan and the chant
+PASS: REGRESSION 2: the town notice board shows the slogan the player printed
+PASS: reload on the same address and profile keeps completed progress and the printed poster
+PASS: closing and reopening the browser with the same profile keeps completed progress and the printed poster
+PASS: zero uncaught page errors
+exit 0
+

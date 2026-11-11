@@ -1,0 +1,19 @@
+PASS: fresh profile, title and start
+PASS: walked to Jax and joined the crew
+AssertionError [ERR_ASSERTION]: Uncaught page errors after finishing the mural
++ actual - expected
+
++ [
++   "Cannot read properties of undefined (reading '0')"
++ ]
+- []
+
+    at noErrors (/home/user/little-mischief/tests/journey.cjs:75:32)
+    at /home/user/little-mischief/tests/journey.cjs:134:5 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}

@@ -1,0 +1,18 @@
+PASS: fresh profile, title and start
+PASS: walked to Jax and joined the crew
+PASS: REGRESSION 1: three mural stops, then BRING THE LESSON HOME advances the quest with no page error
+PASS: safety rehearsal: one retry, three safe choices
+PASS: chant built and four beats tapped
+PASS: poster printed with slogan "NEIGHBORS OVER NONSENSE"
+PASS: Last Bus finale reached the safe ending
+PASS: Town Ledger shows 6/6 chapters, 3/3 skills, six checked entries, the slogan and the chant
+AssertionError [ERR_ASSERTION]: Notice board shows the printed slogan "NEIGHBORS OVER NONSENSE" in town; canvas drew: CITY HALL | THE NEST | BUS | COMMUNITY | LET THE BUS ROLL | RADIO MISCHIEF | MERCADO | THE LANTERN
+    at boardShowsSlogan (<scratch>/before-slogan-fix/tests/journey.cjs:211:14)
+    at async <scratch>/before-slogan-fix/tests/journey.cjs:217:5 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
