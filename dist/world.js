@@ -44,7 +44,7 @@
       this.canvas=canvas;this.ctx=canvas.getContext('2d');this.w=1024;this.h=720;this.dpr=1;
       this.yaw=-.42;this.pitch=.63;this.distance=22;this.focus={x:1,z:5};
       this.keys=new Set();this.pointer={down:false,x:0,y:0,moved:false};this.mobileMove=null;this.mobileRotate=0;
-      this.step=0;this.poster=false;this.slogan='';this.rally=false;this.started=false;this.paused=false;this.mute=true;
+      this.step=0;this.poster=false;this.slogan='';this.ink='';this.rally=false;this.started=false;this.paused=false;this.mute=true;
       this.onInteract=()=>{};this.onNearby=()=>{};this.last=performance.now();this.clock=0;
       this.initEvents();this.resize();this.anim=this.anim.bind(this);requestAnimationFrame(this.anim);
     }
@@ -146,7 +146,7 @@
       this.poly([[x-2.3,3.4,z-1.6],[x+2.3,3.4,z-1.6],[x+2.3,3.4,z+1.6],[x-2.3,3.4,z+1.6]],'#467c83','#f3dfaa');this.bench(x,z+.1);
       const p=this.project(x,3.45,z);if(p)this.drawScreenText(p.x,p.y,'BUS',clamp(p.scale*.29,11,20),'#fdf4d7')}
     noticeBoard(){const x=-10,z=2;this.line([[x-2,0,z],[x-2,3.7,z]],'#6d5d4b',6);this.line([[x+2,0,z],[x+2,3.7,z]],'#6d5d4b',6);this.poly([[x-2.4,2.2,z],[x+2.4,2.2,z],[x+2.4,4.4,z],[x-2.4,4.4,z]],'#8d624f','#efdbb1');this.poly([[x-2.08,2.4,z+.01],[x+2.08,2.4,z+.01],[x+2.08,4.2,z+.01],[x-2.08,4.2,z+.01]],'#efd5a0');
-      const p=this.project(x,3.3,z+.04);if(p){const s=clamp(p.scale*.6,8,24);this.drawScreenText(p.x,p.y-12,'COMMUNITY',s*.65,'#5b6d6b');this.drawScreenText(p.x,p.y+10,this.poster?(this.slogan||'LET THE BUS ROLL'):'NOTICE BOARD',s*.6,this.poster?'#bc594f':'#7b7771')}}
+      const p=this.project(x,3.3,z+.04);if(p){const s=clamp(p.scale*.6,8,24);this.drawScreenText(p.x,p.y-12,'COMMUNITY',s*.65,'#5b6d6b');this.drawScreenText(p.x,p.y+10,this.poster?(this.slogan||'LET THE BUS ROLL'):'NOTICE BOARD',s*.6,this.poster?(this.ink||'#bc594f'):'#7b7771')}}
     billboard(){const x=16,z=-26;this.line([[x-3,0,z],[x-3,8,z]],'#515c60',9);this.line([[x+3,0,z],[x+3,8,z]],'#515c60',9);this.poly([[x-5,7,z],[x+5,7,z],[x+5,13,z],[x-5,13,z]],'#e9c777','#374e50');const p=this.project(x,10.5,z);if(!p)return;const c=this.ctx,r=clamp(p.scale*2.1,10,75);
       c.save();c.fillStyle='#e78458';c.beginPath();c.ellipse(p.x,p.y-r*.06,r*.95,r*.9,0,0,TAU);c.fill();c.fillStyle='#eec26d';c.beginPath();c.ellipse(p.x,p.y-r*.75,r*1.05,r*.32,-.18,0,TAU);c.fill();c.fillStyle='#21353c';for(const dx of [-.35,.35]){c.beginPath();c.arc(p.x+dx*r,p.y-r*.07,r*.075,0,TAU);c.fill()}c.lineWidth=Math.max(2,r*.09);c.strokeStyle='#8b4739';c.beginPath();c.arc(p.x,p.y+r*.12,r*.36,.05,3.05);c.stroke();c.restore();
       const s=this.project(x,6.4,z);if(s)this.drawScreenText(s.x,s.y,this.rally?'UNAUTHORIZED FUN!':'ORDER IS GREAT!',clamp(s.scale*.29,10,19),'#f5db91')}

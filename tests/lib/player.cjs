@@ -36,10 +36,11 @@ async function openBrowser(profile,options={}){
     viewport:phone?{width:390,height:844}:{width:1280,height:800},hasTouch:phone,isMobile:phone,
     executablePath:process.env.CHROMIUM_PATH||undefined});
   await ctx.addInitScript(()=>{
-    window.__lmiText=[];
+    window.__lmiText=[];window.__lmiInk=[];
     const fillText=CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.fillText=function(text,...rest){
       const seen=window.__lmiText;seen.push(String(text));if(seen.length>4000)seen.splice(0,2000);
+      const inks=window.__lmiInk;inks.push([String(text),String(this.fillStyle)]);if(inks.length>4000)inks.splice(0,2000);
       return fillText.call(this,text,...rest);
     };
   });
@@ -63,6 +64,11 @@ function player(ctx,page,base,out){
     noErrors(where){assert.deepEqual(errors,[],'Uncaught page errors '+where)},
     // Strings the game drew on the canvas during the next few frames.
     async drawnText(){await page.evaluate(()=>{window.__lmiText.length=0});await page.waitForTimeout(350);return new Set(await page.evaluate(()=>window.__lmiText))},
+    // The fill colours the game used for one piece of canvas text during the next few frames (shadow and lettering).
+    async drawnColours(text){
+      await page.evaluate(()=>{window.__lmiInk.length=0});await page.waitForTimeout(350);
+      return [...new Set((await page.evaluate(()=>window.__lmiInk)).filter(e=>e[0]===text).map(e=>e[1]))];
+    },
     async hold(key,ms){if(ms<1)return;await page.keyboard.down(key);await page.waitForTimeout(ms);await page.keyboard.up(key);await page.waitForTimeout(60)},
     async leg(x,z){
       const dx=x-p.pos.x,dz=z-p.pos.z,ahead=dx*FORWARD.x+dz*FORWARD.z,side=dx*RIGHT.x+dz*RIGHT.z;

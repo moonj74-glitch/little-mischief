@@ -107,7 +107,7 @@ window.MischiefSave=(()=>{
     if(problem){if(!saveTrouble){saveTrouble=true;setNotice('This browser could not save your progress. Open the Town Ledger to download a backup.',7000)}return}
     saveTrouble=false;
   }
-  const update=()=>{const q=quests[Math.min(state.step,6)];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.rally=state.rally;save()};
+  const update=()=>{const q=quests[Math.min(state.step,6)];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;save()};
   const advance=(from,to)=>{if(state.step===from){state.step=to;update();setNotice(to===6?'Mischiefville noticed. The story continues.':'New chapter unlocked. Follow the golden marker.')}};
   const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus()};
   const close=()=>{pendingImport=null;$('panelModal').classList.remove('visible');$('panelModal').classList.add('hidden');world.paused=false;sceneMode='';$('world').focus()};
