@@ -58,6 +58,59 @@ window.MischiefSave=(()=>{
   return {GAME,KIND,FORMAT,MAX_BYTES,FIELDS,fresh,readStory,parseBackup,serialize,makeBackup};
 })();
 
+/* LITTLE MISCHIEF — the town's tune and its beat. Pure data and arithmetic: no audio and no DOM.
+ * An original four-bar tune in C at 96 beats a minute. Everything that pulses or plays in the game
+ * follows one shared beat, counted from when the page opened, so the music never jumps between scenes.
+ */
+window.MischiefTune=(()=>{
+  'use strict';
+  const BEAT=.625,EARLY=.16,LATE=.3; // seconds
+  const mod=(n,m)=>((n%m)+m)%m;
+  // Which beat a moment belongs to. A tap counts from a little before the beat to a little after it,
+  // because someone tapping along to a light is always slightly late.
+  function beatAt(seconds){const number=Math.floor((seconds+EARLY)/BEAT),offset=seconds-number*BEAT;return {number,inBar:mod(number,4),bar:mod(Math.floor(number/4),4),offset,onBeat:offset<=LATE}}
+  // Which pad is lit right now, for the visual pulse. Not shifted early: the light comes on exactly on the beat.
+  function pulseAt(seconds){const number=Math.floor(seconds/BEAT);return {number,inBar:mod(number,4),bar:mod(Math.floor(number/4),4),part:seconds/BEAT-number}}
+  // Each part, bar by bar: [beats into the bar, note (MIDI number), length in beats].
+  const BASS=[[[0,36,1.5],[2,43,1.5]],[[0,41,1.5],[2,48,1.5]],[[0,36,1.5],[2,43,1.5]],[[0,43,1.5],[2,50,1]]];
+  const CHORDS=[[60,64,67],[60,65,69],[60,64,67],[59,62,67]];
+  const BELLS=[[[1.5,79,1],[3.5,84,1]],[[1.5,81,1],[3.5,84,1]],[[1.5,79,1],[3.5,76,1]],[[1.5,74,1],[3.5,79,1]]];
+  const TUNE=[[[0,67,.5],[.5,67,.5],[1,69,1],[2,72,1],[3,69,1]],[[0,69,1],[1,72,1],[2,69,1],[3,67,1]],[[0,67,.5],[.5,67,.5],[1,69,1],[2,72,1],[3,76,1]],[[0,74,1],[1,72,.5],[1.5,74,.5],[2,71,1],[3,67,1]]];
+  const CALL=[67,69,72,69]; // the note each landed beat adds while the player taps along
+  // One more part joins the town's tune with every chapter.
+  const PARTS=['bass','chords','bells','drums','tune','crowd','everyone'];
+  const partsFor=step=>PARTS.slice(0,Math.max(1,Math.min(PARTS.length,(step|0)+1)));
+  // Every sound that starts on one beat, as plain data: {voice, at (beats after the beat), note, beats}.
+  //   mode 'town'   the layered tune for the current chapter
+  //   mode 'groove' Jo's pulse while the player taps along; landed is the four pads
+  //   mode 'show'   Jo and the neighbors singing the finished chant back and forth
+  function beatEvents(number,mode,step,landed){
+    const inBar=mod(number,4),bar=mod(Math.floor(number/4),4),events=[];
+    const add=(voice,at,note,beats)=>events.push({voice,at,note:note||0,beats:beats||1});
+    const from=(part,voice,shift=0)=>{for(const [at,note,beats] of part[bar])if(Math.floor(at)===inBar)add(voice,at-inBar,note+shift,beats)};
+    const drums=()=>add(inBar%2?'clap':'kick',0);
+    if(mode==='groove'){
+      add('tick',0,inBar===0?84:79,.2);drums();
+      for(const [at,note,beats] of BASS[0])if(at===inBar)add('bass',0,note,beats);
+      if(landed&&landed[inBar])add('lead',0,CALL[inBar],.9);
+    }else if(mode==='show'){
+      from(BASS,'bass');if(inBar===0)for(const note of CHORDS[bar])add('chords',0,note,4);drums();
+      if(bar%2===0)from(TUNE,'lead');else{from(TUNE,'crowd',-12);from(TUNE,'lead');if(inBar%2===0)add('clap',0)}
+    }else if(mode==='town'){
+      const parts=partsFor(step),has=name=>parts.includes(name),singing=has('everyone')||mod(Math.floor(number/16),2)===0;
+      from(BASS,'bass');
+      if(has('chords')&&inBar===0)for(const note of CHORDS[bar])add('chords',0,note,4);
+      if(has('bells'))from(BELLS,'bell');
+      if(has('drums'))drums();
+      if(has('tune')&&singing)from(TUNE,'lead');
+      if(has('crowd')){add('shaker',0);add('shaker',.5);if(singing&&bar%2===1)from(TUNE,'crowd',-12)}
+      if(has('everyone')){if(inBar%2===0)add('clap',0);if(bar%2===0)from(TUNE,'bell',12)}
+    }
+    return events;
+  }
+  return {BEAT,EARLY,LATE,PARTS,CALL,partsFor,beatAt,pulseAt,beatEvents};
+})();
+
 /* LITTLE MISCHIEF — Phase 1 playable vertical slice. All names and audio original.
  * This is a fictional town; the Freedom Riders history is nonfiction and sourced.
  */
@@ -74,6 +127,9 @@ window.MischiefSave=(()=>{
   // saveHold stops every automatic save: 'unreadable' (stored story could not be understood), 'unavailable'
   // (storage could not be read) or 'conflict' (another tab changed the story). Only a player decision clears it.
   let lastRaw=null,saveHold='',heldRaw=null,saveTrouble=false,pendingImport=null,importToken=0;
+  // The chant. landed is the four beat pads; a pad stays lit once the player has landed it.
+  const Tune=window.MischiefTune,NEIGHBORS=['Pip','Ari','Em','Ms. Dot'];
+  let landed=[false,false,false,false],tapGuard=-1e9,stageLoop=false,pulseKey='';
   const quests=[
     ['Meet Jax at the square','Follow the glowing marker to the blue-jacketed neighbor.'],
     ['Investigate the history mural','See how the Freedom Riders confronted segregation in 1961.'],
@@ -108,9 +164,9 @@ window.MischiefSave=(()=>{
     saveTrouble=false;
   }
   const update=()=>{const q=quests[Math.min(state.step,6)];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;save()};
-  const advance=(from,to)=>{if(state.step===from){state.step=to;update();setNotice(to===6?'Mischiefville noticed. The story continues.':'New chapter unlocked. Follow the golden pointer.')}};
-  const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus()};
-  const close=()=>{pendingImport=null;$('panelModal').classList.remove('visible');$('panelModal').classList.add('hidden');world.paused=false;sceneMode='';$('world').focus()};
+  const advance=(from,to)=>{if(state.step===from){state.step=to;update();chime();setNotice(to===6?'Mischiefville noticed. The story continues.':'New chapter unlocked. Follow the golden pointer.')}};
+  const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus();tuneVolume()};
+  const close=()=>{pendingImport=null;$('panelModal').classList.remove('visible');$('panelModal').classList.add('hidden');world.paused=false;sceneMode='';$('world').focus();tuneVolume()};
   const button=(action,label,cls='choice')=>`<button class="${cls}" data-act="${action}">${label}</button>`;
   const art=(icon,css='')=>`<div class="story-art ${css}" aria-hidden="true">${icon}</div>`;
   const finish=(what,copy)=>`<div class="result"><div class="result-check" aria-hidden="true">✳</div><h3>${what}</h3><p>${copy}</p>${button('close','BACK TO THE TOWN','primary')}</div>`;
@@ -137,10 +193,43 @@ window.MischiefSave=(()=>{
     ['A bus for everybody!','The streets belong to all!','Keep the wheels of justice rolling!'],
     ['Keep our neighbors moving!','No more last-bus blues!','Show up, speak out, stay kind!']
   ];
-  function chant(){songPieces=[];beatCount=0;chantPage()}
-  function chantPage(){let step=songPieces.length;const piece=step<2?`<p>Build your own chant. Choose <strong>line ${step+1}</strong>; then perform it by tapping the four beat pads.</p><div class="mini-grid">${chantSets[step].map((s,i)=>`<button class="tile" data-act="lyric:${i}">${safeText(s)}</button>`).join('')}</div>`:`<div class="chant-preview">“${safeText(songPieces[0])}”<br>“${safeText(songPieces[1])}”</div><p>Keep time for four beats. Rhythm is visual as well as audible; sound is optional.</p><div class="rhythm-row">${[1,2,3,4].map(i=>`<button class="beat" data-act="beat:${i}" aria-label="Beat ${i}">${i}</button>`).join('')}</div><div class="count-pill" id="beatCount">${beatCount}/4 beats</div><p class="small-note">Tap each beat in order. Try different words if you like.</p>`;
+  function chant(){songPieces=[];beatCount=0;landed=[false,false,false,false];chantPage()}
+  function chantPage(){let step=songPieces.length;const piece=step<2?`<p>Build your own chant. Choose <strong>line ${step+1}</strong>; then perform it by tapping the four beat pads.</p><div class="mini-grid">${chantSets[step].map((s,i)=>`<button class="tile" data-act="lyric:${i}">${safeText(s)}</button>`).join('')}</div>`:`<div class="chant-preview">“${safeText(songPieces[0])}”<br>“${safeText(songPieces[1])}”</div><p>Jo keeps a steady pulse going. Tap along with it. Every beat you land brings another neighbor in.</p><div class="rhythm-row">${[1,2,3,4].map(i=>`<button class="beat" id="beatPad${i}" data-act="beat:${i}" aria-label="Beat ${i}">${i}</button>`).join('')}</div><button class="primary tap-along" id="tapAlong" data-act="tap">TAP ALONG${world.touch?'':' <small>or press Space</small>'}</button><div class="count-pill" id="beatCount">${beatCount}/4 beats</div><p class="beat-hint" id="beatHint" role="status" aria-live="polite">The pulse keeps going for as long as you like. Nothing can go wrong.</p>${world.mute?`<div class="choices">${button('sound-on','TURN SOUND ON FOR JO’S BEAT','secondary')}</div>`:''}<p class="small-note">Prefer no timing? Press the numbered pads 1 to 4 in order instead. Sound is optional.</p>`;
     open('JO’S CHANT FORGE · ORIGINAL MUSIC','Make some useful noise',
-      `${art('🎶')}${piece}<div class="choices">${button('chant-reset','START AGAIN','secondary')}</div>`, 'chant')}
+      `${step<2?art('🎶'):''}${piece}<div class="choices">${button('chant-reset','START AGAIN','secondary')}</div>`, 'chant');if(step===2){$('tapAlong').focus();runStage()}}
+  // A timed tap: it lights whichever pad is pulsing. Off the beat, or on a pad already lit, nothing is lost.
+  function tapAlong(){
+    const beat=Tune.beatAt(performance.now()/1000),k=beat.inBar;
+    if(!beat.onBeat){$('beatHint').textContent='Almost. Tap as a pad lights up. The pulse will come round again.';return}
+    if(landed[k]){$('beatHint').textContent=`Beat ${k+1} is already singing. Listen for the quiet ones.`;return}
+    landBeat(k);
+  }
+  function landBeat(k){
+    landed[k]=true;beatCount=landed.filter(Boolean).length;
+    $('beatPad'+(k+1)).classList.add('hit');$('beatCount').textContent=beatCount+'/4 beats';
+    $('beatHint').textContent=beatCount<4?`${NEIGHBORS[beatCount-1]} joins in. ${4-beatCount} to go.`:'';
+    playNow('lead',Tune.CALL[k],.5);
+    if(beatCount===4)chantDone();
+  }
+  function chantDone(){
+    state.chant=songPieces.join(' / ');advance(3,4);
+    const row=(i,who,line)=>`<div class="sing-row" id="singRow${i}"><small>${who}</small><strong>${safeText(line)}</strong></div>`;
+    open('CHANT FORGE · ORIGINAL MUSIC','The town can sing it!',`${art('🎵')}<div class="singalong">${row(0,'JO CALLS',songPieces[0])}${row(1,'THE NEIGHBORS ANSWER',songPieces[0])}${row(2,'JO CALLS',songPieces[1])}${row(3,'THE NEIGHBORS ANSWER',songPieces[1])}<div class="sing-crowd" id="singCrowd" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p>You made an original two-line chant. Jo starts teaching it to the neighbors. Their little feet find the beat.</p><div class="choices">${button('close','TAKE THE WORDS TO THE PRINT SHOP','primary')}</div>`,'chant-finished');
+    runStage();
+  }
+  // Keeps the pads pulsing while the player taps along, and the sing-along moving once the chant is done.
+  // It follows the same shared beat as the music, and stops by itself when the panel changes.
+  function runStage(){if(stageLoop)return;stageLoop=true;pulseKey='';requestAnimationFrame(stageFrame)}
+  function stageFrame(){
+    const tapping=sceneMode==='chant'&&songPieces.length===2,singing=sceneMode==='chant-finished';
+    if(!tapping&&!singing){stageLoop=false;return}
+    const p=Tune.pulseAt(performance.now()/1000),key=tapping?`t${p.inBar}${p.part<.45?1:0}`:`s${p.bar}${p.part<.5?1:0}`;
+    if(key!==pulseKey){pulseKey=key;
+      if(tapping)for(let i=0;i<4;i++)$('beatPad'+(i+1)).classList[i===p.inBar&&p.part<.45?'add':'remove']('now');
+      else{for(let i=0;i<4;i++)$('singRow'+i).classList[i===p.bar?'add':'remove']('singing');$('singCrowd').classList[p.part<.5?'add':'remove']('up')}
+    }
+    requestAnimationFrame(stageFrame);
+  }
   const slogans=['LET THE BUS ROLL','OUR TOWN, OUR RIDE','NEIGHBORS OVER NONSENSE'];
   const inks={sunshine:['#ffce76','#193e49'],mint:['#b4dac0','#244b53'],coral:['#e78f80','#fffbe4']};
   function poster(){open('INK & TROUBLE · PRINT SHOP','Design a tiny revolution',
@@ -293,9 +382,71 @@ window.MischiefSave=(()=>{
   // The button always shows whether sound is on. Sound starts off.
   const syncSound=()=>{const b=$('soundToggle');b.textContent=world.mute?'♪':'♫';b.setAttribute('aria-label',world.mute?'Enable sound':'Mute sound');b.setAttribute('title',world.mute?'Sound is off':'Sound is on');b.setAttribute('aria-pressed',String(!world.mute));b.classList[world.mute?'add':'remove']('is-muted')};
   syncSound();
-  $('soundToggle').addEventListener('click',()=>{world.mute=!world.mute;syncSound();setNotice(world.mute?'Sound off':'Sound on for original beat taps')});
-  function pulse(freq=180){if(world.mute)return;try{const context=new (window.AudioContext||window.webkitAudioContext)(),osc=context.createOscillator(),gain=context.createGain();osc.type='triangle';osc.frequency.setValueAtTime(freq,context.currentTime);osc.frequency.exponentialRampToValueAtTime(82,context.currentTime+.14);gain.gain.setValueAtTime(.07,context.currentTime);gain.gain.exponentialRampToValueAtTime(.001,context.currentTime+.16);osc.connect(gain);gain.connect(context.destination);osc.start();osc.stop(context.currentTime+.18);osc.onended=()=>context.close()}catch(e){/* sound is optional */}}
+  $('soundToggle').addEventListener('click',()=>{const on=world.mute;setSound(on);if(world.mute!==on)setNotice(on?'Sound on':'Sound off')});
+  // ---- Sound -----------------------------------------------------------------------------------
+  // Nothing here makes or prepares any sound until the player turns sound on. After that one shared
+  // AudioContext plays everything, a beat at a time, a fraction of a second ahead.
+  const band={ctx:null,out:null,warm:null,noise:null,timer:null,next:0};
+  const hz=note=>440*Math.pow(2,(note-69)/12);
+  const bandMode=()=>!hasStarted?'quiet':sceneMode==='chant'&&songPieces.length===2?'groove':sceneMode==='chant-finished'?'show':'town';
+  // Jo's pulse and the sing-along are the main event; the town's tune sits lower, and lower still behind a panel.
+  const volume=()=>bandMode()!=='town'?.3:world.paused?.1:.2;
+  function soundReady(){
+    if(band.ctx)return true;
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return false;
+    try{
+      const ctx=new AudioCtx(),squash=ctx.createDynamicsCompressor(),out=ctx.createGain(),warm=ctx.createBiquadFilter();
+      out.gain.value=0;out.connect(squash);squash.connect(ctx.destination);warm.type='lowpass';warm.frequency.value=1400;warm.connect(out);
+      const noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.4),ctx.sampleRate),data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+      Object.assign(band,{ctx,out,warm,noise});return true;
+    }catch(e){return false}
+  }
+  function tone(type,freq,when,seconds,peak,attack,to){
+    const o=band.ctx.createOscillator(),g=band.ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,when);
+    g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(peak,when+attack);g.gain.exponentialRampToValueAtTime(.0001,when+seconds);
+    o.connect(g);g.connect(to||band.out);o.start(when);o.stop(when+seconds+.05);return o;
+  }
+  function hiss(when,seconds,peak,kind,freq){
+    const src=band.ctx.createBufferSource(),f=band.ctx.createBiquadFilter(),g=band.ctx.createGain();src.buffer=band.noise;f.type=kind;f.frequency.value=freq;
+    g.gain.setValueAtTime(peak,when);g.gain.exponentialRampToValueAtTime(.0001,when+seconds);src.connect(f);f.connect(g);g.connect(band.out);src.start(when);src.stop(when+seconds+.02);
+  }
+  const VOICES={
+    bass:(t,n,s)=>{tone('sine',hz(n),t,s,.5,.012);tone('triangle',hz(n),t,s*.7,.1,.012)},
+    chords:(t,n,s)=>{tone('triangle',hz(n),t,s,.06,.35);tone('sine',hz(n)*1.004,t,s,.05,.4)},
+    bell:(t,n)=>{tone('sine',hz(n),t,.9,.11,.004);tone('sine',hz(n)*2.01,t,.35,.03,.004)},
+    kick:t=>{tone('sine',120,t,.22,.7,.004).frequency.exponentialRampToValueAtTime(46,t+.14)},
+    clap:t=>{hiss(t,.11,.3,'bandpass',1500);hiss(t+.012,.09,.18,'bandpass',1900)},
+    shaker:t=>hiss(t,.045,.05,'highpass',6000),
+    tick:(t,n)=>tone('sine',hz(n),t,.07,.2,.002),
+    lead:(t,n,s)=>{tone('triangle',hz(n),t,Math.max(.2,s*.92),.24,.015);tone('sine',hz(n)*2,t,Math.max(.15,s*.6),.045,.015)},
+    crowd:(t,n,s)=>{for(const detune of [-.008,0,.009])tone('sawtooth',hz(n)*(1+detune),t,Math.max(.25,s*.95),.06,.05,band.warm)}
+  };
+  function scheduleBeats(){
+    if(world.mute||!band.ctx)return;
+    const now=performance.now()/1000,shift=band.ctx.currentTime-now;
+    if(band.next*Tune.BEAT<now)band.next=Math.ceil(now/Tune.BEAT);
+    while(band.next*Tune.BEAT-now<.3){
+      const start=band.next*Tune.BEAT+shift;
+      for(const e of Tune.beatEvents(band.next,bandMode(),state.step,landed))VOICES[e.voice](start+e.at*Tune.BEAT,e.note,e.beats*Tune.BEAT);
+      band.next++;
+    }
+  }
+  const playNow=(voice,note,seconds)=>{if(!world.mute&&band.ctx)VOICES[voice](band.ctx.currentTime+.005,note,seconds)};
+  const chime=()=>{if(!world.mute&&band.ctx)[72,76,79].forEach((note,i)=>VOICES.bell(band.ctx.currentTime+.03+i*.09,note))};
+  const tuneVolume=()=>{if(!world.mute&&band.ctx)band.out.gain.setTargetAtTime(volume(),band.ctx.currentTime,.08)};
+  function setSound(on){
+    if(on&&!soundReady()){setNotice('This browser cannot play sound.');on=false}
+    world.mute=!on;syncSound();
+    if(on){if(band.ctx.resume)band.ctx.resume();band.out.gain.setTargetAtTime(volume(),band.ctx.currentTime,.05);band.next=0;if(!band.timer)band.timer=setInterval(scheduleBeats,50);scheduleBeats()}
+    else if(band.ctx){band.out.gain.setTargetAtTime(0,band.ctx.currentTime,.03);clearInterval(band.timer);band.timer=null;setTimeout(()=>{if(world.mute&&band.ctx.suspend)band.ctx.suspend()},400)}
+  }
+  // A hidden tab makes no sound.
+  if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(!band.ctx||world.mute)return;if(document.hidden){if(band.ctx.suspend)band.ctx.suspend()}else if(band.ctx.resume)band.ctx.resume()});
   $('panelContent').addEventListener('change',e=>{if(e.target.matches('#slogan,#ink'))updatePoster()});
+  // Tapping along feels right only if it counts the moment the finger or key goes down, not when it lifts.
+  const tapping=()=>sceneMode==='chant'&&songPieces.length===2;
+  $('panelContent').addEventListener('pointerdown',e=>{if(tapping()&&e.target.closest('[data-act="tap"]')){tapGuard=performance.now();tapAlong()}});
+  $('panelModal').addEventListener('keydown',e=>{if(!tapping()||e.repeat||(e.key!==' '&&e.key!=='Spacebar'))return;const on=e.target.closest('button,a,select,input');if(on&&on.id!=='tapAlong'&&on.id!=='closePanel')return;e.preventDefault();tapGuard=performance.now();tapAlong()});
   $('panelContent').addEventListener('click',e=>{
     const h=e.target.closest('.history-stop[data-history]');if(h&&sceneMode==='history'){
       const i=+h.dataset.history,cards=JSON.parse($('panelContent').dataset.history);historyCards.add(i);h.classList.add('visited');$('historyReveal').innerHTML=`<strong>${cards[i][0]} · ${cards[i][1]}</strong><p>${cards[i][2]}</p>`;if(historyCards.size===3)$('historyNext').innerHTML=button('history-done','BRING THE LESSON HOME','primary');return;
@@ -308,7 +459,9 @@ window.MischiefSave=(()=>{
     if(act.startsWith('train:')){const i=+act.split(':')[1],t=training[trainingRound];if(i!==t.best){const note=document.createElement('p');note.className='training-note';note.textContent='Try another response. Our crew wants a plan that keeps people safe without escalating.';b.after(note);b.disabled=true;return}trainingResponses.push(i);if(trainingRound<2){trainingRound++;trainingPanel();setNotice(t.reply,3000)}else{state.training=3;advance(2,3);open('NONVIOLENCE ACADEMY · SKILL EARNED','Keep your crew safe',`${art('🛡️')}<p>Three rehearsals completed. You practiced staying grounded, refusing invitations to violence, and choosing a safe exit when necessary.</p><p><strong>Remember:</strong> recognize actions and risk, not supposed “infiltrator” identities.</p><div class="choices">${button('close','FIND JO AT THE CHANT FORGE','primary')}</div>`,'trained')}return}
     if(act.startsWith('lyric:')){songPieces.push(chantSets[songPieces.length][+act.split(':')[1]]);chantPage();return}
     if(act==='chant-reset'){chant();return}
-    if(act.startsWith('beat:')){const i=+act.split(':')[1];if(i!==beatCount+1){setNotice('Follow the beat: 1, 2, 3, 4.');return}pulse(150+i*20);beatCount++;b.classList.add('hit');$('beatCount').textContent=beatCount+'/4 beats';if(beatCount===4){state.chant=songPieces.join(' / ');advance(3,4);open('CHANT FORGE · ORIGINAL MUSIC','The town can sing it!',`${art('🎵')}<div class="chant-preview">${safeText(songPieces[0])}<br>${safeText(songPieces[1])}</div><p>You made an original two-line chant. Jo starts teaching it to the neighbors. Their little feet find the beat.</p><div class="choices">${button('close','TAKE THE WORDS TO THE PRINT SHOP','primary')}</div>`,'chant-finished')}return}
+    if(act.startsWith('beat:')){const i=+act.split(':')[1];if(i!==landed.indexOf(false)+1){setNotice('Follow the beat: 1, 2, 3, 4.');return}landBeat(i-1);return} // untimed: the pads in order, at any pace
+    if(act==='tap'){if(performance.now()-tapGuard>350)tapAlong();return} // a click that follows a press already counted is ignored
+    if(act==='sound-on'){setSound(true);b.disabled=true;b.textContent=world.mute?'SOUND IS NOT AVAILABLE HERE':'SOUND IS ON';return}
     if(act==='print'){const i=+$('slogan').value;state.slogan=slogans[i];state.palette=$('ink').value;state.poster=true;advance(4,5);open('POSTER PRESS · MESSAGE POSTED','That is some fine ink',`${art('🪧')}<p>Your message — <strong>${safeText(state.slogan)}</strong> — now hangs on the town notice board.</p><div class="dialogue-line">Ms. Dot: “The mayor will hate it. More importantly, the neighbors can read it.”</div><div class="choices">${button('close','MEET EVERYONE AT THE BUS STOP','primary')}</div>`,'printed');return}
     if(act.startsWith('finale:')){const c=act.split(':')[1];if(c==='reckless'){open('THE LAST BUS · REHEARSAL','The situation is getting dangerous',`${art('⚠️')}<p>Staying near thrown objects risks injury and unwanted involvement. There is no bonus for danger, and no shame in leaving.</p><p>The game pauses here so your crew can choose how to protect people.</p><div class="choices">${button('try-finale','CHOOSE A SAFER RESPONSE','primary')}</div>`,'warning');return}ending(c);return}
     if(act==='try-finale'){rally();return}

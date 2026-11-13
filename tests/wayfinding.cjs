@@ -9,6 +9,7 @@ const vm=require('node:vm');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const dist=path.resolve(__dirname,'../dist');
+const {makeAudio}=require('./lib/fake-audio.cjs');
 const SAVE='little-mischief-foundation-v11';
 const FRESH={step:0,poster:false,rally:false,chant:'',slogan:'',palette:'sunshine',training:0,history:0,crowd:'',x:1,z:5,started:true};
 // Each stop in story order: goal id, the name shown on the pointer, and where it is.
@@ -26,15 +27,16 @@ function boot(save,options={}){
       getBoundingClientRect(){return{width:options.width||1280,height:options.height||800}},getContext(){return context2d},closest(){return null}}};
   const $=id=>{if(!elements.has(id))elements.set(id,makeElement(id));return elements.get(id)};
   const window={addEventListener(name,fn){(listeners[name]=listeners[name]||[]).push(fn)},devicePixelRatio:1};
+  const audio=makeAudio();if(!options.noAudio)window.AudioContext=audio.AudioContext; // a silent stand-in for the browser's audio
   if(options.touch)window.matchMedia=query=>({matches:query==='(pointer:coarse)'});
   const ctx=vm.createContext({window,document:{getElementById:$,querySelectorAll:()=>[]},localStorage:{getItem:k=>k===SAVE?store.value:null,setItem(k,v){store.value=String(v)}},
-    performance:{now:()=>0},devicePixelRatio:1,requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(){},console});
+    performance:{now:()=>0},devicePixelRatio:1,requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},console});
   vm.runInContext(fs.readFileSync(path.join(dist,'world.js'),'utf8'),ctx);
   const World=window.MischiefWorld;
   window.MischiefWorld=class extends World{constructor(c){super(c);ctx.world=this}};
   vm.runInContext(fs.readFileSync(path.join(dist,'game.js'),'utf8'),ctx);
   const world=ctx.world;
-  return {world,$,drawn,fonts,store,listeners,
+  return {world,$,drawn,fonts,store,listeners,audio:audio.log,
     start(){$('startButton').listeners.click()},
     frame(){world.anim(world.last+16)},                              // one repaint, as the browser would do
     pointer(){world.camera();return world.goalPointer()},
@@ -167,10 +169,16 @@ pass('from each stop the next one is off screen, a pointer appears, and a player
   assert.equal(t.$('interactKey').textContent,'TAP');assert.equal(t.$('interactSub').textContent,'Tap here, or press ACT');
   const b=g.$('soundToggle');
   assert.equal(g.world.mute,true);assert.equal(b.textContent,'♪');assert.equal(b.attrs['aria-pressed'],'false');assert.equal(b.attrs['aria-label'],'Enable sound');assert.equal(b.classes.has('is-muted'),true);
+  assert.equal(g.audio.contexts,0,'nothing is prepared for sound before the player asks for it');
   b.listeners.click();
+  assert.equal(g.audio.contexts,1);
   assert.equal(g.world.mute,false);assert.equal(b.textContent,'♫');assert.equal(b.attrs['aria-pressed'],'true');assert.equal(b.attrs['aria-label'],'Mute sound');assert.equal(b.classes.has('is-muted'),false);
   b.listeners.click();
   assert.equal(b.attrs['aria-pressed'],'false');assert.equal(b.classes.has('is-muted'),true);
+  const silent=boot({...FRESH},{noAudio:true}),sb=silent.$('soundToggle');   // a browser with no audio at all
+  sb.listeners.click();
+  assert.equal(silent.world.mute,true);assert.equal(sb.attrs['aria-pressed'],'false');assert.equal(sb.classes.has('is-muted'),true);
+  assert.equal(silent.$('toast').textContent,'This browser cannot play sound.','where sound is unavailable the button stays off and says why');
   // The welcome message matches where the story is.
   const first=boot({...FRESH,started:false});first.start();
   assert.equal(first.$('toast').textContent,'Welcome to Mischiefville. Walk to Jax, then press E or ACT.');
