@@ -108,7 +108,7 @@ window.MischiefSave=(()=>{
     saveTrouble=false;
   }
   const update=()=>{const q=quests[Math.min(state.step,6)];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;save()};
-  const advance=(from,to)=>{if(state.step===from){state.step=to;update();setNotice(to===6?'Mischiefville noticed. The story continues.':'New chapter unlocked. Follow the golden marker.')}};
+  const advance=(from,to)=>{if(state.step===from){state.step=to;update();setNotice(to===6?'Mischiefville noticed. The story continues.':'New chapter unlocked. Follow the golden pointer.')}};
   const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus()};
   const close=()=>{pendingImport=null;$('panelModal').classList.remove('visible');$('panelModal').classList.add('hidden');world.paused=false;sceneMode='';$('world').focus()};
   const button=(action,label,cls='choice')=>`<button class="${cls}" data-act="${action}">${label}</button>`;
@@ -274,11 +274,26 @@ window.MischiefSave=(()=>{
     else ambient(id,p)}
   world.onInteract=interact;
   let lastNearby='';world.onNearby=p=>{let el=$('interact');if(p){const name=p.name||p.id;el.classList.remove('hidden');$('interactLabel').textContent=p.id==='jax'?'Talk to Jax':name;if(lastNearby!==p.id){lastNearby=p.id;el.setAttribute('aria-label','Interact with '+name)}}else{lastNearby='';el.classList.add('hidden')}};
+  // The pointer at the screen edge shows which way the next stop is whenever its marker is out of view.
+  let goalKey='';
+  world.onGoal=g=>{
+    const el=$('goalPointer'),key=g?`${g.id}|${Math.round(g.x)}|${Math.round(g.y)}|${Math.round(g.angle*40)}`:'';
+    if(key===goalKey)return;goalKey=key;
+    if(!g){el.classList.add('hidden');return}
+    $('goalPointerLabel').textContent=g.name;el.classList.remove('hidden');
+    const half=(el.offsetWidth||170)/2;
+    el.style.left=Math.max(half+8,Math.min(world.w-half-8,g.x))+'px';el.style.top=g.y+'px';
+    $('goalArrow').style.transform=`rotate(${g.angle.toFixed(3)}rad)`;el.dataset.goal=g.id;el.dataset.angle=g.angle.toFixed(3);
+  };
+  if(world.touch){$('interactKey').textContent='TAP';$('interactSub').textContent='Tap here, or press ACT'}
   $('interact').addEventListener('click',()=>world.tryInteract());$('mobileAction').addEventListener('click',()=>world.tryInteract());
-  $('startButton').addEventListener('click',()=>{hasStarted=true;world.started=true;world.paused=false;$('introModal').classList.remove('visible');$('introModal').classList.add('hidden');$('world').focus();update();setNotice('Welcome to Mischiefville. Walk to Jax, then press E or ACT.',4600);if(saveHold)saveHelp()});
+  $('startButton').addEventListener('click',()=>{hasStarted=true;world.started=true;world.paused=false;$('introModal').classList.remove('visible');$('introModal').classList.add('hidden');$('world').focus();update();setNotice(state.step===0?'Welcome to Mischiefville. Walk to Jax, then press E or ACT.':`Welcome back to Mischiefville. Next: ${quests[Math.min(state.step,6)][0]}.`,4600);if(saveHold)saveHelp()});
   $('closePanel').addEventListener('click',close);
   $('helpButton').addEventListener('click',guide);$('journalButton').addEventListener('click',ledger);
-  $('soundToggle').addEventListener('click',()=>{world.mute=!world.mute;$('soundToggle').textContent=world.mute?'♪':'♫';$('soundToggle').setAttribute('aria-label',world.mute?'Enable sound':'Mute sound');setNotice(world.mute?'Sound off':'Sound on for original beat taps')});
+  // The button always shows whether sound is on. Sound starts off.
+  const syncSound=()=>{const b=$('soundToggle');b.textContent=world.mute?'♪':'♫';b.setAttribute('aria-label',world.mute?'Enable sound':'Mute sound');b.setAttribute('title',world.mute?'Sound is off':'Sound is on');b.setAttribute('aria-pressed',String(!world.mute));b.classList[world.mute?'add':'remove']('is-muted')};
+  syncSound();
+  $('soundToggle').addEventListener('click',()=>{world.mute=!world.mute;syncSound();setNotice(world.mute?'Sound off':'Sound on for original beat taps')});
   function pulse(freq=180){if(world.mute)return;try{const context=new (window.AudioContext||window.webkitAudioContext)(),osc=context.createOscillator(),gain=context.createGain();osc.type='triangle';osc.frequency.setValueAtTime(freq,context.currentTime);osc.frequency.exponentialRampToValueAtTime(82,context.currentTime+.14);gain.gain.setValueAtTime(.07,context.currentTime);gain.gain.exponentialRampToValueAtTime(.001,context.currentTime+.16);osc.connect(gain);gain.connect(context.destination);osc.start();osc.stop(context.currentTime+.18);osc.onended=()=>context.close()}catch(e){/* sound is optional */}}
   $('panelContent').addEventListener('change',e=>{if(e.target.matches('#slogan,#ink'))updatePoster()});
   $('panelContent').addEventListener('click',e=>{
