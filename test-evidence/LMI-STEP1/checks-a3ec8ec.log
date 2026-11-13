@@ -1,0 +1,45 @@
+commit a3ec8eca3e4ac5bcacf2216682bc18ec776d9f13 (exported copy; dist identical to 568fb4a)
+
+$ node tests/backup-journey.cjs
+PASS: played to the chant chapter with real controls and downloaded a part-way backup from the Town Ledger
+PASS: finished the story (slogan "OUR TOWN, OUR RIDE", mint ink, chant, safe ending) and downloaded the complete backup using only the keyboard
+PASS: the backup holds the live position, 1.83 units from the last autosave, and every durable field
+PASS: a brand-new browser profile restored the actual downloaded file through the file picker, using only the keyboard
+PASS: restored story matches the original: all 12 saved fields, position, quest, Town Ledger and the poster on the notice board
+PASS: reload keeps the restored story
+PASS: closing and reopening the browser keeps the restored story, and play carries on from it
+PASS: a part-way backup restored in a fresh profile resumes at the chant, which was then completed with real controls
+PASS: 8 bad files (fixtures) were refused in the browser and the story in progress was untouched
+PASS: cancelling at the confirmation keeps the current story
+PASS: choosing a different file replaces the preview, and the confirmation restores the newly chosen file
+PASS: three imports in a row each replaced the story cleanly
+PASS: a FOUNDATIONv11-shaped raw save (fixture) restores through the file picker and exports again with every field
+PASS: a forced storage write failure (fixture) during restore left the stored and live story unchanged
+PASS: a real second tab changed the story: the first tab stopped saving, warned the player, and reload picked up the saved story
+PASS: on a 390×844 touch-emulated screen the backup buttons fit, are tappable, and restore and download both work
+PASS: zero uncaught page errors in any profile
+exit 0
+
+$ node tests/ink-journey.cjs
+PASS: played to the poster chapter with real controls and downloaded a backup there
+PASS: Sunshine yellow: chosen in the poster panel, written on the board in #ffce76 in town, after returning, after reload, after restart, and after its backup was restored in a fresh profile
+PASS: Garden mint: chosen in the poster panel, written on the board in #b4dac0 in town, after returning, after reload, after restart, and after its backup was restored in a fresh profile
+PASS: Maximum coral: chosen in the poster panel, written on the board in #e78f80 in town, after returning, after reload, after restart, and after its backup was restored in a fresh profile
+PASS: the existing LMI CLOUDv26 backup (OUR TOWN, OUR RIDE, mint) restores with mint writing on the board
+PASS: zero uncaught page errors in any profile
+exit 0
+
+$ node tests/wayfinding-journey.cjs
+PASS: the sound button shows off at the start, on after a click, and off again
+  Jax: started with the marker, arrived in 0.3s
+  Freedom Riders history: started with the marker, arrived in 0.5s
+  Nonviolence Academy: started with the pointer, arrived in 2.2s
+  Chant Forge: started with the pointer, arrived in 2.0s
+  Poster Press: started with the pointer, arrived in 2.2s
+  The Last Bus: started with the pointer, arrived in 1.8s
+PASS: a player steering only by the pointer and the yellow marker found all six stops in order and finished the story
+PASS: on every leg something to follow was on screen from the first moment, and the pointer covered no other control
+PASS: on a 390×844 touch-emulated screen the pointer covered nothing, and the direction buttons followed it to the Chant Forge
+PASS: zero uncaught page errors
+exit 0
+
