@@ -1,0 +1,3 @@
+PASS file: opened from the extracted ZIP, started, saved, restored a real backup, followed the pointer to Jo, turned sound on, tapped the chant in time; no page errors or failed requests
+PASS http: opened from the extracted ZIP, started, saved, restored a real backup, followed the pointer to Jo, turned sound on, tapped the chant in time; no page errors or failed requests
+exit 0

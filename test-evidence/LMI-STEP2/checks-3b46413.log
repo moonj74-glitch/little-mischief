@@ -1,0 +1,103 @@
+commit 3b4641354bf128da274dc268214fdd223360ab76 (exported copy; differs from 2f4c388 in one line of dist/game.js)
+
+$ node --check dist/world.js
+exit 0
+
+$ node --check dist/game.js
+exit 0
+
+$ node tests/logic.cjs
+PASS character, renderer and first mission
+PASS interactive historical mural
+PASS three-step nonviolence rehearsal
+PASS original chant workshop and rhythm
+PASS interactive poster workshop
+PASS branching finale, safe exit, state persistence
+exit 0
+
+$ node tests/regression.cjs
+PASS mural stops and BRING THE LESSON HOME work when the panel itself carries data-history
+PASS notice board shows whichever of the three slogans the player printed
+PASS older and unusual saves: saved slogan restored, missing or unknown slogan falls back, no poster stays blank
+PASS starting a new story returns the board to NOTICE BOARD
+exit 0
+
+$ node tests/backup.cjs
+PASS validation accepts steps 0 to 6, keeps every durable field, defaults missing ones and copies only known fields
+PASS 57 refused files (malformed, wrong shape, wrong game, future version, bad types and ranges, oversize, unsafe properties, read failure) changed neither memory nor stored bytes
+PASS backups for steps 0 to 6 restore exactly: stored bytes, memory, quest, town flags and position; unknown properties are dropped
+PASS 6 legacy save shapes (fixtures) load, save, export and restore with defaults filled and the notice-board fallback kept
+PASS imported text is escaped in the preview and the ledger and never reaches the notice board unless it is a known slogan
+PASS download writes a small envelope (game, kind, format 1, date, story) with the LIVE position and changes nothing
+PASS cancelling at the confirmation, or closing the preview, keeps the current story and cancels the pending restore
+PASS choosing a new file invalidates the earlier preview and confirmation, including a slow earlier read
+PASS repeated imports each replace the story cleanly
+PASS restore persists first, then switches the live story; later autosave and pagehide save the restored story
+PASS a storage write failure during restore leaves stored bytes and the live story unchanged
+PASS 10 unreadable stored saves survive startup, play, autosave and pagehide byte for byte; only New Story or Restore replaces them
+PASS a storage read failure at startup blocks every write, keeps the stored story and still allows a backup download
+PASS an autosave write failure keeps the last good save, warns the player, and recovers when storage works again
+PASS loading and leaving without playing writes nothing
+PASS a second tab changing the story stops this tab’s autosave and pagehide save until reload or an explicit choice
+
+16 backup checks passed
+exit 0
+
+$ node tests/ink.cjs
+PASS each of the three inks, with each of the three slogans, colours the notice board writing and keeps doing so on repaint
+PASS the chosen ink survives leaving and returning, a restart, and a backup restored into an empty browser; New Story clears it
+PASS the existing LMI CLOUDv26 downloaded backup file restores with its mint ink on the board
+PASS default and older saves: saved ink is used, a missing ink takes the default, an unknown slogan keeps its fallback, an empty board stays grey
+PASS 18 unknown or hostile ink values were refused as backups, kept untouched in storage, and never drawn
+
+5 ink checks passed
+exit 0
+
+$ node tests/wayfinding.cjs
+PASS at the start the marker over Jax is in view, so no pointer is shown
+PASS from each stop the next one is off screen, a pointer appears, and a player pressing only what it suggests arrives by a near-direct route
+PASS from 370 standing positions across town the pointer never covers the quest card
+PASS with the camera turned, tilted and zoomed, and on a 390×844 touch screen, a player following the screen arrived on all 30 legs (24 of them started with the pointer)
+PASS the page pointer shows the stop name and direction, hides behind panels, on the title screen and when the story is finished
+PASS the mural, print yard, chant corner and academy sign are drawn; lettering has a sans-serif fallback; the new objects change no saved position
+PASS prompts say TALK, LOOK or READ, touch screens say TAP, the sound button shows its state, the welcome matches the story, and walking keys still work after clicking a top-bar button
+
+7 wayfinding checks passed
+exit 0
+
+$ node tests/chant.cjs
+PASS the beat window, the visual pulse, and the tune: one more part per chapter, all in C major, Jo’s pulse and the call and answer
+PASS untimed: the numbered pads in order, however slowly, finish the chant exactly as before, in silence
+PASS timed: a tap lights the beat that is pulsing, early or late within reason, in any order; misses and repeats cost nothing
+PASS 300 off-beat taps and forty minutes of waiting change nothing; leaving and returning starts fresh; it still finishes
+PASS a tap counts on the press and only once; Space taps unless another button has focus; held keys and other panels are left alone
+PASS each pad glows on its own beat and fades before the next; the finished chant is shown as Jo’s call and the neighbors’ answer, bar by bar
+PASS no audio exists until the player turns it on; sounds are scheduled ahead and on the beat; panels duck it; mute and a hidden tab silence it
+PASS each chapter adds to what is heard in town; finishing a chapter chimes; a browser with no audio still plays the whole chant
+
+8 chant checks passed
+exit 0
+
+$ node tests/chant-journey.cjs
+PASS: the four pads light in order every 625 ms; waiting and off-beat presses cost nothing; presses on a lit pad land it in any order
+PASS: the finished chant is sung back as call and answer, saved, and the story moves on, all without any audio being created
+  measured levels: pulse 0.158, sing-along 0.159, town 0.102, muted 0.00000, back on 0.099, highest sample 0.43
+PASS: Space lands beats; sound starts only when the player turns it on, is measurably audible in the pulse, the sing-along and the town, and is silent when muted
+PASS: on a 390×844 touch-emulated screen the controls fit, and tapping as each pad lights finishes the chant
+PASS: zero uncaught page errors in any profile
+exit 0
+
+$ node tests/wayfinding-journey.cjs
+PASS: the sound button shows off at the start, on after a click, and off again
+  Jax: started with the marker, arrived in 0.3s
+  Freedom Riders history: started with the marker, arrived in 0.3s
+  Nonviolence Academy: started with the pointer, arrived in 2.0s
+  Chant Forge: started with the pointer, arrived in 1.9s
+  Poster Press: started with the pointer, arrived in 2.2s
+  The Last Bus: started with the pointer, arrived in 1.9s
+PASS: a player steering only by the pointer and the yellow marker found all six stops in order and finished the story
+PASS: on every leg something to follow was on screen from the first moment, and the pointer covered no other control
+PASS: on a 390×844 touch-emulated screen the pointer covered nothing, and the direction buttons followed it to the Chant Forge
+PASS: zero uncaught page errors
+exit 0
+
