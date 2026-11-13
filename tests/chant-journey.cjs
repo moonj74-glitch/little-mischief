@@ -142,7 +142,7 @@ const loudness=page=>page.evaluate(async()=>{
     assert.equal(await b.text('[data-act="sound-on"]'),'SOUND IS ON');assert.equal(await b.page.locator('#soundToggle').getAttribute('aria-pressed'),'true');
     const groove=await loudness(b.page);
     assert.ok(groove>.01,`Jo's pulse can be heard once sound is on (level ${groove.toFixed(3)})`);
-    await b.page.locator('#tapAlong').focus();
+    assert.equal(await b.page.evaluate(()=>document.activeElement.id),'tapAlong','after turning sound on, Space still taps: focus is back on the tap button');
     for(const k of [1,3]){await glow(b,k);await b.page.keyboard.down(' ');await b.page.keyboard.up(' ');await b.page.waitForTimeout(80)}
     assert.equal(await b.panelTitle(),'The town can sing it!');
     const singing=await loudness(b.page);

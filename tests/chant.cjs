@@ -54,6 +54,8 @@ function boot(save,options={}){
     saved:()=>JSON.parse(store.value),
     title:()=>$('panelTitle').textContent,
     hint:()=>$('beatHint').textContent,
+    focused:()=>elements.focused,
+    clickFocuses(id){elements.focused=id},                          // a real click moves keyboard focus to the button clicked
     count:()=>$('beatCount').textContent,
     lit:()=>[1,2,3,4].map(i=>$('beatPad'+i).classes.has('hit')),
     glowing:()=>[1,2,3,4].filter(i=>$('beatPad'+i).classes.has('now')),
@@ -233,8 +235,9 @@ function atJo(options){const g=boot(AT_JO,options);g.start();return g}
   assert.equal(g.audio.contexts,0,'no audio is prepared while sound is off');
   assert.match(g.$('panelContent').innerHTML,/data-act="sound-on"/,'the chant offers to turn sound on');
   const button=node({dataset:{act:'sound-on'},textContent:''},g.$('panelContent'));
-  g.$('panelContent').listeners.click({target:button});
+  g.clickFocuses('the sound button');g.$('panelContent').listeners.click({target:button});
   assert.equal(g.audio.contexts,1);assert.equal(g.world.mute,false);assert.equal(button.textContent,'SOUND IS ON');assert.equal(button.disabled,true);
+  assert.equal(g.focused(),'tapAlong','focus returns to the tap button, so Space taps straight after turning sound on');
   assert.equal(g.$('soundToggle').attrs['aria-pressed'],'true');
   const master=g.audio.master();
   assert.equal(master.events[master.events.length-1][1],.3,'full volume for Jo’s pulse');
