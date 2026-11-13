@@ -122,7 +122,12 @@ function player(ctx,page,base,out){
     },
     // Runs `trigger`, waits for the browser's own file picker, and gives it `file` (or nothing, to leave it empty).
     async pickFile(trigger,file){
-      const [chooser]=await Promise.all([page.waitForEvent('filechooser'),trigger()]);
+      // Start watching first and give the browser a moment to arm its file-picker hook. Without the pause a
+      // fast key press can open the picker before the hook is ready, and the test then waits for nothing.
+      const waiting=page.waitForEvent('filechooser');waiting.catch(()=>{});
+      await page.waitForTimeout(300);
+      await trigger();
+      const chooser=await waiting;
       if(file)await chooser.setFiles(file);
       await page.waitForTimeout(250);
       return chooser;
