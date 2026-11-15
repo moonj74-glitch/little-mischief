@@ -54,7 +54,7 @@ Open items and holds:
 
 - No merge, deployment, publication, purchases or paid overflow are authorized.
 - No human playtest yet. No physical phone or Safari test yet. Touch results so far are desktop Chromium emulation only.
-- `README.md` and `SOURCE-CHECKPOINT.json` still describe the accepted FOUNDATIONv11 archive, not this branch.
+- `SOURCE-CHECKPOINT.json` still records the accepted FOUNDATIONv11 archive, on purpose. `README.md` was brought up to date on 2026-11-15 (plan step 8, documentation part).
 - Next: Jason's playtest of steps 1, 2, 3 and 5, including a read of the draft lines. Step 4 waits for Jason's content review.
 
 ## Improvement plan — approved by Jason on 2026-11-13 ("Go")
@@ -70,7 +70,7 @@ Claude Code reviewed the game as a player and proposed this order. Jason approve
 | 5 | Neighbors have lines that change by chapter; the mayor's billboard changes too. | Built 2026-11-15. Lines are drafts. |
 | 6 | The town looks closer to the title art, in the current renderer. | Not started. |
 | 7 | Phone controls: thumb-stick or tap-to-walk. Needs a real iPhone test from Jason. | Not started. |
-| 8 | Story text separated from code; README brought up to date. | Not started. |
+| 8 | Story text separated from code; README brought up to date. | README done 2026-11-15. Lines and history cards are now in two tables in `game.js` (`TALK`, `HISTORY_CARDS`); moving all story text into its own file is not started. |
 
 Limits that apply to every step: fun, tone and how music sounds are Jason's judgment. New history content needs sourced research and Jason's approval before it is added. Results so far are automation only.
 

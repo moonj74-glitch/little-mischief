@@ -1,10 +1,27 @@
-# LITTLE MISCHIEF — LMI FOUNDATIONv11
+# LITTLE MISCHIEF
 
-Original, independent Phase 1 playable game, based on Jason's approved Mischiefville design: irreverent, funny, visually exploratory, never a combat game. It is a **vertical slice of the game**, not the full promised content. The Rosebud experiment was **not** imported or overwritten, because its source has not been provided. No GitHub repository has been linked, merged, or published.
+Original, independent Phase 1 playable game, based on Jason's approved Mischiefville design: irreverent, funny, visually exploratory, never a combat game. It is a **vertical slice of the game**, not the full promised content. The Rosebud experiment was **not** imported or overwritten, because its source has not been provided.
+
+This README describes the current private candidate on branch `repair/lmi-cloudv22-mural-noticeboard`. The accepted foundation it grew from is FOUNDATIONv11 (`main` at `17bcbd87cdea9e040eebc6bb6987e1a122c36527`); `SOURCE-CHECKPOINT.json` records that accepted archive's file hashes and is deliberately left unchanged. Nothing has been merged into `main`, deployed or published. `PROJECT-COORDINATION.md` is the record of current work, the improvement plan and its status.
 
 ## Run locally
 
-Unzip the package and open `dist/index.html` in a desktop browser. If local-file restrictions interfere with saving progress, serve `dist/` from any static HTTP server, for example `python3 -m http.server 8080 -d dist` from this directory, then open the printed address. No dependencies, login, analytics, or network requests are required by the game itself. Your progress is stored locally in the browser.
+Open `dist/index.html` in a desktop browser. If local-file restrictions interfere with saving progress, serve `dist/` from any static HTTP server, for example `python3 -m http.server 8080 -d dist` from this directory, then open the printed address. No dependencies, login, analytics, or network requests are required by the game itself.
+
+Progress is stored locally in the browser, under the `localStorage` key `little-mischief-foundation-v11`, with the same twelve fields as FOUNDATIONv11. The Town Ledger can download a backup file and restore one, which is how a story moves between browsers or devices. A browser treats the opened file and a served address as different places, so each has its own saved story.
+
+Sound is off until the player turns it on, from the note button at the top right or from Jo's chant. All music is generated in code; there are no audio files.
+
+## What has changed since FOUNDATIONv11
+
+- The history mural can be finished (it crashed before), and its three stops are painted on the plaza: walking onto one shows its card.
+- The notice board shows the slogan the player printed, in the ink they chose.
+- Town Ledger backup and restore, with guards so a story is never silently overwritten: unreadable saves are kept, storage failures are reported, and a second tab changing the story stops the first from saving over it.
+- A pointer at the screen edge leads to the next stop. The Poster Press, Jo's chant corner and the Nonviolence Academy exist in the town.
+- The chant is a tap-along to Jo's pulse, with no fail state and no time limit; the numbered pads still work in order. An original tune gains a part with each chapter.
+- Neighbors gather as the story moves on and wait at the bus stop with banner and signs; the timetable shows the last bus is still cancelled. Neighbors' lines and the mayor's billboard change by chapter (the new lines are drafts for Jason's review).
+
+Each change and its test evidence is listed in `PROJECT-COORDINATION.md` and `test-evidence/`.
 
 ## Scope
 
@@ -28,17 +45,39 @@ Unzip the package and open `dist/index.html` in a desktop browser. If local-file
 
 The 1961 story states that CORE-organized interracial Freedom Riders challenged segregation on interstate travel and its facilities. They endured racist violence and arrest and helped prompt federal enforcement. The history card gives context; the player's fictional bus route dispute is **not** presented as an equivalent experience. Later history chapters require their own research and rights review.
 
-## Test status
+## Tests
+
+The Node checks need only Node. The browser checks use Playwright with Chromium; each starts its own local server and a fresh, disposable browser profile, and none of them writes save data directly except where marked.
+
+| Command | What it covers |
+|---|---|
+| `node --check dist/world.js` and `node --check dist/game.js` | Syntax. |
+| `node tests/logic.cjs` | The original six mission checks (fixtures). |
+| `node tests/regression.cjs` | The mural crash and notice-board slogan (fixtures). |
+| `node tests/backup.cjs` | Backup validation, restore, storage failures, second-tab conflict (fixtures). |
+| `node tests/ink.cjs` | The chosen ink on the notice board (fixtures). |
+| `node tests/wayfinding.cjs` | The pointer, town objects, prompts, sound button (fixtures). |
+| `node tests/chant.cjs` | The tap-along chant and the tune, with a simulated clock and audio (fixtures). |
+| `node tests/town.cjs` | Neighbors by chapter, posters, banner, billboard, mural cards, chapter lines (fixtures). |
+| `SLOGAN=0\|1\|2 node tests/journey.cjs` | The whole story with real controls, then reload and restart. |
+| `node tests/backup-journey.cjs` | A real downloaded backup restored through the file picker in a fresh profile. |
+| `node tests/ink-journey.cjs` | Each ink, chosen in the poster panel, on the board. |
+| `node tests/wayfinding-journey.cjs` | A player who steers only by what is on screen finds every stop. |
+| `node tests/chant-journey.cjs` | The chant by mouse, Space and touch; sound measured. |
+| `node tests/town-journey.cjs` | The mural stops and the crowd at the bus stop, with real controls. |
+| `node tests/smoke.cjs` | The original FOUNDATIONv11 script, unchanged. It injects saves and expects a server on port 8715 and Chromium at `/usr/bin/chromium`. |
+
+Results for each commit are in `test-evidence/`. All of it is automation: there has been no human playtest yet, no physical phone or Safari test, and nobody has listened to the music. Fun, feel, tone and how the music sounds are Jason's judgment.
+
+### FOUNDATIONv11 test status, as originally recorded
 
 - `node --check dist/world.js` and `node --check dist/game.js`: passed.
 - `node tests/logic.cjs`: passed six non-browser mission/renderer checks, including all workshops, save-state transitions and safe final outcome.
 - `node tests/smoke.cjs`: real Chromium test script written but **not executed successfully** here. Browser launch failed because this execution sandbox denies local Unix sockets; the remote desktop browser also could not connect to the locally served game. Desktop and phone visual QA, performance, collisions, and input feel are **unverified**. Jason's playtest and a developer's real-browser pass are required before any release.
 - No GitHub link, merge, deployment, or publication was attempted.
 
+Later runs found that `smoke.cjs` fails on FOUNDATIONv11 itself, at its first staged step, because the game overwrote the script's injected save on reload. On the current candidate the unchanged script passes, because the new save guard keeps the injected save. That is injected-save evidence, not real-controls evidence.
+
 ## For continuing development
 
-`world.js` is a dependency-free projection and world-render layer; `game.js` is quest and mini-game orchestration; `style.css` is the presentation layer. `tests/logic.cjs` is a Node VM smoke check; `tests/smoke.cjs` is an optional Playwright browser script. Keep history content and dialogue editable. Preserve the approved town scale, orbit camera, and irreverent tone during future revisions. Replace procedural geometry with approved original 3D assets when available. Never claim this local build is the Rosebud source. The title art in `dist/assets` was generated specifically for this game, not copied from the Rosebud prototype.
-
-**LMI FOUNDATIONv11**
-
-**This goes to Claude Code after Jason's playtest and authorization.**
+`world.js` is a dependency-free projection and world-render layer; `game.js` is quest and mini-game orchestration; `style.css` is the presentation layer. At the top of `game.js`, `MischiefTune` holds the tune and beat arithmetic and `MischiefSave` the save format, validation and backup file; neither touches the page, so tests call them directly. Characters' and places' lines are in the `TALK` table in `game.js`, and the three history cards in `HISTORY_CARDS`. Keep history content and dialogue editable. Preserve the approved town scale, orbit camera, and irreverent tone during future revisions. Replace procedural geometry with approved original 3D assets when available. Never claim this local build is the Rosebud source. The title art in `dist/assets` was generated specifically for this game, not copied from the Rosebud prototype.
