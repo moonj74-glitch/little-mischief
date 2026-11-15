@@ -87,10 +87,17 @@ const loudness=page=>page.evaluate(async()=>{
       (function watch(){const now=[1,2,3,4].find(i=>document.getElementById('beatPad'+i).classList.contains('now'))||0;
         if(now&&now!==last)seen.push([now,performance.now()]);last=now;if(seen.length>=10)resolve(seen);else requestAnimationFrame(watch)})();
     }));
-    for(let i=1;i<pulse.length;i++){
-      assert.equal(pulse[i][0],pulse[i-1][0]%4+1,'the pads light in order, 1 2 3 4, round and round');
-      const gap=pulse[i][1]-pulse[i-1][1];assert.ok(Math.abs(gap-625)<70,`each pad lights 625 ms after the last (measured ${gap.toFixed(0)} ms)`);
+    // Each light is checked against the beat clock at the moment it was seen, so a dropped frame in the
+    // watcher cannot make a correct pulse look wrong: the lit pad must be the beat that is sounding, seen
+    // within the first part of that beat.
+    for(let i=0;i<pulse.length;i++){
+      const [pad,t]=pulse[i],beat=Math.floor(t/625),into=t-beat*625;
+      assert.equal(pad,beat%4+1,`pad ${pad} was lit ${into.toFixed(0)} ms into beat ${beat%4+1}`);
+      assert.ok(into<0.45*625,`a pad is lit only in the first part of its beat (seen ${into.toFixed(0)} ms in)`);
+      if(i)assert.equal(pad,pulse[i-1][0]%4+1,'the pads light in order, 1 2 3 4, round and round');
     }
+    const span=(pulse[pulse.length-1][1]-pulse[0][1])/(pulse.length-1);
+    assert.ok(Math.abs(span-625)<40,`on average the pads light every 625 ms (measured ${span.toFixed(0)} ms over ${pulse.length-1} beats)`);
     await a.shot('01-tap-along');
     // No rush: let several bars go by untouched.
     await a.page.waitForTimeout(6500);
