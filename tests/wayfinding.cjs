@@ -182,6 +182,8 @@ pass('from each stop the next one is off screen, a pointer appears, and a player
   // The welcome message matches where the story is.
   const first=boot({...FRESH,started:false});first.start();
   assert.equal(first.$('toast').textContent,'Welcome to Mischiefville. Walk to Jax, then press E or ACT.');
+  const touchFirst=boot({...FRESH,started:false},{touch:true});touchFirst.start();
+  assert.equal(touchFirst.$('toast').textContent,'Welcome to Mischiefville. Tap the ground near Jax to walk there, then tap Jax.','touch screens are told to tap, not to press E');
   const back=boot({...FRESH,step:3});back.start();
   assert.equal(back.$('toast').textContent,'Welcome back to Mischiefville. Next: Make a chant with Jo.');
   // After clicking a top-bar button, focus stays on it. Walking keys must still work; Space and Enter belong to the button.

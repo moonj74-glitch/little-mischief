@@ -26,6 +26,10 @@
     ],
     trees:[[-32,13,1.2],[-35,25,1.1],[-7,34,1.3],[6,32,1.1],[36,-10,1.2],[33,31,1.2],[52,26,1.4],[-55,15,1.1],[-61,30,1.4],[58,-21,1.3],[-27,-31,1.1],[30,-34,1.1]],
     benches:[[-13,18,0],[11,19,0],[-32,9,Math.PI/2],[31,10,Math.PI/2]],
+    // Street furniture around the plaza, to bring the town closer to the title art. All scenery: none of it blocks walking.
+    lamps:[[-7,-4],[7,-4.5],[-14,13.5],[4.5,12.5],[-21,0],[21,1.5],[3,25],[-11,26],[-26,-14],[27,-12]],
+    planters:[[-25,4],[25,-3],[-6.5,-12.5],[6,-12.5],[-13,22.5],[13,22],[-27,30],[27,30]],
+    moreTrees:[[-27,-24,1],[26,24,1.1],[-28,22,.9],[29,-25,1]],
     people:[
       {id:'player',name:'You',x:1,z:5,color:'#f2b74e',hair:'#4c3e3a',skin:'#bf815e',player:true},
       {id:'jax',name:'Jax',x:-5,z:2,color:'#61a7b1',hair:'#2c323d',skin:'#9b5c46'},
@@ -70,14 +74,14 @@
       // alone there so they press the button, and nothing is handled inside panels or form fields.
       window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(this.paused||!this.started||e.target.closest?.('input,select,textarea,.modal'))return;if(e.target.closest?.('button')&&(key===' '||key==='enter'))return;if(['arrowup','arrowdown','arrowleft','arrowright',' ','q','r','e'].includes(e.key.toLowerCase()))e.preventDefault();this.keys.add(e.key.toLowerCase());if(e.key.toLowerCase()==='e'&&!e.repeat)this.tryInteract()});
       window.addEventListener('keyup',e=>this.keys.delete(e.key.toLowerCase()));
-      window.addEventListener('blur',()=>{this.keys.clear();this.mobileMove=null;this.mobileRotate=0});
-      this.canvas.addEventListener('pointerdown',e=>{this.pointer={down:true,x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};this.canvas.setPointerCapture(e.pointerId)});
-      this.canvas.addEventListener('pointermove',e=>{if(!this.pointer.down)return;const dx=e.clientX-this.pointer.x,dy=e.clientY-this.pointer.y;if(Math.abs(dx)+Math.abs(dy)>2)this.pointer.moved=true;this.yaw-=dx*.006;this.pitch=clamp(this.pitch+dy*.004,.26,1.14);this.pointer.x=e.clientX;this.pointer.y=e.clientY});
-      this.canvas.addEventListener('pointerup',e=>{if(this.pointer.down&&!this.pointer.moved&&this.started&&!this.paused)this.tryInteract(true,e.clientX,e.clientY);this.pointer.down=false});
+      window.addEventListener('blur',()=>{this.keys.clear();this.mobileMove=null;this.mobileRotate=0;this.walkTarget=null});
+      this.canvas.addEventListener('pointerdown',e=>{this.pointer={down:true,x:e.clientX,y:e.clientY,moved:false,travel:0,id:e.pointerId};this.canvas.setPointerCapture(e.pointerId)});
+      this.canvas.addEventListener('pointermove',e=>{if(!this.pointer.down)return;const dx=e.clientX-this.pointer.x,dy=e.clientY-this.pointer.y;this.pointer.travel+=Math.abs(dx)+Math.abs(dy);if(this.pointer.travel>9)this.pointer.moved=true;this.yaw-=dx*.006;this.pitch=clamp(this.pitch+dy*.004,.26,1.14);this.pointer.x=e.clientX;this.pointer.y=e.clientY});
+      this.canvas.addEventListener('pointerup',e=>{if(this.pointer.down&&!this.pointer.moved&&this.started&&!this.paused)this.tapAt(e.clientX,e.clientY);this.pointer.down=false});
       this.canvas.addEventListener('pointercancel',()=>{this.pointer.down=false});
       this.canvas.addEventListener('wheel',e=>{e.preventDefault();this.distance=clamp(this.distance+Math.sign(e.deltaY)*2,11,37)},{passive:false});
     }
-    setState(data){this.step=data.step||0;this.poster=!!data.poster;this.rally=!!data.rally;const p=scene.people[0];p.x=Number.isFinite(data.x)?data.x:1;p.z=Number.isFinite(data.z)?data.z:5;this.focus={x:p.x,z:p.z}}
+    setState(data){this.walkTarget=null;this.step=data.step||0;this.poster=!!data.poster;this.rally=!!data.rally;const p=scene.people[0];p.x=Number.isFinite(data.x)?data.x:1;p.z=Number.isFinite(data.z)?data.z:5;this.focus={x:p.x,z:p.z}}
     setStep(step){this.step=step}
     getPlayer(){return scene.people[0]}
     // Pip, Ari and Em are at home until the chant is made, then with Jo, then at the bus stop from the poster on.
@@ -114,6 +118,7 @@
       this.rect(-38,20,-8,52,'#a1c497',.03);this.rect(-34,25,-12,49,'#8faf7f',.04);
       this.rect(-24,25,-21,49,'#e6d9ba',.05);
       this.rect(-32,36,-12,39,'#e6d9ba',.05);
+      for(const b of scene.buildings)this.rect(b.x-b.w/2-.6,b.z-b.d/2-.2,b.x+b.w/2+1.2,b.z+b.d/2+1.1,'#3a463e1c',.04);
       this.muralRoad();
     }
     muralRoad(){
@@ -224,6 +229,23 @@
       for(const [dx,dy,scale,col] of [[-.65,.4,.85,'#5e9b76'],[.7,-.1,.88,'#77af7b'],[0,-.48,1.03,'#8ac291'],[.08,.38,.78,'#a0c998']]){c.beginPath();c.fillStyle=col;c.arc(top.x+dx*r,top.y+dy*r,r*scale,0,TAU);c.fill()}
       for(let i=0;i<7;i++){const a=i*2.4;const xx=top.x+Math.cos(a)*r*.9,yy=top.y+Math.sin(a)*r*.8;c.fillStyle=i%2?'#e4ce80':'#f6db9c';c.beginPath();c.arc(xx,yy,clamp(r*.10,1,7),0,TAU);c.fill()}
     }
+    // A street lamp with a warm lantern and a hanging basket of flowers.
+    lamp(x,z){const c=this.ctx;this.line([[x,0,z],[x,4.3,z]],'#2f4a50',4);this.line([[x,4.15,z],[x+.75,4.15,z]],'#2f4a50',3);
+      const head=this.project(x,4.45,z);if(!head)return;const r=clamp(head.scale*.2,2.5,11);
+      c.save();c.globalAlpha=.35;c.fillStyle='#fff1c4';c.beginPath();c.arc(head.x,head.y,r*2.1,0,TAU);c.fill();c.restore();
+      c.fillStyle='#ffe9a8';c.strokeStyle='#2f4a50';c.lineWidth=Math.max(1,r*.25);c.beginPath();c.roundRect(head.x-r*.7,head.y-r,r*1.4,r*1.9,r*.3);c.fill();c.stroke();
+      const bask=this.project(x+.75,3.55,z);if(!bask)return;const b=clamp(bask.scale*.18,2,9);
+      this.line([[x+.75,4.15,z],[x+.75,3.7,z]],'#2f4a50',1.5);
+      c.fillStyle='#5f8a5a';c.beginPath();c.ellipse(bask.x,bask.y,b*1.3,b*.8,0,0,TAU);c.fill();
+      for(const [dx,dy,col] of [[-1,-.4,'#e88aa6'],[0,-.8,'#f4f0f6'],[1,-.4,'#c9a3df'],[-.5,.3,'#e88aa6'],[.6,.35,'#f7c1d0']]){c.fillStyle=col;c.beginPath();c.arc(bask.x+dx*b,bask.y+dy*b,b*.45,0,TAU);c.fill()}
+    }
+    // A raised planter of flowers, like the beds on the title screen.
+    planter(x,z){const c=this.ctx;this.box(x-.85,z-.85,x+.85,z+.85,0,.65,'#b8a58b','#8faf7f','#6d5d4b66');
+      const top=this.project(x,.75,z);if(!top)return;const f=clamp(top.scale*.12,1.5,7);
+      const cols=['#e88aa6','#c9a3df','#f4f0f6','#9fc4e8','#e88aa6','#f7c1d0','#c9a3df'];
+      for(let i=0;i<7;i++){const a=i*2.2+x,rr=f*(1.2+(i%3)*.8);c.fillStyle=cols[i];c.beginPath();c.arc(top.x+Math.cos(a)*rr*1.6,top.y+Math.sin(a)*rr*.7-f*.6,f*.75,0,TAU);c.fill()}
+      c.fillStyle='#5f8a5a';c.beginPath();c.arc(top.x,top.y-f*.2,f*.6,0,TAU);c.fill();
+    }
     bench(x,z,rot=0){const c=this.ctx,base=this.project(x,0,z);if(!base)return;this.rect(x-1.5,z-.45,x+1.5,z+.45,'#5d7171',.42);this.line([[x-1.4,.46,z-.3],[x+1.4,.46,z-.3]],'#e6b678',4);this.line([[x-1.4,.85,z+.25],[x+1.4,.85,z+.25]],'#c99161',7);for(const k of [-1,1])this.line([[x+k,.43,z],[x+k,0,z]],'#536267',4)}
     busStop(){const x=8,z=4;this.rect(x-2.2,z-1.4,x+2.2,z+1.35,'#b7c3bc',.02);for(const dx of [-2,2])for(const dz of [-1,1])this.line([[x+dx,0,z+dz],[x+dx,3.4,z+dz]],'#45656e',5);
       this.poly([[x-2.3,3.4,z-1.6],[x+2.3,3.4,z-1.6],[x+2.3,3.4,z+1.6],[x-2.3,3.4,z+1.6]],'#467c83','#f3dfaa');this.bench(x,z+.1);
@@ -262,7 +284,9 @@
     }
     scenery(){
       const objects=[];for(const b of scene.buildings)objects.push({d:this.depth(b.x,b.h/2,b.z),draw:()=>this.building(b)});
-      for(const t of scene.trees)objects.push({d:this.depth(t[0],2,t[1]),draw:()=>this.tree(...t)});
+      for(const t of [...scene.trees,...scene.moreTrees])objects.push({d:this.depth(t[0],2,t[1]),draw:()=>this.tree(...t)});
+      for(const l of scene.lamps)objects.push({d:this.depth(l[0],2,l[1]),draw:()=>this.lamp(...l)});
+      for(const p of scene.planters)objects.push({d:this.depth(p[0],.4,p[1]),draw:()=>this.planter(...p)});
       for(const b of scene.benches)objects.push({d:this.depth(b[0],.5,b[1]),draw:()=>this.bench(...b)});
       objects.push({d:this.depth(8,2,4),draw:()=>this.busStop()},{d:this.depth(-10,3,2),draw:()=>this.noticeBoard()},{d:this.depth(16,7,-26),draw:()=>this.billboard()});
       for(const s of MURAL.stops)objects.push({d:this.depth(s.x,1.4,s.z+1.5),draw:()=>this.muralStop(s)});
@@ -272,7 +296,7 @@
       objects.push({d:this.depth(8.1,2.8,6.1),draw:()=>this.banner()},{d:this.depth(11.2,1.5,3.1),draw:()=>this.timetable()},{d:this.depth(-2,1.5,-12),draw:()=>this.postersUp()});
       objects.sort((a,b)=>b.d-a.d);for(const o of objects)o.draw();
     }
-    markers(){const markers=[scene.people[1],...scene.spots];const c=this.ctx;const nearby=this.getNearby();for(const p of markers){if(p.id!==this.goalId())continue;const proj=this.project(p.x,5.1,p.z);if(!proj)continue;const sz=clamp(proj.scale*.75,15,44);c.save();c.globalAlpha=.92;c.fillStyle='#ffce5c';c.strokeStyle='#253f44';c.lineWidth=2;c.beginPath();c.moveTo(proj.x,proj.y+sz/2);c.lineTo(proj.x-sz*.3,proj.y);c.lineTo(proj.x,proj.y-sz*.55);c.lineTo(proj.x+sz*.3,proj.y);c.closePath();c.fill();c.stroke();c.restore()}
+    markers(){const c=this.ctx;if(this.walkTarget){const t=this.walkTarget,ring=[];for(let k=0;k<16;k++){const a=k/16*TAU;ring.push([t.x+Math.cos(a)*.55,.06,t.z+Math.sin(a)*.55])}this.poly(ring,'#fff5d966','#305057',2)}const markers=[scene.people[1],...scene.spots];const nearby=this.getNearby();for(const p of markers){if(p.id!==this.goalId())continue;const proj=this.project(p.x,5.1,p.z);if(!proj)continue;const sz=clamp(proj.scale*.75,15,44);c.save();c.globalAlpha=.92;c.fillStyle='#ffce5c';c.strokeStyle='#253f44';c.lineWidth=2;c.beginPath();c.moveTo(proj.x,proj.y+sz/2);c.lineTo(proj.x-sz*.3,proj.y);c.lineTo(proj.x,proj.y-sz*.55);c.lineTo(proj.x+sz*.3,proj.y);c.closePath();c.fill();c.stroke();c.restore()}
       if(nearby){const proj=this.project(nearby.x,3.6,nearby.z);if(proj){c.fillStyle='#fff5d9';c.strokeStyle='#305057';c.lineWidth=2;c.beginPath();c.font=`900 14px ${FONT}`;const label=this.promptText(nearby),wide=Math.max(76,((c.measureText(label)||{}).width||50)+26);c.beginPath();c.roundRect(proj.x-wide/2,proj.y-17,wide,31,14);c.fill();c.stroke();c.fillStyle='#234349';c.textAlign='center';c.fillText(label,proj.x,proj.y+3)}}
     }
     // People are talked to; places and signs are looked at or read. Touch screens tap instead of pressing E.
@@ -300,8 +324,14 @@
     }
     goalId(){return ['jax','history','rehearsal','chant','poster','rally',null][Math.min(this.step,6)]}
     getNearby(){this.placePeople();const pl=scene.people[0],spots=[...scene.people.slice(1),...scene.spots];const nearby=spots.map(s=>({...s,dist:Math.hypot(pl.x-s.x,pl.z-s.z)})).filter(s=>s.dist<5.5).sort((a,b)=>a.dist-b.dist);return nearby.find(s=>s.id===this.goalId())||nearby[0]||null}
-    tryInteract(canvasClick=false,sx=0,sy=0){const p=this.getNearby();if(!p)return;if(canvasClick){const proj=this.project(p.x,2,p.z);if(!proj||Math.hypot(sx-proj.x,sy-proj.y)>140)return}this.onInteract(p.id,p)}
-    walk(dt){const p=scene.people[0];let fx=0,fz=0;if(this.keys.has('w')||this.keys.has('arrowup')||this.mobileMove==='up'){fx-=Math.sin(this.yaw);fz-=Math.cos(this.yaw)}if(this.keys.has('s')||this.keys.has('arrowdown')||this.mobileMove==='down'){fx+=Math.sin(this.yaw);fz+=Math.cos(this.yaw)}if(this.keys.has('a')||this.keys.has('arrowleft')||this.mobileMove==='left'){fx-=Math.cos(this.yaw);fz+=Math.sin(this.yaw)}if(this.keys.has('d')||this.keys.has('arrowright')||this.mobileMove==='right'){fx+=Math.cos(this.yaw);fz-=Math.sin(this.yaw)}const l=Math.hypot(fx,fz);this.moving=l>.01;if(l){fx/=l;fz/=l;const speed=dt*10,tryMove=(x,z)=>this.canStand(x,z);const x=p.x+fx*speed,z=p.z+fz*speed;if(tryMove(x,z)){p.x=x;p.z=z}else if(tryMove(x,p.z))p.x=x;else if(tryMove(p.x,z))p.z=z}if(this.keys.has('q'))this.yaw-=dt*1.8;if(this.keys.has('r'))this.yaw+=dt*1.8;if(this.mobileRotate)this.yaw+=this.mobileRotate*dt*1.8;
+    tryInteract(canvasClick=false,sx=0,sy=0){const p=this.getNearby();if(!p)return false;if(canvasClick){const proj=this.project(p.x,2,p.z);if(!proj||Math.hypot(sx-proj.x,sy-proj.y)>140)return false}this.onInteract(p.id,p);return true}
+    // Tap or click: talk to whoever is nearby and under the finger; otherwise walk to the spot on the ground.
+    tapAt(sx,sy){if(this.tryInteract(true,sx,sy))return;const g=this.groundAt(sx,sy);this.walkTarget=g?{x:g.x,z:g.z,stuck:0}:null}
+    // The point on the ground under a screen position, or null for the sky. The exact inverse of project().
+    groundAt(sx,sy){this.camera();const {c,f,r,up,focal}=this.cam,u=(sx-this.w*.5)/focal,v=(this.h*.54-sy)/focal;
+      const d={x:f.x+r.x*u+up.x*v,y:f.y+r.y*u+up.y*v,z:f.z+r.z*u+up.z*v};if(d.y>-1e-4)return null;const t=-c.y/d.y;if(t>400)return null;
+      return {x:clamp(c.x+d.x*t,-78,78),z:clamp(c.z+d.z*t,-70,68)}}
+    walk(dt){const p=scene.people[0];let fx=0,fz=0;const steering=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].some(k=>this.keys.has(k))||this.mobileMove;if(steering)this.walkTarget=null;if(this.keys.has('w')||this.keys.has('arrowup')||this.mobileMove==='up'){fx-=Math.sin(this.yaw);fz-=Math.cos(this.yaw)}if(this.keys.has('s')||this.keys.has('arrowdown')||this.mobileMove==='down'){fx+=Math.sin(this.yaw);fz+=Math.cos(this.yaw)}if(this.keys.has('a')||this.keys.has('arrowleft')||this.mobileMove==='left'){fx-=Math.cos(this.yaw);fz+=Math.sin(this.yaw)}if(this.keys.has('d')||this.keys.has('arrowright')||this.mobileMove==='right'){fx+=Math.cos(this.yaw);fz-=Math.sin(this.yaw)}const goal=this.walkTarget;if(goal&&!steering){const gx=goal.x-p.x,gz=goal.z-p.z,left=Math.hypot(gx,gz);if(left<.3)this.walkTarget=null;else{fx=gx;fz=gz}}const before={x:p.x,z:p.z};const l=Math.hypot(fx,fz);this.moving=l>.01;if(l){fx/=l;fz/=l;const speed=dt*10,tryMove=(x,z)=>this.canStand(x,z);const x=p.x+fx*speed,z=p.z+fz*speed;if(tryMove(x,z)){p.x=x;p.z=z}else if(tryMove(x,p.z))p.x=x;else if(tryMove(p.x,z))p.z=z}if(goal&&this.walkTarget===goal){goal.stuck=Math.hypot(p.x-before.x,p.z-before.z)<dt*2?goal.stuck+dt:0;if(goal.stuck>.35)this.walkTarget=null}if(this.keys.has('q'))this.yaw-=dt*1.8;if(this.keys.has('r'))this.yaw+=dt*1.8;if(this.mobileRotate)this.yaw+=this.mobileRotate*dt*1.8;
       this.focus.x+=(p.x-this.focus.x)*Math.min(1,dt*5);this.focus.z+=(p.z-this.focus.z)*Math.min(1,dt*5)}
     anim(now){const dt=Math.min((now-this.last)/1000,.06);this.last=now;this.clock+=dt;if(this.started){this.placePeople();if(!this.paused)this.walk(dt);this.camera();this.ground();this.scenery();this.markers();if(!this.paused)this.onNearby(this.getNearby());this.onGoal(this.paused?null:this.goalPointer());if(!this.paused)this.onFrame()}else{const c=this.ctx;c.fillStyle='#b7d4c7';c.fillRect(0,0,this.w,this.h)}requestAnimationFrame(this.anim)}
   }

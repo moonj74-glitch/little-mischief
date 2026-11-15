@@ -82,6 +82,7 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
     g.fills.length=0;g.world.postersUp();
     const sheets=g.fills.filter(f=>f===MINT).length;
     assert.equal(sheets,step>=5?3:0,`step ${step}: posters around town in the chosen ink`);
+    if(step<5)assert.equal(g.fills.length,0,`step ${step}: nothing at all is pasted up before the poster is printed`);
     g.drawn.length=0;g.standAt(8,12);g.world.camera();g.world.banner();
     if(step>=5)assert.deepEqual(g.drawn,[['OUR TOWN, OUR RIDE','#1e3439'],['OUR TOWN, OUR RIDE',MINT]],'the banner carries the printed slogan in the chosen ink');
     else assert.deepEqual(g.drawn,[],'no banner before the poster is printed');

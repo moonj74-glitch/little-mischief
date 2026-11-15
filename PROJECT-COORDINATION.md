@@ -19,7 +19,7 @@ Repository and chat setup does not start game changes, deployment, public releas
 
 Installed VG WORKFLOWv2: GPT owns scope and continuity; Claude builds one authorized player outcome; Vibe reviews an exact pinned commit independently. Preserve source, originals and saves. Separate source hashes, unit/browser/security tests, physical devices and human playtests. Keep playable and deployed versions distinct. At the bottom provide the full transfer or exact download locator, project revision and “This goes to [exact recipient].” If nothing transfers say “Nothing to copy or download” and the next action. This setup starts no game changes, merge, deployment, wider sharing or spending. Individual-game reports stay with the owner and Master Games, not HUB.
 
-## Current work — updated 2026-11-15 (improvement plan, steps 1, 2, 3 and 5)
+## Current work — updated 2026-11-15 (improvement plan, steps 1, 2, 3, 5, 6, 7 and the README)
 
 Candidate branch: `repair/lmi-cloudv22-mural-noticeboard`. Private, not merged, not deployed. Playable entry: `dist/index.html` on that branch. `main` stays at `303dc91a9bd49dcddd58d489586d932b7900c77e`.
 
@@ -30,7 +30,8 @@ Candidate branch: `repair/lmi-cloudv22-mural-noticeboard`. Private, not merged, 
 | Notice board writing uses the chosen ink (LMI CLOUDv29) | `cfd5f5dbe2cd3e92c7a6f434b64b79b9378c5917` | Done. Built and tested by Claude Code (automation only). Evidence: `test-evidence/LMI-CLOUDv29/`. |
 | Improvement plan step 1: find your way around town | `568fb4a19e21abc3d748f5a791e0994725eae87e` | Built and tested by Claude Code (automation only). No save field, format or key changed. Evidence: `test-evidence/LMI-STEP1/`. Awaiting Jason's playtest. |
 | Improvement plan step 2: the tap-along chant and the town's tune | `3b4641354bf128da274dc268214fdd223360ab76` (main change in `2f4c388`). Results are in `test-evidence/LMI-STEP2/README.md`. | Built and tested by Claude Code (automation only). Sound stays off until the player turns it on. No save field, format or key changed. How it sounds and feels is Jason's judgment at playtest. |
-| Improvement plan steps 3 and 5: the story shows in the town; lines change by chapter | The commit that updates this section. Results are in `test-evidence/LMI-STEP3/README.md`. | Built and tested by Claude Code (automation only). No save field, format or key changed. The new dialogue lines are drafts for Jason's review (see below). |
+| Improvement plan steps 3 and 5: the story shows in the town; lines change by chapter | `7b2d1f0a54db2835e5f704abe2b8489c162c2047`. Results are in `test-evidence/LMI-STEP3/README.md`. | Built and tested by Claude Code (automation only). No save field, format or key changed. The new dialogue lines are drafts for Jason's review (see below). |
+| Improvement plan steps 6 and 7: a fuller-looking town; tap or click to walk | The commit that updates this row. Results are in `test-evidence/LMI-STEP3/README.md`. | Built and tested by Claude Code (automation only). Touch tested only in desktop Chromium emulation; a real iPhone test is still Jason's. |
 
 Save contract: one story per browser in `localStorage` key `little-mischief-foundation-v11`, with the same twelve fields as FOUNDATIONv11 (`step`, `poster`, `rally`, `chant`, `slogan`, `palette`, `training`, `history`, `crowd`, `x`, `z`, `started`). Older saves that leave optional fields out still load. A backup file is that story inside a small envelope: `game: "little-mischief"`, `kind: "story-backup"`, `format: 1`. The backup format number is separate from source and handoff versions.
 
@@ -42,12 +43,14 @@ Tests on the branch:
 - `node tests/wayfinding.cjs`: Node, fixtures. The pointer to the next stop, the new town objects, prompts, fonts, the sound button.
 - `node tests/chant.cjs`: Node, fixtures. The beat window, timed and untimed play, no fail state, sound only after consent, the tune's parts by chapter.
 - `node tests/town.cjs`: Node, fixtures. Where neighbors stand by chapter, posters, banner, timetable, billboard, mural stop cards, chapter lines.
+- `node tests/tapwalk.cjs`: Node, fixtures. Tap or click to walk: the picked ground point, walking and stopping, drags, talking, cancelling.
 - `node tests/journey.cjs` (`SLOGAN=0|1|2`): real browser, real controls, no save injection.
 - `node tests/backup-journey.cjs`: real browser, real controls, real downloaded file restored through the file picker in a fresh profile.
 - `node tests/ink-journey.cjs`: real browser, real controls. Each ink chosen in the poster panel and checked on the board in town, after returning, reload, restart and backup restore.
 - `node tests/wayfinding-journey.cjs`: real browser. A player who steers only by the on-screen pointer and marker finds all six stops; a phone-sized leg uses the touch buttons.
 - `node tests/chant-journey.cjs`: real browser. The chant played by mouse, Space key and touch against the visible pulse; sound measured as silent until turned on, audible after, silent when muted.
 - `node tests/town-journey.cjs`: real browser. Walking the painted mural stops; the crowd at the bus stop after the ending, talked to with real controls.
+- `node tests/tapwalk-journey.cjs`: real browser. Tapping (touch-emulated phone size) and clicking (desktop) the ground to walk to Jax, then tapping Jax.
 - `node tests/smoke.cjs`: original script, unchanged. It injects saves and hardcodes `/usr/bin/chromium`. See the LMI CLOUDv26 and LMI CLOUDv29 evidence for its current result and why it differs from the result recorded on the pin.
 
 Open items and holds:
@@ -55,7 +58,7 @@ Open items and holds:
 - No merge, deployment, publication, purchases or paid overflow are authorized.
 - No human playtest yet. No physical phone or Safari test yet. Touch results so far are desktop Chromium emulation only.
 - `SOURCE-CHECKPOINT.json` still records the accepted FOUNDATIONv11 archive, on purpose. `README.md` was brought up to date on 2026-11-15 (plan step 8, documentation part).
-- Next: Jason's playtest of steps 1, 2, 3 and 5, including a read of the draft lines. Step 4 waits for Jason's content review.
+- Next: Jason's playtest of everything above, including a read of the draft lines and a try of tap-to-walk on his own phone. Step 4 waits for Jason's content review.
 
 ## Improvement plan — approved by Jason on 2026-11-13 ("Go")
 
@@ -68,8 +71,8 @@ Claude Code reviewed the game as a player and proposed this order. Jason approve
 | 3 | The story happens in the town: walk the mural's stops, neighbors gather, posters go up, the finale is staged at the bus stop. | Built 2026-11-15 while ChatGPT was unavailable, at Jason's request to use the remaining usage. No bus arrives: the ending says the bus is not saved yet. |
 | 4 | The rehearsal is a scene with tempting options and visible consequences. Content needs Jason's review. | Not started. |
 | 5 | Neighbors have lines that change by chapter; the mayor's billboard changes too. | Built 2026-11-15. Lines are drafts. |
-| 6 | The town looks closer to the title art, in the current renderer. | Not started. |
-| 7 | Phone controls: thumb-stick or tap-to-walk. Needs a real iPhone test from Jason. | Not started. |
+| 6 | The town looks closer to the title art, in the current renderer. | First pass built 2026-11-15: street lamps with flower baskets, planters, four more trees, soft ground shadows under buildings. All scenery; nothing blocks walking. |
+| 7 | Phone controls: thumb-stick or tap-to-walk. Needs a real iPhone test from Jason. | Tap-to-walk built 2026-11-15 (also click-to-walk on desktop). The arrow buttons and keys still work and take over. Real iPhone test outstanding. |
 | 8 | Story text separated from code; README brought up to date. | README done 2026-11-15. Lines and history cards are now in two tables in `game.js` (`TALK`, `HISTORY_CARDS`); moving all story text into its own file is not started. |
 
 Limits that apply to every step: fun, tone and how music sounds are Jason's judgment. New history content needs sourced research and Jason's approval before it is added. Results so far are automation only.
