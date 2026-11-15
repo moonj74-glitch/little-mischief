@@ -172,13 +172,15 @@ window.MischiefTune=(()=>{
   const finish=(what,copy)=>`<div class="result"><div class="result-check" aria-hidden="true">✳</div><h3>${what}</h3><p>${copy}</p>${button('close','BACK TO THE TOWN','primary')}</div>`;
   function jax(){open('THE NEST · YOUR CREW','Meet Jax',
     `${art('🚌','bus')}<div class="dialogue-line">“Mayor Blustermore just cancelled the evening bus. Apparently getting home is now a ‘luxury lifestyle choice.’”</div><p>Jax wants the neighbors to save their route. But first: learn the history, practice keeping people safe, and make some joyful, very stubborn noise.</p><p class="small-note">This is an original fictional story about community organizing, inspired by real nonviolent movements. There are no punches, weapons, or arrest trophies.</p><div class="choices">${button('join','“I’m in. Let’s make a plan.”')}</div>`, 'jax')}
-  function history(){historyCards=new Set();const cards=[
+  // The three history cards. The same text is shown on the painted stops in the plaza.
+  const HISTORY_CARDS=[
     ['1947','Journey of Reconciliation','An earlier interracial bus journey tested a Supreme Court ruling against segregation on interstate buses.','🚌'],
     ['May 1961','Freedom Rides begin','An interracial group organized by CORE departed Washington, D.C. to challenge segregation in interstate bus facilities.','✊'],
     ['1961','Nonviolence and change','Riders faced racist attacks and arrests. Their courage helped bring federal action requiring interstate bus and terminal integration.','📣']
   ];
+  function history(){historyCards=new Set();const cards=HISTORY_CARDS;
   open('THE STACKS · LIVING HISTORY','Three stops, one courageous road',
-    `${art('🚌','bus')}<p>You’re at the community history mural. Tap the three stops on the map to uncover a real story of nonviolent resistance.</p><div class="history-track">${cards.map((c,i)=>`<button class="history-stop" data-history="${i}"><strong>${c[0]}</strong><span>${c[3]}</span><small>${c[1]}</small></button>`).join('')}</div><div id="historyReveal" class="history-reveal" aria-live="polite">Choose a stop to begin the journey.</div><p class="small-note">Historical source: <a href="${source}" target="_blank" rel="noopener noreferrer">National Park Service, Freedom Riders National Monument</a>. The game does not equate our fictional bus campaign with the danger faced by civil-rights activists.</p><div id="historyNext" class="choices"></div>`, 'history');
+    `${art('🚌','bus')}<p>You’re at the community history mural. Tap the three stops on the map to uncover a real story of nonviolent resistance.</p><div class="history-track">${cards.map((c,i)=>`<button class="history-stop" data-history="${i}"><strong>${c[0]}</strong><span>${c[3]}</span><small>${c[1]}</small></button>`).join('')}</div><div id="historyReveal" class="history-reveal" aria-live="polite">Choose a stop to begin the journey.</div><p class="small-note">The same three stops are painted on the plaza. Walk onto one to read it in town.</p><p class="small-note">Historical source: <a href="${source}" target="_blank" rel="noopener noreferrer">National Park Service, Freedom Riders National Monument</a>. The game does not equate our fictional bus campaign with the danger faced by civil-rights activists.</p><div id="historyNext" class="choices"></div>`, 'history');
     $('panelContent').dataset.history=JSON.stringify(cards);
   }
   const training=[
@@ -336,21 +338,48 @@ window.MischiefTune=(()=>{
   }
   function guide(){open('HOW TO PLAY · ACCESSIBILITY','Your town, your pace',
     `${art('🧭')}<p>Explore anywhere. Follow the yellow marker for the main story. Workshops teach before the finale asks you to act.</p><div class="ledger-entry"><strong>Keyboard</strong><div>WASD or arrow keys: walk · Drag: rotate view · Q / R: rotate · Scroll: zoom · E: interact</div></div><div class="ledger-entry"><strong>Phone / tablet</strong><div>Use the arrows to walk, curved arrows to turn, and ACT near a person or sign. Drag the view to look around.</div></div><div class="ledger-entry"><strong>Comfort</strong><div>No countdowns, combat, punishment for mistakes, or required sound. You can close any panel and come back.</div></div><div class="choices">${button('close','GOT IT','primary')}</div>`, 'guide')}
-  function ambient(id,p){const lines={
-    jax:['“Our crew is small. Which is fine. So are most really good kitchens.”','Jax coordinates volunteers, rides, and emergency cookies.'],
-    jo:['“I brought a ukulele, three stubborn rhymes, and absolutely no permission slip.”','Jo turns community ideas into original songs and chants.'],
-    shopkeeper:['“The mayor buys expensive stationery to write letters complaining about posters.”','Ms. Dot runs the print shop and refuses to make boring flyers.'],
-    kid:['“Is cancelling the bus the same as cancelling my math homework? Asking for a friend.”','Pip is too young for the campaign but knows exactly who needs a ride.'],
-    neighbor:['“I can make tea, fix bikes, and run the signup sheet. I will not make another group chat.”','Ari maintains the neighborhood garden and ride-share board.'],
-    elder:['“When I was your age, we saved a park with folding chairs and an extremely loud brass band.”','Em remembers how small neighborhood actions add up.'],
-    billboard:['“Only I can make the buses late on time!” — Mayor Blustermore','You can critique a silly sign without needing to throw anything at it.'],
-    history:['A mural records the Freedom Rides of 1961.','The archive is open when you want to explore.'],
-    rehearsal:['The Nest has a training space.','Being prepared is a skill, not a personality.'],
-    chant:['Jo has an original music workshop.','The mayor has already complained about the rhyme scheme.'],
-    poster:['Ms. Dot is keeping the print shop open.','Nonviolent mischief looks especially good in coral ink.'],
-    rally:['The bus stop is waiting.','One well-organized crew can make a difference.']};
-    const l=lines[id]||['“Hello from Mischiefville!”','Every place has a story.'];
-    open('MISCHIEFVILLE · EXPLORATION',p.name||'Around town',`<div class="dialogue-line">${l[0]}</div><p>${l[1]}</p><div class="choices">${button('close','KEEP WALKING','primary')}</div>`, 'ambient')}
+  // What people and places say as the story moves on. Each entry starts at a chapter and lasts until the next.
+  // DRAFT lines added in improvement-plan step 5 are marked in PROJECT-COORDINATION.md for Jason's review.
+  const TALK={
+    jax:[[0,'“Our crew is small. Which is fine. So are most really good kitchens.”','Jax coordinates volunteers, rides, and emergency cookies.'],
+      [3,'“Jo says a good chant needs four beats. I say a good bus needs four wheels. We’re both right, which is rare for me.”','Jax is counting the days to the council meeting on a sticky note.'],
+      [5,'“Everybody’s at the bus stop. Even Ari, who doesn’t do crowds, is currently doing a crowd.”','Jax has a clipboard now. Nobody gave Jax a clipboard.'],
+      [6,'“Seven new neighbors on the sign-up sheet. Ari made a group chat. Ari swore never to make another group chat.”','The crew is planning what to say at public comment.']],
+    jo:[[0,'“I brought a ukulele, three stubborn rhymes, and absolutely no permission slip.”','Jo turns community ideas into original songs and chants.'],
+      [4,'“Pip has been singing our chant in the café line. Loudly. The barista is now part of the movement.”','Jo is teaching the chant to anyone who stands still long enough.'],
+      [5,'“Take the posters to the bus stop. A chant with no posters is just a very confident choir.”','Jo is tuning up for the bus stop.'],
+      [6,'“Loud, kind, and home before dark. My mother would be thrilled.”','Jo is already writing a second verse.']],
+    shopkeeper:[[0,'“The mayor buys expensive stationery to write letters complaining about posters.”','Ms. Dot runs the print shop and refuses to make boring flyers.'],
+      [5,'“Your poster is up on three walls and one very patient post.”','Ms. Dot is cleaning ink off everything, including the cat.'],
+      [6,'“The mayor’s office called to order a poster. I told them we were sold out. We were not sold out.”','Ms. Dot has framed the first print.']],
+    kid:[[0,'“Is cancelling the bus the same as cancelling my math homework? Asking for a friend.”','Pip is too young for the campaign but knows exactly who needs a ride.'],
+      [4,'“I learned the chant in one try. My big brother has heard it forty times since. He’s very supportive.”','Pip is humming. Pip is always humming now.'],
+      [5,'“I’m too young to speak at council, so I’m in charge of holding the sign straight. It’s a big job.”','Pip is holding the sign very straight.'],
+      [6,'“Does this mean I can take the bus to the library by myself? …With a grown-up. I know. I know.”','Pip has drawn a bus on the back of the sign.']],
+    neighbor:[[0,'“I can make tea, fix bikes, and run the signup sheet. I will not make another group chat.”','Ari maintains the neighborhood garden and ride-share board.'],
+      [4,'“Jo taught us the chant. I can confirm it is stuck in my head forever.”','Ari has started tapping the beat on the garden fence.'],
+      [5,'“I don’t do crowds. This is fine. This is a small crowd. A crowd-ette.”','Ari brought tea for everyone, as promised.'],
+      [6,'“I made a group chat. Don’t look at me.”','The group chat already has a rule about bus puns. Nobody follows it.']],
+    elder:[[0,'“When I was your age, we saved a park with folding chairs and an extremely loud brass band.”','Em remembers how small neighborhood actions add up.'],
+      [4,'“That chant has a good bounce. Ours had a tuba. You’ve got heart instead, which is lighter to carry.”','Em is keeping time with one foot.'],
+      [5,'“Bring water, know your way home, and look after the person next to you. That’s most of organizing.”','Em has done this before.'],
+      [6,'“The bus isn’t saved yet. But look at everybody. That’s how it starts.”','Em is smiling like someone who saw this coming.']],
+    billboard:[[0,'“Only I can make the buses late on time!” — Mayor Blustermore','You can critique a silly sign without needing to throw anything at it.'],
+      [2,'“Walking is free, and so is my opinion!” — Mayor Blustermore','The sign has been repainted. Somebody at City Hall is nervous.'],
+      [4,'“Music should be enjoyed quietly, alone, in a soundproof room.” — Mayor Blustermore','The mayor has heard the chant.'],
+      [5,'“This billboard is not a poster. It is a civic monument.” — Mayor Blustermore','The mayor has seen the posters.'],
+      [6,'“I have scheduled a meeting about all these meetings.” — Mayor Blustermore','The mayor has noticed the crowd.']],
+    history:[[0,'A mural records the Freedom Rides of 1961.','Its three stops are painted on the plaza. Walk onto one to read it.']],
+    rehearsal:[[0,'The Nest has a training space.','Being prepared is a skill, not a personality.']],
+    chant:[[0,'Jo has an original music workshop.','The mayor has already complained about the rhyme scheme.']],
+    poster:[[0,'Ms. Dot is keeping the print shop open.','Nonviolent mischief looks especially good in coral ink.']],
+    rally:[[0,'The bus stop is waiting.','One well-organized crew can make a difference.'],
+      [6,'The crew’s banner is still up.','Next stop: public comment at the council meeting.']]
+  };
+  const talkFor=id=>{const list=TALK[id];if(!list)return null;let line=list[0];for(const l of list)if(state.step>=l[0])line=l;return line};
+  function ambient(id,p){
+    const l=talkFor(id)||[0,'“Hello from Mischiefville!”','Every place has a story.'];
+    open('MISCHIEFVILLE · EXPLORATION',p.name||'Around town',`<div class="dialogue-line">${l[1]}</div><p>${l[2]}</p><div class="choices">${button('close','KEEP WALKING','primary')}</div>`, 'ambient')}
   function interact(id,p){if(id==='jax'){if(state.step===0)jax();else ambient(id,{name:'Jax'})}
     else if(id==='jo'&&state.step===3)chant();
     else if(id==='shopkeeper'&&state.step===4)poster();
@@ -374,6 +403,9 @@ window.MischiefTune=(()=>{
     el.style.left=Math.max(half+8,Math.min(world.w-half-8,g.x))+'px';el.style.top=g.y+'px';
     $('goalArrow').style.transform=`rotate(${g.angle.toFixed(3)}rad)`;el.dataset.goal=g.id;el.dataset.angle=g.angle.toFixed(3);
   };
+  // Walking onto a painted mural stop shows that stop's history card, once each time you step on.
+  let onStop=-1;
+  world.onFrame=()=>{const k=world.muralStopAt();if(k===onStop)return;onStop=k;if(k<0)return;const c=HISTORY_CARDS[k];setNotice(`${c[0]} · ${c[1]}. ${c[2]}`,7000)};
   if(world.touch){$('interactKey').textContent='TAP';$('interactSub').textContent='Tap here, or press ACT'}
   $('interact').addEventListener('click',()=>world.tryInteract());$('mobileAction').addEventListener('click',()=>world.tryInteract());
   $('startButton').addEventListener('click',()=>{hasStarted=true;world.started=true;world.paused=false;$('introModal').classList.remove('visible');$('introModal').classList.add('hidden');$('world').focus();update();setNotice(state.step===0?'Welcome to Mischiefville. Walk to Jax, then press E or ACT.':`Welcome back to Mischiefville. Next: ${quests[Math.min(state.step,6)][0]}.`,4600);if(saveHold)saveHelp()});

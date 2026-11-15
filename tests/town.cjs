@@ -1,0 +1,163 @@
+// Dependency-free checks that the story shows in the town (improvement plan steps 3 and 5).
+// No browser is needed. tests/town-journey.cjs covers the same ground with real controls.
+// Everything here is a FIXTURE: saves are written directly and the page is simulated.
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {makeAudio}=require('./lib/fake-audio.cjs');
+const dist=path.resolve(__dirname,'../dist');
+const SAVE='little-mischief-foundation-v11';
+const BASE={step:0,poster:false,rally:false,chant:'',slogan:'',palette:'sunshine',training:0,history:0,crowd:'',x:1,z:5,started:true};
+const stage=step=>({...BASE,step,history:step>=2?1:0,training:step>=3?3:0,chant:step>=4?'A bus for everybody! / No more last-bus blues!':'',poster:step>=5,slogan:step>=5?'OUR TOWN, OUR RIDE':'',palette:step>=5?'mint':'sunshine',rally:step>=6,crowd:step>=6?'care':''});
+const MINT='#b4dac0';
+const CARDS=[['1947','Journey of Reconciliation'],['May 1961','Freedom Rides begin'],['1961','Nonviolence and change']];
+let checks=0;const pass=msg=>{checks++;console.log('PASS '+msg)};
+
+function boot(save){
+  const store={value:save?JSON.stringify(save):null},elements=new Map(),drawn=[],fills=[],people=[];
+  const canvas={fillStyle:'',createLinearGradient:()=>({addColorStop:()=>{}}),getImageData:()=>({data:[255,0,0,255]}),measureText:()=>({width:50}),
+    fillText(text){drawn.push([String(text),String(this.fillStyle)])},fill(){fills.push(String(this.fillStyle))}};
+  const context2d=new Proxy(canvas,{get(t,p){return p in t?t[p]:()=>{}},set(t,p,v){t[p]=v;return true}});
+  const makeElement=id=>({id,style:{},dataset:{},value:id==='ink'?'sunshine':id==='slogan'?'0':'',innerHTML:'',textContent:'',listeners:{},files:[],
+    classList:{add(){},remove(){},contains:()=>false},addEventListener(name,fn){this.listeners[name]=fn},focus(){},setAttribute(){},click(){},
+    getBoundingClientRect(){return{width:1280,height:800}},getContext(){return context2d},closest(){return null}});
+  const $=id=>{if(!elements.has(id))elements.set(id,makeElement(id));return elements.get(id)};
+  const audio=makeAudio();
+  const window={addEventListener(){},devicePixelRatio:1,AudioContext:audio.AudioContext};
+  const ctx=vm.createContext({window,document:{getElementById:$,querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:k=>k===SAVE?store.value:null,setItem(k,v){store.value=String(v)}},
+    performance:{now:()=>0},devicePixelRatio:1,requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},console});
+  vm.runInContext(fs.readFileSync(path.join(dist,'world.js'),'utf8'),ctx);
+  const World=window.MischiefWorld;
+  window.MischiefWorld=class extends World{constructor(c){super(c);ctx.world=this}};
+  vm.runInContext(fs.readFileSync(path.join(dist,'game.js'),'utf8'),ctx);
+  const world=ctx.world,panel=$('panelContent');
+  const person=world.person.bind(world);world.person=p=>{people.push({id:p.id,name:p.name,x:p.x,z:p.z});return person(p)};
+  return {world,$,store,drawn,fills,people,
+    start(){$('startButton').listeners.click()},
+    frame(){world.anim(world.last+16)},
+    // Everyone the town draws in one frame, wherever the camera is.
+    everyone(){world.placePeople();world.camera();people.length=0;world.scenery();return people.slice()},
+    standAt(x,z){const p=world.getPlayer();p.x=x;p.z=z;world.focus={x,z}},
+    title:()=>$('panelTitle').textContent,
+    line:()=>/<div class="dialogue-line">([^<]*)<\/div>/.exec(panel.innerHTML)?.[1],
+    act:name=>panel.listeners.click({target:{dataset:{act:name},closest:sel=>sel==='[data-act]'?{dataset:{act:name},classList:{add(){}},after(){}}:null}})};
+}
+const at=(list,id)=>list.find(p=>p.id===id);
+const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
+
+// 1. Pip, Ari and Em move with the story; four more neighbors join at the bus stop.
+{
+  const homes={kid:[20,6],neighbor:[34,22],elder:[-34,12]};
+  for(let step=0;step<=6;step++){
+    const g=boot(stage(step));g.start();const all=g.everyone();
+    const ids=all.map(p=>p.id);
+    assert.equal(ids.filter(id=>id.startsWith('crowd')).length,step>=5?4:0,`step ${step}: extra neighbors at the bus stop`);
+    for(const id of ['kid','neighbor','elder']){
+      const p=at(all,id);
+      if(step<4)assert.deepEqual([p.x,p.z],homes[id],`step ${step}: ${p.name} is at home`);
+      else if(step===4)assert.ok(near(p,-1,17,5),`step 4: ${p.name} is with Jo at the chant corner`);
+      else assert.ok(near(p,8.5,6.5,5.5),`step ${step}: ${p.name} is at the bus stop`);
+    }
+    for(const id of ['jax','jo','shopkeeper'])assert.ok(ids.includes(id));
+    if(step===6){
+      const allies=all.filter(p=>(['kid','neighbor','elder'].includes(p.id)||p.id.startsWith('crowd'))&&near(p,8.5,6.5,5.5));
+      assert.equal(allies.length,7,'seven neighbors stand at the bus stop after the ending');
+      g.standAt(8,4.5);g.world.tryInteract();g.act('finale:care');
+    }
+  }
+  const finale=boot(stage(5));finale.start();finale.standAt(8,4.5);finale.world.tryInteract();
+  assert.equal(finale.title(),'A crowd at the bus stop','the bus stop still opens the finale with the crowd around it');
+  finale.act('finale:care');
+  assert.match(finale.$('panelContent').innerHTML,/NEW ALLIES<\/small><strong>\+7</,'the ending counts the same seven new allies');
+  for(const [x,z] of [[6.2,7.4],[9.6,7.8],[11.8,5.8],[4.4,6.4],[7.9,9],[11,8.8],[13.2,7.2],[-4.5,18],[1.8,18.2],[-1.5,19.5]])
+    assert.equal(finale.world.canStand(x,z),true,'neighbors never block walking');
+  pass('Pip, Ari and Em are home, then with Jo after the chant, then at the bus stop with four more: the ending’s seven allies');
+}
+
+// 2. Posters, the banner and the timetable.
+{
+  for(let step=0;step<=6;step++){
+    const g=boot(stage(step));g.start();g.world.camera();
+    g.fills.length=0;g.world.postersUp();
+    const sheets=g.fills.filter(f=>f===MINT).length;
+    assert.equal(sheets,step>=5?3:0,`step ${step}: posters around town in the chosen ink`);
+    g.drawn.length=0;g.standAt(8,12);g.world.camera();g.world.banner();
+    if(step>=5)assert.deepEqual(g.drawn,[['OUR TOWN, OUR RIDE','#1e3439'],['OUR TOWN, OUR RIDE',MINT]],'the banner carries the printed slogan in the chosen ink');
+    else assert.deepEqual(g.drawn,[],'no banner before the poster is printed');
+    g.drawn.length=0;g.world.timetable();
+    assert.deepEqual(g.drawn.map(d=>d[0]),['LAST BUS','LAST BUS','CANCELLED','CANCELLED'],'the timetable says the last bus is cancelled, before and after: the ending does not save it');
+  }
+  const old=boot({step:5,poster:true,x:1,z:5});old.start();old.standAt(8,12);old.world.camera();old.drawn.length=0;old.world.banner();
+  assert.deepEqual(old.drawn.map(d=>d[0]),['LET THE BUS ROLL','LET THE BUS ROLL'],'an older save with no slogan shows the default words on the banner');
+  pass('after printing, three posters, the hand-held signs and the crew’s banner appear in the chosen ink; the timetable stays cancelled');
+}
+
+// 3. The mayor's billboard changes with the story.
+{
+  const seen=[];
+  for(let step=0;step<=6;step++){const g=boot(stage(step));g.start();seen.push(g.world.billboardText())}
+  assert.deepEqual(seen,['ORDER IS GREAT!','ORDER IS GREAT!','BUSES ARE A FAD!','BUSES ARE A FAD!','CHANTING IS NOISE!','POSTERS ARE CLUTTER!','UNAUTHORIZED FUN!']);
+  pass('the billboard escalates: ORDER IS GREAT!, BUSES ARE A FAD!, CHANTING IS NOISE!, POSTERS ARE CLUTTER!, UNAUTHORIZED FUN!');
+}
+
+// 4. Walking onto a painted mural stop shows its history card.
+{
+  const g=boot(stage(1));
+  const toast=()=>g.$('toast').textContent;
+  g.standAt(-12.7,7.5);g.frame();assert.equal(toast(),'','nothing on the title screen');
+  g.start();g.$('toast').textContent='';
+  const STOPS=[[-12.7,7.5],[-9,8],[-5.5,9]];
+  for(let k=0;k<3;k++){
+    g.standAt(...STOPS[k]);g.$('toast').textContent='';g.frame();
+    assert.ok(toast().startsWith(`${CARDS[k][0]} · ${CARDS[k][1]}. `),`stop ${k+1} shows its card: ${toast()}`);
+    g.$('toast').textContent='';g.frame();assert.equal(toast(),'','standing still does not repeat it');
+  }
+  g.standAt(-9,11);g.frame();g.standAt(-9,8);g.frame();
+  assert.match(toast(),/^May 1961 · Freedom Rides begin\. An interracial group organized by CORE/,'stepping off and back on shows it again');
+  g.standAt(-9,11);g.frame();g.$('journalButton').listeners.click();g.$('toast').textContent='';g.standAt(-5.5,9);g.frame();
+  assert.equal(toast(),'','not while a panel is open');
+  g.act('close');g.standAt(-9,12);g.$('toast').textContent='';g.frame();assert.equal(toast(),'','off the painted road shows nothing');
+  const panel=boot(stage(1));panel.start();panel.standAt(-9,7);panel.world.tryInteract();
+  assert.equal(panel.title(),'Three stops, one courageous road','the mural panel still opens at the mural');
+  assert.match(panel.$('panelContent').innerHTML,/The same three stops are painted on the plaza\. Walk onto one to read it in town\./);
+  pass('each painted stop shows its card once on stepping on, again after stepping off; not on the title screen or behind a panel');
+}
+
+// 5. Neighbors and places say different things as the story moves on.
+{
+  const say=(step,id,name,x,z)=>{const g=boot(stage(step));g.start();g.standAt(x,z);const p={id,name};g.world.onInteract(id,p);return [g.title(),g.line()]};
+  const where={jax:[-5,2],jo:[-2,14],shopkeeper:[-17,-7],kid:[20,6],neighbor:[34,22],elder:[-34,12],billboard:[16,-26]};
+  const names={jax:'Jax',jo:'Jo',shopkeeper:'Ms. Dot',kid:'Pip',neighbor:'Ari',elder:'Em',billboard:'Mayor Blustermore'};
+  const stories={jax:'Meet Jax',jo:'Make some useful noise',shopkeeper:'Design a tiny revolution'};
+  for(const id of Object.keys(where)){
+    const lines=[];
+    for(let step=0;step<=6;step++){
+      const [title,line]=say(step,id,names[id],...where[id]);
+      if((id==='jax'&&step===0)||(id==='jo'&&step===3)||(id==='shopkeeper'&&step===4)){assert.equal(title,stories[id],`${names[id]} still starts the story at step ${step}`);continue}
+      assert.equal(title,names[id]);assert.ok(line&&line.length>10,`${names[id]} says something at step ${step}`);
+      assert.equal(/[<>]/.test(line),false,'lines are plain text');lines.push(line);
+    }
+    assert.ok(new Set(lines).size>=3,`${names[id]} has at least three different lines across the story (${new Set(lines).size})`);
+  }
+  assert.equal(say(0,'kid','Pip',20,6)[1],'“Is cancelling the bus the same as cancelling my math homework? Asking for a friend.”','the original lines are kept for the start of the story');
+  assert.equal(say(6,'neighbor','Ari',9.6,7.8)[1],'“I made a group chat. Don’t look at me.”');
+  assert.equal(say(6,'rally','The Last Bus',8,4)[1],'The crew’s banner is still up.');
+  const g=boot(stage(6));g.start();g.standAt(6.4,8.2);g.world.tryInteract();
+  assert.equal(g.title(),'Pip','after the ending, Pip can be found and talked to at the bus stop');
+  assert.match(g.line(),/take the bus to the library/);
+  const h=boot(stage(5));h.start();h.standAt(7,6.5);
+  assert.equal(h.world.getNearby().id,'rally','with the crowd around it, the bus stop is still what the prompt offers at the finale');
+  pass('Jax, Jo, Ms. Dot, Pip, Ari, Em and the mayor each have lines that change with the story; story panels and the finale prompt are unchanged');
+}
+
+// 6. None of this is saved: the save has the same twelve fields.
+{
+  const g=boot(stage(6));g.start();g.everyone();g.frame();g.world.getPlayer().x=-3;
+  g.$('journalButton').listeners.click();g.act('close');
+  const saved=JSON.parse(g.store.value);
+  assert.deepEqual(Object.keys(saved),Object.keys(BASE),'the save keeps exactly the twelve FOUNDATIONv11 fields');
+  pass('where neighbors stand and what they say comes from the chapter alone; the save format is unchanged');
+}
+
+console.log(`\n${checks} town checks passed`);
