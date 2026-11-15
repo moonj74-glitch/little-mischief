@@ -1,0 +1,7 @@
+PASS: the four pads light in order every 625 ms; waiting and off-beat presses cost nothing; presses on a lit pad land it in any order
+PASS: the finished chant is sung back as call and answer, saved, and the story moves on, all without any audio being created
+  measured levels: pulse 0.152, sing-along 0.159, town 0.117, muted 0.00000, back on 0.100, highest sample 0.37
+PASS: Space lands beats; sound starts only when the player turns it on, is measurably audible in the pulse, the sing-along and the town, and is silent when muted
+PASS: on a 390×844 touch-emulated screen the controls fit, and tapping as each pad lights finishes the chant
+PASS: zero uncaught page errors in any profile
+exit 0
