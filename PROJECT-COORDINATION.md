@@ -58,6 +58,7 @@ Open items and holds:
 - No merge, deployment, publication, purchases or paid overflow are authorized.
 - No human playtest yet. No physical phone or Safari test yet. Touch results so far are desktop Chromium emulation only.
 - `SOURCE-CHECKPOINT.json` still records the accepted FOUNDATIONv11 archive, on purpose. `README.md` was brought up to date on 2026-11-15 (plan step 8, documentation part).
+- Handoff: on 2026-11-16 Jason moved development from the Claude Code cloud session to a programming chat on his own computer. `HANDOFF.md` (LMI CLOUDv34) is the starting point for that chat.
 - Next: Jason's playtest of everything above, including a read of the draft lines and a try of tap-to-walk on his own phone. Step 4 waits for Jason's content review.
 
 ## Improvement plan — approved by Jason on 2026-11-13 ("Go")
