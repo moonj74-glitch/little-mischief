@@ -91,8 +91,8 @@ const serialize=s=>JSON.stringify({...FRESH,...s});
 // ---------------------------------------------------------------------------------------------
 {
   const Save=boot().Save,canStand=boot().world.canStand.bind(boot().world);
-  for(let step=0;step<=6;step++){const r=Save.readStory({step});assert.equal(r.ok,true);assert.deepEqual(plain(r.story),{...FRESH,step})}
-  for(const bad of [7,-1,2.5,'3',null,true,undefined]){assert.equal(Save.readStory({step:bad}).ok,false,'step '+bad)}
+  for(let step=0;step<=Save.LAST_STEP;step++){const r=Save.readStory({step});assert.equal(r.ok,true);assert.deepEqual(plain(r.story),{...FRESH,step})}
+  for(const bad of [Save.LAST_STEP+1,-1,2.5,'3',null,true,undefined]){assert.equal(Save.readStory({step:bad}).ok,false,'step '+bad)}
   assert.deepEqual(plain(Save.readStory(DONE).story),DONE,'every durable field is kept exactly');
   assert.deepEqual(plain(Object.keys(Save.readStory({z:2,step:1,x:3}).story)),Object.keys(FRESH),'fields come back in the saved order');
   const extra=Save.readStory({...MID,gold:999,admin:true});
@@ -103,20 +103,21 @@ const serialize=s=>JSON.stringify({...FRESH,...s});
   assert.equal(round.ok,true);assert.deepEqual(plain(round.story),DONE);assert.equal(round.exportedAt,'2026-11-11T12:00:00.000Z');assert.equal(round.legacy,false);
   assert.equal(Save.parseBackup('﻿'+envelope(DONE)).ok,true,'a byte-order mark is tolerated');
   assert.equal(Save.serialize(DONE),JSON.stringify(DONE));
-  pass('validation accepts steps 0 to 6, keeps every durable field, defaults missing ones and copies only known fields');
+  pass('validation accepts steps 0 to 14 (both chapters), keeps every durable field, defaults missing ones and copies only known fields');
 }
 
 // ---------------------------------------------------------------------------------------------
 // 2. Every refused file leaves memory and the exact stored bytes untouched
 // ---------------------------------------------------------------------------------------------
 const long=n=>'x'.repeat(n);
+const Save0=boot().Save;
 const REFUSED=[
   ['malformed JSON','{"game":"little-mischief",'],['empty file',''],['JSON null','null'],['JSON array','[]'],['JSON string','"hello"'],['JSON number','42'],['JSON true','true'],
   ['empty object','{}'],['unrelated object','{"hello":1}'],['array of saves','['+JSON.stringify(DONE)+']'],
   ['wrong game',envelope(DONE,{game:'other-game'})],['wrong kind',envelope(DONE,{kind:'settings'})],['missing game',JSON.stringify({kind:'story-backup',format:1,story:DONE})],
-  ['future version',envelope(DONE,{format:2})],['version zero',envelope(DONE,{format:0})],['version as text',envelope(DONE,{format:'1'})],['fractional version',envelope(DONE,{format:1.5})],['missing version',JSON.stringify({game:'little-mischief',kind:'story-backup',story:DONE})],
+  ['future version',envelope(DONE,{format:Save0.FORMAT+1})],['version zero',envelope(DONE,{format:0})],['version as text',envelope(DONE,{format:'1'})],['fractional version',envelope(DONE,{format:1.5})],['missing version',JSON.stringify({game:'little-mischief',kind:'story-backup',story:DONE})],
   ['missing story',JSON.stringify({game:'little-mischief',kind:'story-backup',format:1})],['story null',envelope(null)],['story array',envelope([DONE])],['story without step',envelope({poster:true})],
-  ['step as text',envelope({...DONE,step:'6'})],['step too high',envelope({...DONE,step:7})],['step negative',envelope({...DONE,step:-1})],['step fractional',envelope({...DONE,step:2.5})],['step null',envelope({...DONE,step:null})],
+  ['step as text',envelope({...DONE,step:'6'})],['step too high',envelope({...DONE,step:Save0.LAST_STEP+1})],['step negative',envelope({...DONE,step:-1})],['step fractional',envelope({...DONE,step:2.5})],['step null',envelope({...DONE,step:null})],
   ['poster as text',envelope({...DONE,poster:'yes'})],['rally as number',envelope({...DONE,rally:1})],['started as text',envelope({...DONE,started:'true'})],
   ['chant as number',envelope({...DONE,chant:5})],['chant too long',envelope({...DONE,chant:long(201)})],['chant with control character',envelope({...DONE,chant:'line one\nline two'})],
   ['slogan too long',envelope({...DONE,slogan:long(81)})],['slogan as object',envelope({...DONE,slogan:{}})],
@@ -127,7 +128,7 @@ const REFUSED=[
   ['unsafe __proto__ in envelope','{"__proto__":{"step":6},"game":"little-mischief","kind":"story-backup","format":1,"story":'+JSON.stringify(DONE)+'}'],
   ['unsafe __proto__ in story','{"game":"little-mischief","kind":"story-backup","format":1,"story":{"__proto__":{"polluted":true},"step":6}}'],
   ['unsafe constructor in story',envelope({...DONE,constructor:{prototype:{polluted:true}}})],['unsafe prototype in story',envelope({...DONE,prototype:{}})],
-  ['unsafe __proto__ in raw legacy save','{"__proto__":{"x":1},"step":2}'],['raw legacy save with bad step','{"step":9,"x":1,"z":5}'],
+  ['unsafe __proto__ in raw legacy save','{"__proto__":{"x":1},"step":2}'],['raw legacy save with bad step','{"step":15,"x":1,"z":5}'],
   ['oversize text',envelope({...DONE,chant:''}).replace('{','{"padding":"'+long(70000)+'",')]
 ];
 {
@@ -173,6 +174,9 @@ const REFUSED=[
   const g=playing(MID);g.ledger();
   g.restore(envelope({...DONE,gold:999,nested:{step:0}},{note:'extra envelope keys are ignored'}));
   assert.equal(g.raw(),JSON.stringify(DONE),'only known fields reach storage');
+  {const s=story({...DONE,step:10,x:8,z:5});const c=playing(MID);c.ledger();c.restore(envelope(s,{format:2}));
+   assert.equal(c.title(),'Your story is back');assert.equal(c.raw(),JSON.stringify(s),'a chapter 2 backup (format 2) restores exactly');assert.equal(c.world.step,10);
+   assert.equal(JSON.parse(c.Save.makeBackup(s,new Date())).format,2,'a chapter 2 backup is written as format 2');assert.equal(JSON.parse(c.Save.makeBackup(DONE,new Date())).format,1,'a chapter 1 backup stays format 1');}
   pass('backups for steps 0 to 6 restore exactly: stored bytes, memory, quest, town flags and position; unknown properties are dropped');
 }
 {

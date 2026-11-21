@@ -74,7 +74,10 @@ const pass=msg=>console.log('PASS: '+msg);
     await b.shot('03-talking-at-the-bus-stop');
     await b.walkToSpot(-1.5,4);await b.walkToSpot(-5,4);
     assert.equal(await b.prompt(),'Talk to Jax');
-    assert.match(await talk(b,'Jax'),/Seven new neighbors on the sign-up sheet/);
+    // At the end of chapter 1 Jax has news: talking to Jax opens Chapter 2 (closing it changes nothing).
+    await b.interact();assert.equal(await b.panelTitle(),'Next stop: City Hall');
+    assert.match(await b.text('.dialogue-line'),/public comment is open to anyone/);await b.click(b.page.locator('#closePanel'));
+    assert.equal(await b.quest(),'Explore Mischiefville freely');
     await quit(b);
     pass('after the ending the crowd, banner, signs and cancelled timetable are at the bus stop, and Pip, Ari and Jax say their after-the-ending lines');
     pass('zero uncaught page errors in any profile');

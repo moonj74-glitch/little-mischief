@@ -4,7 +4,9 @@
  */
 window.MischiefSave=(()=>{
   'use strict';
-  const GAME='little-mischief',KIND='story-backup',FORMAT=1,MAX_BYTES=65536;
+  // Chapter 2 widens step from 0-6 to 0-14; the twelve fields and the key are unchanged.
+  // A backup past chapter 1 is written as format 2, so an older build says "newer version" instead of "damaged".
+  const GAME='little-mischief',KIND='story-backup',FORMAT=2,MAX_BYTES=65536,LAST_STEP=14;
   const fresh=()=>({step:0,poster:false,rally:false,chant:'',slogan:'',palette:'sunshine',training:0,history:0,crowd:'',x:1,z:5,started:false});
   const FIELDS=Object.keys(fresh());
   const UNSAFE=['__proto__','constructor','prototype'];
@@ -16,7 +18,7 @@ window.MischiefSave=(()=>{
   const text=max=>v=>typeof v==='string'&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v);
   const oneOf=list=>v=>typeof v==='string'&&list.includes(v);
   const coordinate=v=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1000;
-  const RULES={step:whole(0,6),poster:flag,rally:flag,chant:text(200),slogan:text(80),palette:oneOf(['sunshine','mint','coral']),
+  const RULES={step:whole(0,LAST_STEP),poster:flag,rally:flag,chant:text(200),slogan:text(80),palette:oneOf(['sunshine','mint','coral']),
     training:whole(0,3),history:whole(0,1),crowd:oneOf(['','care','regroup']),x:coordinate,z:coordinate,started:flag};
   // Checks one saved story and copies only the known fields. Older saves may leave optional fields out.
   // canStand(x,z) is optional and lets the town reject a position outside the map or inside a building.
@@ -54,8 +56,8 @@ window.MischiefSave=(()=>{
   }
   const ordered=story=>{const copy={};for(const k of FIELDS)copy[k]=story[k];return copy};
   const serialize=story=>JSON.stringify(ordered(story));
-  const makeBackup=(story,when)=>JSON.stringify({game:GAME,kind:KIND,format:FORMAT,exportedAt:when.toISOString(),story:ordered(story)},null,2)+'\n';
-  return {GAME,KIND,FORMAT,MAX_BYTES,FIELDS,fresh,readStory,parseBackup,serialize,makeBackup};
+  const makeBackup=(story,when)=>JSON.stringify({game:GAME,kind:KIND,format:story.step>6?2:1,exportedAt:when.toISOString(),story:ordered(story)},null,2)+'\n';
+  return {GAME,KIND,FORMAT,MAX_BYTES,LAST_STEP,FIELDS,fresh,readStory,parseBackup,serialize,makeBackup};
 })();
 
 /* LITTLE MISCHIEF — the town's tune and its beat. Pure data and arithmetic: no audio and no DOM.
@@ -137,7 +139,16 @@ window.MischiefTune=(()=>{
     ['Make a chant with Jo','Find the yellow music marker by the plaza.'],
     ['Design the bus poster','Visit the Poster Press near Ink & Trouble.'],
     ['Gather at the last bus stop','Choose how your neighbors respond under pressure.'],
-    ['Explore Mischiefville freely','The town has changed. Open the ledger to see the story.']
+    ['Explore Mischiefville freely','The town has changed. Jax has news about the council meeting.'],
+    // Chapter 2 · Public Comment
+    ['Read the new mural at The Stacks','Learn how Montgomery kept moving during the 1955–56 bus boycott.'],
+    ['Set up the ride-share board with Ari','Nobody should be stranded while the bus is gone. The board is by the bus stop.'],
+    ['Hear Em’s story','Public comment needs real stories. Em is at the bus stop.'],
+    ['Hear Pip’s story','Pip has something to say. Pip always has something to say.'],
+    ['Hear Ms. Dot’s story','Ms. Dot is at the print yard.'],
+    ['Speak at the council meeting','City Hall, north of the square. Public comment is open to everyone.'],
+    ['Meet the first pilot bus','Everyone is already waiting at the bus stop.'],
+    ['Ride into the evening','The pilot route runs. Open the ledger to see everything you changed.']
   ];
   const source='https://www.nps.gov/frri/learn/historyculture.htm';
   const safeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -163,8 +174,8 @@ window.MischiefTune=(()=>{
     if(problem){if(!saveTrouble){saveTrouble=true;setNotice('This browser could not save your progress. Open the Town Ledger to download a backup.',7000)}return}
     saveTrouble=false;
   }
-  const update=()=>{const q=quests[Math.min(state.step,6)];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;save()};
-  const advance=(from,to)=>{if(state.step===from){state.step=to;update();chime();setNotice(to===6?'Mischiefville noticed. The story continues.':'New chapter unlocked. Follow the golden pointer.')}};
+  const update=()=>{const q=quests[state.step];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;$('phaseLabel').textContent=state.step>6?'CHAPTER 2 · PUBLIC COMMENT':'PHASE 1 · THE LAST BUS';save()};
+  const advance=(from,to)=>{if(state.step===from){state.step=to;update();chime();setNotice(to===6?'Mischiefville noticed. The story continues.':to===Save.LAST_STEP?'The pilot bus runs. Mischiefville changed for real.':'New chapter unlocked. Follow the golden pointer.')}};
   const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.walkTarget=null;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus();tuneVolume()};
   const close=()=>{pendingImport=null;$('panelModal').classList.remove('visible');$('panelModal').classList.add('hidden');world.paused=false;sceneMode='';$('world').focus();tuneVolume()};
   const button=(action,label,cls='choice')=>`<button class="${cls}" data-act="${action}">${label}</button>`;
@@ -178,19 +189,71 @@ window.MischiefTune=(()=>{
     ['May 1961','Freedom Rides begin','An interracial group organized by CORE departed Washington, D.C. to challenge segregation in interstate bus facilities.','✊'],
     ['1961','Nonviolence and change','Riders faced racist attacks and arrests. Their courage helped bring federal action requiring interstate bus and terminal integration.','📣']
   ];
-  function history(){historyCards=new Set();const cards=HISTORY_CARDS;
-  open('THE STACKS · LIVING HISTORY','Three stops, one courageous road',
-    `${art('🚌','bus')}<p>You’re at the community history mural. Tap the three stops on the map to uncover a real story of nonviolent resistance.</p><div class="history-track">${cards.map((c,i)=>`<button class="history-stop" data-history="${i}"><strong>${c[0]}</strong><span>${c[3]}</span><small>${c[1]}</small></button>`).join('')}</div><div id="historyReveal" class="history-reveal" aria-live="polite">Choose a stop to begin the journey.</div><p class="small-note">The same three stops are painted on the plaza. Walk onto one to read it in town.</p><p class="small-note">Historical source: <a href="${source}" target="_blank" rel="noopener noreferrer">National Park Service, Freedom Riders National Monument</a>. The game does not equate our fictional bus campaign with the danger faced by civil-rights activists.</p><div id="historyNext" class="choices"></div>`, 'history');
+  // Chapter 2's mural. DRAFT history content for Jason's approval, researched against the NPS pages linked in the panel.
+  const BOYCOTT_CARDS=[
+    ['Dec 1955','A seat, and a call','Rosa Parks was arrested on December 1 for refusing to give up her bus seat. Jo Ann Robinson and the Women’s Political Council called a boycott for December 5.','🚌'],
+    ['1956','Keeping people moving','The Montgomery Improvement Association ran volunteer carpools of about 300 cars, with dispatch stations and pickup points, so people could still get to work. Police ticketed and arrested drivers, and the city went to court to stop the carpools.','🚗'],
+    ['Jun–Dec 1956','381 days','Four women, Aurelia Browder, Susie McDonald, Claudette Colvin and Mary Louise Smith, sued in Browder v. Gayle. A federal court ruled bus segregation unconstitutional in June 1956, and the Supreme Court upheld it in November. Integrated buses began on December 21, after 381 days of boycott.','⚖️']
+  ];
+  const nps=(url,label)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  let historyAct='history-done';
+  function mural(eyebrow,title,intro,cards,notes,act){historyCards=new Set();historyAct=act;
+    open(eyebrow,title,
+    `${art('🚌','bus')}<p>${intro}</p><div class="history-track">${cards.map((c,i)=>`<button class="history-stop" data-history="${i}"><strong>${c[0]}</strong><span>${c[3]}</span><small>${c[1]}</small></button>`).join('')}</div><div id="historyReveal" class="history-reveal" aria-live="polite">Choose a stop to begin the journey.</div>${notes}<div id="historyNext" class="choices"></div>`, 'history');
     $('panelContent').dataset.history=JSON.stringify(cards);
   }
+  const history=()=>mural('THE STACKS · LIVING HISTORY','Three stops, one courageous road','You’re at the community history mural. Tap the three stops on the map to uncover a real story of nonviolent resistance.',HISTORY_CARDS,
+    `<p class="small-note">The same three stops are painted on the plaza. Walk onto one to read it in town.</p><p class="small-note">Historical source: ${nps(source,'National Park Service, Freedom Riders National Monument')}. The game does not equate our fictional bus campaign with the danger faced by civil-rights activists.</p>`,'history-done');
+  const boycott=()=>mural('THE STACKS · LIVING HISTORY','A city that kept moving','The librarians painted a second mural. It tells how people in Montgomery, Alabama refused to ride segregated buses, and how they got around without them.',BOYCOTT_CARDS,
+    `<p class="small-note"><strong>It was not safe.</strong> Boycotters faced threats, arrests and racist violence, including the bombing of homes. Their courage was real, and so was the danger.</p><p class="small-note">Historical sources: ${nps('https://www.nps.gov/articles/montgomery-bus-boycott.htm','National Park Service, The Montgomery Bus Boycott')} and ${nps('https://www.nps.gov/places/bricklayers-hall.htm','NPS, Bricklayers Hall')}. Our fictional bus campaign is not the same as what Montgomery’s boycotters faced.</p>`,'boycott-done');
+  // ---- Chapter 2 · Public Comment ----------------------------------------------------------------
+  function chapterTwo(){open('THE NEST · WHAT COMES NEXT','Next stop: City Hall',
+    `${art('🏛️')}<div class="dialogue-line">Jax: “The council meets this week, and public comment is open to anyone. Anyone! Even us!”</div><p>Before you speak: learn how another town kept moving without its buses, make sure neighbors can still get home, and gather real stories from the people who need the bus.</p><div class="choices">${button('chapter-two','“Let’s get ready.”')}</div>`,'chapter-two')}
+  // Ride-share board: match each rider to the driver going their way. A wrong match explains itself; nothing is lost.
+  const DRIVERS=[['Ms. Dot’s van','the west side: the Mercado and the gardens'],['Jo’s hatchback','up the east hill'],['The café’s cargo trike','short hops around the square']];
+  const RIDERS=[['Em','the evening clinic, up the east hill',1],['Pip and a grown-up','homework club at The Stacks, by the square',2],['Two printers from Ink & Trouble','the late shift at the Mercado, on the west side',0],['Ari','the community garden plots, west of the square',0]];
+  let ridesMatched=[];
+  function rides(){ridesMatched=RIDERS.map(()=>false);ridePanel('')}
+  function ridePanel(hint){const left=ridesMatched.filter(m=>!m).length;
+    open('BY THE BUS STOP · RIDE-SHARE BOARD','Nobody gets stranded',
+    `<p>Ari pinned up the board: “Volunteers can cover a few trips while we fight for the bus. Match each rider to the driver going their way.”</p>${RIDERS.map((r,i)=>`<div class="ride-row${ridesMatched[i]?' matched':''}"><div><strong>${ridesMatched[i]?'✓ ':''}${r[0]}</strong><small>to ${r[1]}</small></div><div class="ride-picks">${ridesMatched[i]?`<span>${DRIVERS[r[2]][0]}</span>`:DRIVERS.map((d,k)=>button(`ride:${i}:${k}`,d[0],'secondary')).join('')}</div></div>`).join('')}<p class="training-note" role="status"${hint?'':' hidden'}>${hint}</p><p class="small-note">Drivers: ${DRIVERS.map(d=>`${d[0]} goes to ${d[1]}`).join('; ')}. ${left} rider${left===1?'':'s'} still need a ride.</p>`,'rides')}
+  const STORIES=[['elder','Em','“I volunteer at the evening clinic on the hill. Last week I walked home in the dark with a flashlight and a very judgmental owl. I would rather take the bus.”'],
+    ['kid','Pip','“My grown-up works till six. Homework club ends at seven. Without the bus, I do homework at the laundromat. The dryers are loud. And warm. Mostly loud.”'],
+    ['shopkeeper','Ms. Dot','“Two of my printers work the late shift. One bikes, one walks forty minutes. They are excellent printers. They deserve a ride home.”']];
+  function story(i){const s=STORIES[i];open('PUBLIC COMMENT · NEIGHBOR STORIES',`${s[1]}’s story`,
+    `${art('📝')}<div class="dialogue-line">${s[2]}</div><p>You ask, “Can I tell the council this, in your words?” ${s[1]} says yes. You write it down, word for word. Real stories are what a council remembers.</p><div class="choices">${button('story:'+i,'ADD IT TO THE SPEECH','primary')}</div>`,'story')}
+  // Public comment: pick three true, specific points, then answer the mayor's interruptions calmly. DRAFT content.
+  const POINTS=[['Em walks home from the clinic in the dark.'],['Pip does homework at the laundromat because the library bus is gone.'],
+    ['Call him “Mayor Blusterbore” for a big laugh.','It would get a laugh. It would also make the council defend him instead of listening to you. Keep it about the bus.'],
+    ['Ms. Dot’s printers walk forty minutes after the late shift.'],
+    ['Say this is exactly like Montgomery in 1955.','Montgomery’s boycotters faced segregation, arrests and bombings. A cancelled bus is a real problem, but it is not the same, and saying so would be unfair to that history.'],
+    ['The ride board covers some trips, but volunteers cannot run a bus.']];
+  const INTERRUPTS=[{mayor:'“Buses are a fad. In my day we walked everywhere and we liked it.”',options:[['Some neighbors cannot walk that far at night. That is who this is for.'],['In your day there were dinosaurs.','Big laugh in the back row. The council chair bangs the gavel and stops listening.']]},
+    {mayor:'“And who, exactly, is going to pay for this?”',options:[['Take it out of your stationery budget!','Ms. Dot snorts. The council does not. A joke is not a plan.'],['We are asking for a 90-day pilot. We will count every rider and report back.']]}];
+  let councilPicks=[],councilRound=-1;
+  function council(){councilPicks=[];councilRound=-1;councilPanel('')}
+  function councilPanel(hint){const note=`<p class="training-note" role="status"${hint?'':' hidden'}>${hint}</p>`;
+    if(councilRound<0){open('CITY HALL · COUNCIL CHAMBER','Three minutes at the microphone',
+      `<div class="chamber" aria-hidden="true"><div class="dais">🧑‍⚖️ 👩‍💼 🧔 👵 <b>🤵</b></div><div class="podium">🎤</div><div class="seats">🙂 🙂 🙂 🙂 🙂 🙂 🙂</div></div><p>The council chair nods: “Public comment. Three minutes.” Your crew fills the back rows. Pick <strong>three</strong> points to make.</p><div class="choices">${POINTS.map((p,i)=>councilPicks.includes(i)?`<button class="choice picked" disabled>✓ ${p[0]}</button>`:button('point:'+i,p[0])).join('')}</div>${note}<div class="count-pill">${councilPicks.length}/3 points</div>`,'council');return}
+    const t=INTERRUPTS[councilRound];
+    open('CITY HALL · COUNCIL CHAMBER',`The mayor interrupts (${councilRound+1} of ${INTERRUPTS.length})`,
+      `${art('🤵')}<div class="dialogue-line">Mayor Blustermore: ${t.mayor}</div><p>The room goes quiet. How do you answer?</p><div class="choices">${t.options.map((o,i)=>button('reply:'+i,o[0])).join('')}</div>${note}`,'council')}
+  function pilotBus(){advance(13,14);
+    open('THE BUS STOP · 7:15 PM','The first pilot bus',
+    `${art('🚌','bus')}<p>Headlights turn the corner. The 7:15 pulls in right on time, and the whole stop cheers. The driver honks twice, which is not in the rules.</p>${state.chant?`<div class="chant-preview">“${state.chant.split(' / ').map(safeText).join('”<br>“')}”</div>`:''}<div class="dialogue-line">Jax: “It is a pilot. Ninety days. So now we ride it, count it, and prove the town needs it.”</div><p class="small-note">Nothing here was won by a single speech. It took history, a plan for keeping people safe, ride-shares, real stories, and a lot of neighbors.</p><div class="choices">${button('journal','SEE YOUR TOWN LEDGER','primary')}${button('close','RIDE INTO THE EVENING','secondary')}</div>`,'pilot')}
+  // Improvement-plan step 4 (DRAFT content for Jason's review): each wrong option is tempting, and choosing it
+  // shows what happens to your crew of six before you try again. No fail state. Options are [letter, text, crew left, what happens].
+  const CREW=6;
   const training=[
-    {title:'An insult from across the street',prompt:'Someone shouts at your crew and tries to pull you into a shouting match. Your job is to keep people together.',options:[['A','Take a breath, check in with the crew, and keep the agreed message.'],['B','Run at the heckler to make them stop.'],['C','Shout personal insults back until they leave.']],best:0,reply:'Good. You cannot control the heckler, but you can control your own group’s response.'},
-    {title:'An invitation to make it violent',prompt:'A stranger says throwing bricks will finally get attention. You know nothing about their motives.',options:[['A','Accuse the stranger of being an undercover officer.'],['B','Do not join, tell your crew to move away, and prioritize an exit route.'],['C','Throw something smaller to show you mean business.']],best:1,reply:'Right. Respond to observable dangerous behavior; do not guess people’s identity or affiliation.'},
-    {title:'The crowd changes',prompt:'You see projectiles flying and people running. The group no longer feels safe.',options:[['A','Stay to prove that you are fearless.'],['B','Push toward the people throwing things.'],['C','Use the planned route to leave, help anyone who needs assistance, and regroup somewhere safe.']],best:2,reply:'Exactly. Leaving a dangerous scene can protect people and preserve the movement.'}
+    {title:'An insult from across the street',prompt:'Someone shouts at your crew and tries to pull you into a shouting match. Your job is to keep people together.',options:[['A','Take a breath, check in with the crew, and keep the agreed message.'],['B','Grab the megaphone and drown them out with a really good comeback.',4,'Now everyone is watching a shouting match instead of reading your message. Two neighbors who came for the bus quietly head home. The heckler got exactly what they wanted: your attention.'],['C','Walk across the street to calmly explain why they are wrong.',5,'You meant well, but now you are across the street in a one-on-one argument, and your crew has lost its organizer. People start to drift.']],best:0,reply:'Good. You cannot control the heckler, but you can control your own group’s response.'},
+    {title:'An invitation to make it violent',prompt:'A stranger says throwing bricks will finally get attention. You know nothing about their motives.',options:[['A','Loudly tell everyone the stranger must be a plant.',4,'Now the crowd is arguing about who is secretly who. Nobody can prove anything, the stranger is still there, and the dangerous idea is still in the air. Watch what people do, not who you guess they are.'],['B','Do not join, tell your crew to move away, and prioritize an exit route.'],['C','Grab the brick from them so nobody can use it.',3,'Now you are the one holding a brick in a tense crowd, and everyone nearby sees a scuffle. Some of your crew back away from you. Stay out of reach and move your people away instead.']],best:1,reply:'Right. Respond to observable dangerous behavior; do not guess people’s identity or affiliation.'},
+    {title:'The crowd changes',prompt:'You see projectiles flying and people running. The group no longer feels safe.',options:[['A','Stay put. If we leave now, it looks like we gave up.',3,'Two neighbors freeze, scared, and nobody knows where to go. Staying proves nothing. Leaving with a plan keeps everyone able to come back another day.'],['B','Move in closer to film everything so people know what happened.',4,'You get some shaky footage and lose track of your crew. Pip’s grown-up cannot find Pip. People first; a record can come from a safe distance.'],['C','Use the planned route to leave, help anyone who needs assistance, and regroup somewhere safe.']],best:2,reply:'Exactly. Leaving a dangerous scene can protect people and preserve the movement.'}
   ];
+  // The crew of six as a row of faces; the ones who left are faded.
+  const crewRow=left=>`<div class="crew-row" id="crewRow" role="img" aria-label="${left} of ${CREW} crew members still together">${Array.from({length:CREW},(_,i)=>`<i class="${i<left?'':'gone'}"></i>`).join('')}<span>${left} / ${CREW} TOGETHER</span></div>`;
   function rehearsal(){trainingRound=0;trainingResponses=[];trainingPanel()}
   function trainingPanel(){const t=training[trainingRound];open('THE NEST · NONVIOLENCE ACADEMY',`Rehearsal ${trainingRound+1} of ${training.length}`,
-    `${art(trainingRound===0?'🫶':trainingRound===1?'⚠️':'🧭')}<p><strong>${t.title}</strong></p><p>${t.prompt}</p><div class="choices">${t.options.map((o,i)=>button(`train:${i}`,`${String.fromCharCode(65+i)}. ${o[1]}`)).join('')}</div><p class="small-note">Practice is voluntary. In real life, laws vary by place and circumstances; learn local rules and seek qualified legal help when needed.</p>`, 'train')}
+    `${art(trainingRound===0?'🫶':trainingRound===1?'⚠️':'🧭')}<p><strong>${t.title}</strong></p><p>${t.prompt}</p>${crewRow(CREW)}<div class="choices">${t.options.map((o,i)=>button(`train:${i}`,`${String.fromCharCode(65+i)}. ${o[1]}`)).join('')}</div><p class="small-note">Practice is voluntary. In real life, laws vary by place and circumstances; learn local rules and seek qualified legal help when needed.</p>`, 'train')}
   const chantSets=[
     ['A bus for everybody!','The streets belong to all!','Keep the wheels of justice rolling!'],
     ['Keep our neighbors moving!','No more last-bus blues!','Show up, speak out, stay kind!']
@@ -249,12 +312,20 @@ window.MischiefTune=(()=>{
     ['Posted a community message',state.poster,state.slogan||'The print shop has ink waiting.'],
     ['Regrouped safely at the bus',state.rally,state.rally?'A movement is bigger than a single gathering.':'The neighborhood waits.']
   ];
+  // Chapter 2 appears in the ledger once Jax has started it.
+  if(state.step>6)lines.push(
+    ['Learned from the Montgomery bus boycott',state.step>7,'Ordinary people kept a city moving with carpools for 381 days, at real risk to themselves.'],
+    ['Set up the ride-share board',state.step>8,'Volunteers can cover a few trips. They cannot replace a bus.'],
+    ['Gathered three neighbor stories',state.step>11,'Em, Pip and Ms. Dot told you why the evening bus matters.'],
+    ['Spoke at public comment',state.step>12,'Calm, true and specific. The council voted for a 90-day pilot bus.'],
+    ['Met the first pilot bus',state.step>13,'The 7:15 runs. Now the town rides it and proves it is needed.']);
+  const two=state.step>6?`<div class="ledger-stat"><small>CHAPTER 2 · PUBLIC COMMENT</small><strong>${state.step-6} / 8</strong></div>`:'';
   open('THE TOWN LEDGER · PROGRESS','The things you changed',
-    `<div class="ledger-grid"><div class="ledger-stat"><small>STORY CHAPTER</small><strong>${Math.min(state.step+1,6)} / 6</strong></div><div class="ledger-stat"><small>NONVIOLENT SKILLS</small><strong>${state.training?3:0} / 3</strong></div></div>${lines.map(l=>`<div class="ledger-entry"><strong>${l[1]?'✓':'○'} ${l[0]}</strong><div>${safeText(l[2])}</div></div>`).join('')}${saveAlert()}${backupBox()}<p class="small-note">Save is stored locally on this device. The game does not collect information about you.</p><div class="choices">${button('close','BACK TO MISCHIEFVILLE','primary')}${button('reset-confirm','START A NEW STORY','secondary')}</div>`, 'ledger')}
+    `<div class="ledger-grid"><div class="ledger-stat"><small>STORY CHAPTER</small><strong>${Math.min(state.step+1,6)} / 6</strong></div><div class="ledger-stat"><small>NONVIOLENT SKILLS</small><strong>${state.training?3:0} / 3</strong></div>${two}</div>${lines.map(l=>`<div class="ledger-entry"><strong>${l[1]?'✓':'○'} ${l[0]}</strong><div>${safeText(l[2])}</div></div>`).join('')}${saveAlert()}${backupBox()}<p class="small-note">Save is stored locally on this device. The game does not collect information about you.</p><div class="choices">${button('close','BACK TO MISCHIEFVILLE','primary')}${button('reset-confirm','START A NEW STORY','secondary')}</div>`, 'ledger')}
   // ---- Backup and restore -------------------------------------------------------------------
   const panelStatus=msg=>{const el=$('panelStatus');if(el)el.textContent=msg};
   const statusLine=()=>'<p id="panelStatus" class="panel-status" role="status" aria-live="polite"></p>';
-  const chapterOf=story=>`${Math.min(story.step+1,6)} / 6`;
+  const chapterOf=story=>story.step>6?`Chapter 2 · ${story.step-6} / 8`:`${Math.min(story.step+1,6)} / 6`;
   const ALERTS={
     unreadable:['This browser’s saved story could not be read','It has not been changed or deleted, and this visit is not being saved over it.'],
     unavailable:['This browser is not letting Little Mischief save','You can keep playing, but progress will be lost when you leave unless you download a backup.'],
@@ -344,43 +415,69 @@ window.MischiefTune=(()=>{
     jax:[[0,'“Our crew is small. Which is fine. So are most really good kitchens.”','Jax coordinates volunteers, rides, and emergency cookies.'],
       [3,'“Jo says a good chant needs four beats. I say a good bus needs four wheels. We’re both right, which is rare for me.”','Jax is counting the days to the council meeting on a sticky note.'],
       [5,'“Everybody’s at the bus stop. Even Ari, who doesn’t do crowds, is currently doing a crowd.”','Jax has a clipboard now. Nobody gave Jax a clipboard.'],
-      [6,'“Seven new neighbors on the sign-up sheet. Ari made a group chat. Ari swore never to make another group chat.”','The crew is planning what to say at public comment.']],
+      [6,'“Seven new neighbors on the sign-up sheet. Ari made a group chat. Ari swore never to make another group chat.”','The crew is planning what to say at public comment.'],
+      [7,'“The Stacks has a second mural. The librarians painted it overnight. Librarians are terrifying.”','Jax is drafting a speech on the back of a bus timetable.'],
+      [12,'“Public comment is three minutes each. I have timed my breathing.”','Jax keeps checking the City Hall clock.'],
+      [14,'“A real bus. With real wheels. I may cry on it.”','Jax got the first ticket. It was free. Jax framed it anyway.']],
     jo:[[0,'“I brought a ukulele, three stubborn rhymes, and absolutely no permission slip.”','Jo turns community ideas into original songs and chants.'],
       [4,'“Pip has been singing our chant in the café line. Loudly. The barista is now part of the movement.”','Jo is teaching the chant to anyone who stands still long enough.'],
       [5,'“Take the posters to the bus stop. A chant with no posters is just a very confident choir.”','Jo is tuning up for the bus stop.'],
-      [6,'“Loud, kind, and home before dark. My mother would be thrilled.”','Jo is already writing a second verse.']],
+      [6,'“Loud, kind, and home before dark. My mother would be thrilled.”','Jo is already writing a second verse.'],
+      [8,'“I wrote a ride-share jingle. It goes ‘beep beep, neighbor.’ That is the whole jingle.”','Jo is humming in the key of carpool.'],
+      [14,'“Everybody sing for the driver! Not too loud. Okay, a bit loud.”','Jo is leading the bus stop in song.']],
     shopkeeper:[[0,'“The mayor buys expensive stationery to write letters complaining about posters.”','Ms. Dot runs the print shop and refuses to make boring flyers.'],
       [5,'“Your poster is up on three walls and one very patient post.”','Ms. Dot is cleaning ink off everything, including the cat.'],
-      [6,'“The mayor’s office called to order a poster. I told them we were sold out. We were not sold out.”','Ms. Dot has framed the first print.']],
+      [6,'“The mayor’s office called to order a poster. I told them we were sold out. We were not sold out.”','Ms. Dot has framed the first print.'],
+      [12,'“I printed the council agenda. I fixed three typos. On their copy.”','Ms. Dot is wearing her good apron.'],
+      [14,'“The mayor ordered a poster. I said yes this time. It says I ♥ BUSES. He picked the font.”','Ms. Dot is printing pilot route timetables.']],
     kid:[[0,'“Is cancelling the bus the same as cancelling my math homework? Asking for a friend.”','Pip is too young for the campaign but knows exactly who needs a ride.'],
       [4,'“I learned the chant in one try. My big brother has heard it forty times since. He’s very supportive.”','Pip is humming. Pip is always humming now.'],
       [5,'“I’m too young to speak at council, so I’m in charge of holding the sign straight. It’s a big job.”','Pip is holding the sign very straight.'],
-      [6,'“Does this mean I can take the bus to the library by myself? …With a grown-up. I know. I know.”','Pip has drawn a bus on the back of the sign.']],
+      [6,'“Does this mean I can take the bus to the library by myself? …With a grown-up. I know. I know.”','Pip has drawn a bus on the back of the sign.'],
+      [11,'“Did you write down the laundromat part? Make sure they know about the dryers.”','Pip is practicing a serious face for the council.'],
+      [14,'“I rode the bus to the library. With a grown-up. It was the best four minutes of my life.”','Pip has a library card and a bus pass, side by side.']],
     neighbor:[[0,'“I can make tea, fix bikes, and run the signup sheet. I will not make another group chat.”','Ari maintains the neighborhood garden and ride-share board.'],
       [4,'“Jo taught us the chant. I can confirm it is stuck in my head forever.”','Ari has started tapping the beat on the garden fence.'],
       [5,'“I don’t do crowds. This is fine. This is a small crowd. A crowd-ette.”','Ari brought tea for everyone, as promised.'],
-      [6,'“I made a group chat. Don’t look at me.”','The group chat already has a rule about bus puns. Nobody follows it.']],
+      [6,'“I made a group chat. Don’t look at me.”','The group chat already has a rule about bus puns. Nobody follows it.'],
+      [9,'“Nine trips covered. It works! It is also exhausting. That is why we need a bus.”','Ari is color-coding the ride board.'],
+      [14,'“I muted the ride-share group chat. Out of joy.”','Ari is waving at the bus driver.']],
     elder:[[0,'“When I was your age, we saved a park with folding chairs and an extremely loud brass band.”','Em remembers how small neighborhood actions add up.'],
       [4,'“That chant has a good bounce. Ours had a tuba. You’ve got heart instead, which is lighter to carry.”','Em is keeping time with one foot.'],
       [5,'“Bring water, know your way home, and look after the person next to you. That’s most of organizing.”','Em has done this before.'],
-      [6,'“The bus isn’t saved yet. But look at everybody. That’s how it starts.”','Em is smiling like someone who saw this coming.']],
+      [6,'“The bus isn’t saved yet. But look at everybody. That’s how it starts.”','Em is smiling like someone who saw this coming.'],
+      [10,'“Speak slowly, look at the council, and bring water. Same rules as always.”','Em has saved seats in the front row.'],
+      [14,'“That’s how it starts. I told you.”','Em is first in line for the 7:15.']],
     billboard:[[0,'“Only I can make the buses late on time!” — Mayor Blustermore','You can critique a silly sign without needing to throw anything at it.'],
       [2,'“Walking is free, and so is my opinion!” — Mayor Blustermore','The sign has been repainted. Somebody at City Hall is nervous.'],
       [4,'“Music should be enjoyed quietly, alone, in a soundproof room.” — Mayor Blustermore','The mayor has heard the chant.'],
       [5,'“This billboard is not a poster. It is a civic monument.” — Mayor Blustermore','The mayor has seen the posters.'],
-      [6,'“I have scheduled a meeting about all these meetings.” — Mayor Blustermore','The mayor has noticed the crowd.']],
+      [6,'“I have scheduled a meeting about all these meetings.” — Mayor Blustermore','The mayor has noticed the crowd.'],
+      [7,'“Public comment is a wonderful tradition that I am considering cancelling.” — Mayor Blustermore','The billboard looks a little sweaty.'],
+      [13,'“I have always supported buses. Always.” — Mayor Blustermore','Freshly repainted. The paint is still wet.']],
     history:[[0,'A mural records the Freedom Rides of 1961.','Its three stops are painted on the plaza. Walk onto one to read it.']],
     rehearsal:[[0,'The Nest has a training space.','Being prepared is a skill, not a personality.']],
     chant:[[0,'Jo has an original music workshop.','The mayor has already complained about the rhyme scheme.']],
     poster:[[0,'Ms. Dot is keeping the print shop open.','Nonviolent mischief looks especially good in coral ink.']],
     rally:[[0,'The bus stop is waiting.','One well-organized crew can make a difference.'],
-      [6,'The crew’s banner is still up.','Next stop: public comment at the council meeting.']]
+      [6,'The crew’s banner is still up.','Next stop: public comment at the council meeting.'],
+      [14,'The 7:15 pilot bus is running.','Ninety days to show the town needs it.']],
+    history2:[[0,'The Stacks has a second mural.','It tells how Montgomery, Alabama kept moving during the 1955–56 bus boycott.']],
+    rides:[[0,'The ride-share board is still blank.','Ari is looking for thumbtacks.'],[9,'The ride-share board is full of names and arrows.','A few trips covered for now. A bus would cover everyone.']],
+    council:[[0,'City Hall. The chamber doors are closed.','Public comment happens at council meetings.'],[13,'The council chamber is empty now.','Somebody left a note on the podium: “Good speech.”']]
   };
   const talkFor=id=>{const list=TALK[id];if(!list)return null;let line=list[0];for(const l of list)if(state.step>=l[0])line=l;return line};
   function ambient(id,p){
     const l=talkFor(id)||[0,'“Hello from Mischiefville!”','Every place has a story.'];
     open('MISCHIEFVILLE · EXPLORATION',p.name||'Around town',`<div class="dialogue-line">${l[1]}</div><p>${l[2]}</p><div class="choices">${button('close','KEEP WALKING','primary')}</div>`, 'ambient')}
-  function interact(id,p){if(id==='jax'){if(state.step===0)jax();else ambient(id,{name:'Jax'})}
+  function interact(id,p){const s=state.step;
+    if(id==='jax'&&s===6){chapterTwo();return}
+    if(id==='history2'&&s===7){boycott();return}
+    if((id==='rides'||id==='neighbor')&&s===8){rides();return}
+    const told=STORIES.findIndex(t=>t[0]===id);if(told>=0&&s===9+told){story(told);return}
+    if(id==='council'&&s===12){council();return}
+    if(id==='rally'&&s===13){pilotBus();return}
+    if(id==='jax'){if(state.step===0)jax();else ambient(id,{name:'Jax'})}
     else if(id==='jo'&&state.step===3)chant();
     else if(id==='shopkeeper'&&state.step===4)poster();
     else if(id==='billboard')ambient(id,p);
@@ -408,7 +505,7 @@ window.MischiefTune=(()=>{
   world.onFrame=()=>{const k=world.muralStopAt();if(k===onStop)return;onStop=k;if(k<0)return;const c=HISTORY_CARDS[k];setNotice(`${c[0]} · ${c[1]}. ${c[2]}`,7000)};
   if(world.touch){$('interactKey').textContent='TAP';$('interactSub').textContent='Tap here, or press ACT'}
   $('interact').addEventListener('click',()=>world.tryInteract());$('mobileAction').addEventListener('click',()=>world.tryInteract());
-  $('startButton').addEventListener('click',()=>{hasStarted=true;world.started=true;world.paused=false;$('introModal').classList.remove('visible');$('introModal').classList.add('hidden');$('world').focus();update();setNotice(state.step===0?(world.touch?'Welcome to Mischiefville. Tap the ground near Jax to walk there, then tap Jax.':'Welcome to Mischiefville. Walk to Jax, then press E or ACT.'):`Welcome back to Mischiefville. Next: ${quests[Math.min(state.step,6)][0]}.`,4600);if(saveHold)saveHelp()});
+  $('startButton').addEventListener('click',()=>{hasStarted=true;world.started=true;world.paused=false;$('introModal').classList.remove('visible');$('introModal').classList.add('hidden');$('world').focus();update();setNotice(state.step===0?(world.touch?'Welcome to Mischiefville. Tap the ground near Jax to walk there, then tap Jax.':'Welcome to Mischiefville. Walk to Jax, then press E or ACT.'):`Welcome back to Mischiefville. Next: ${quests[state.step][0]}.`,4600);if(saveHold)saveHelp()});
   $('closePanel').addEventListener('click',close);
   $('helpButton').addEventListener('click',guide);$('journalButton').addEventListener('click',ledger);
   // The button always shows whether sound is on. Sound starts off.
@@ -481,14 +578,26 @@ window.MischiefTune=(()=>{
   $('panelModal').addEventListener('keydown',e=>{if(!tapping()||e.repeat||(e.key!==' '&&e.key!=='Spacebar'))return;const on=e.target.closest('button,a,select,input');if(on&&on.id!=='tapAlong'&&on.id!=='closePanel')return;e.preventDefault();tapGuard=performance.now();tapAlong()});
   $('panelContent').addEventListener('click',e=>{
     const h=e.target.closest('.history-stop[data-history]');if(h&&sceneMode==='history'){
-      const i=+h.dataset.history,cards=JSON.parse($('panelContent').dataset.history);historyCards.add(i);h.classList.add('visited');$('historyReveal').innerHTML=`<strong>${cards[i][0]} · ${cards[i][1]}</strong><p>${cards[i][2]}</p>`;if(historyCards.size===3)$('historyNext').innerHTML=button('history-done','BRING THE LESSON HOME','primary');return;
+      const i=+h.dataset.history,cards=JSON.parse($('panelContent').dataset.history);historyCards.add(i);h.classList.add('visited');$('historyReveal').innerHTML=`<strong>${cards[i][0]} · ${cards[i][1]}</strong><p>${cards[i][2]}</p>`;if(historyCards.size===3)$('historyNext').innerHTML=button(historyAct,'BRING THE LESSON HOME','primary');return;
     }
     const b=e.target.closest('[data-act]');if(!b)return;
     const act=b.dataset.act;
     if(act==='close'){close();return}
     if(act==='join'){advance(0,1);close();return}
     if(act==='history-done'){state.history=1;advance(1,2);close();return}
-    if(act.startsWith('train:')){const i=+act.split(':')[1],t=training[trainingRound];if(i!==t.best){const note=document.createElement('p');note.className='training-note';note.textContent='Try another response. Our crew wants a plan that keeps people safe without escalating.';b.after(note);b.disabled=true;return}trainingResponses.push(i);if(trainingRound<2){trainingRound++;trainingPanel();setNotice(t.reply,3000)}else{state.training=3;advance(2,3);open('NONVIOLENCE ACADEMY · SKILL EARNED','Keep your crew safe',`${art('🛡️')}<p>Three rehearsals completed. You practiced staying grounded, refusing invitations to violence, and choosing a safe exit when necessary.</p><p><strong>Remember:</strong> recognize actions and risk, not supposed “infiltrator” identities.</p><div class="choices">${button('close','FIND JO AT THE CHANT FORGE','primary')}</div>`,'trained')}return}
+    if(act==='chapter-two'){advance(6,7);close();return}
+    if(act==='boycott-done'){advance(7,8);close();return}
+    if(act.startsWith('ride:')){const [,r,d]=act.split(':').map(Number),rider=RIDERS[r];if(!rider||ridesMatched[r])return;
+      if(rider[2]!==d){ridePanel(`${DRIVERS[d][0]} goes to ${DRIVERS[d][1]}. ${rider[0]} needs a ride to ${rider[1]}. Try another driver.`);return}
+      ridesMatched[r]=true;if(ridesMatched.every(Boolean)){advance(8,9);open('RIDE-SHARE BOARD · EVERYONE COVERED','Nobody gets stranded',`${art('🚗')}<p>Every rider has a driver, for now. Ari steps back and squints at the board.</p><div class="dialogue-line">Ari: “It works. It also takes four volunteers, a van, a hatchback and a tricycle to do what one bus did. That is our speech.”</div><div class="choices">${button('close','GO HEAR THE NEIGHBORS’ STORIES','primary')}</div>`,'rides-done');return}
+      ridePanel('');return}
+    if(act.startsWith('story:')){const i=+act.split(':')[1];advance(9+i,10+i);close();setNotice(`Story ${i+1} of 3 written down.${i<2?' Follow the golden pointer to the next one.':' Time for City Hall.'}`,4000);return}
+    if(act.startsWith('point:')){const i=+act.split(':')[1],p=POINTS[i];if(!p||councilPicks.includes(i))return;if(p[1]){councilPanel(p[1]+' Pick a different point.');return}
+      councilPicks.push(i);if(councilPicks.length===3)councilRound=0;councilPanel('');return}
+    if(act.startsWith('reply:')){const o=INTERRUPTS[councilRound]?.options[+act.split(':')[1]];if(!o)return;if(o[1]){councilPanel(o[1]+' Try a calmer answer.');return}
+      if(councilRound<INTERRUPTS.length-1){councilRound++;councilPanel('');return}
+      advance(12,13);open('CITY HALL · THE VOTE','A 90-day pilot bus',`${art('🗳️')}<p>The council talks for a long time. Then it votes, four to one, for a 90-day pilot evening bus. The one “no” is the mayor, who says he is “voting no in favor of yes, procedurally.”</p><div class="dialogue-line">Em, from the front row: “Speak slowly, look at the council, bring water. Told you.”</div><div class="choices">${button('close','MEET THE FIRST BUS','primary')}</div>`,'voted');return}
+    if(act.startsWith('train:')){const i=+act.split(':')[1],t=training[trainingRound];if(i!==t.best){const o=t.options[i];document.querySelector('.training-note')?.remove();$('crewRow').outerHTML=crewRow(o[2]);const note=document.createElement('p');note.className='training-note';note.setAttribute('role','status');note.textContent=`${o[3]} Try another response.`;b.closest('.choices').after(note);b.disabled=true;return}trainingResponses.push(i);if(trainingRound<2){trainingRound++;trainingPanel();setNotice(t.reply,3000)}else{state.training=3;advance(2,3);open('NONVIOLENCE ACADEMY · SKILL EARNED','Keep your crew safe',`${art('🛡️')}<p>Three rehearsals completed. You practiced staying grounded, refusing invitations to violence, and choosing a safe exit when necessary.</p><p><strong>Remember:</strong> recognize actions and risk, not supposed “infiltrator” identities.</p><div class="choices">${button('close','FIND JO AT THE CHANT FORGE','primary')}</div>`,'trained')}return}
     if(act.startsWith('lyric:')){songPieces.push(chantSets[songPieces.length][+act.split(':')[1]]);chantPage();return}
     if(act==='chant-reset'){chant();return}
     if(act.startsWith('beat:')){const i=+act.split(':')[1];if(i!==landed.indexOf(false)+1){setNotice('Follow the beat: 1, 2, 3, 4.');return}landBeat(i-1);return} // untimed: the pads in order, at any pace

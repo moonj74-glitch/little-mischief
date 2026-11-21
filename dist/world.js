@@ -53,7 +53,11 @@
       {id:'chant',name:'Chant Forge',x:-2,z:15,icon:'♫'},
       {id:'poster',name:'Poster Press',x:-17,z:-7,icon:'✎'},
       {id:'rally',name:'The Last Bus',x:8,z:4,icon:'☀'},
-      {id:'billboard',name:'Mayor Blustermore',x:16,z:-26,icon:'!'}
+      {id:'billboard',name:'Mayor Blustermore',x:16,z:-26,icon:'!'},
+      // Chapter 2 places: the boycott mural at The Stacks, Ari's ride-share board, and the council chamber at City Hall.
+      {id:'history2',name:'Montgomery boycott mural',x:-22,z:22.5,icon:'✷'},
+      {id:'rides',name:'Ride-share board',x:15.5,z:3.6,icon:'⇄'},
+      {id:'council',name:'Council chamber',x:0,z:-31,icon:'⚖'}
     ]
   };
   class TownWorld{
@@ -100,8 +104,10 @@
     poly(points,fill,stroke,width=1){const c=this.ctx;const ps=points.map(p=>this.project(...p));if(ps.some(p=>!p))return; c.beginPath();c.moveTo(ps[0].x,ps[0].y);for(const p of ps.slice(1))c.lineTo(p.x,p.y);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
     line(points,color,width=2){const ps=points.map(p=>this.project(...p));if(ps.some(p=>!p))return;const c=this.ctx;c.beginPath();c.moveTo(ps[0].x,ps[0].y);for(const p of ps.slice(1))c.lineTo(p.x,p.y);c.lineWidth=width;c.strokeStyle=color;c.stroke()}
     rect(x1,z1,x2,z2,fill,y=0){this.poly([[x1,y,z1],[x2,y,z1],[x2,y,z2],[x1,y,z2]],fill)}
+    // The sky moves toward evening through chapter 2, and it is dusk when the pilot bus runs.
+    skyTop(){return this.step>=14?'#e9a27f':this.step>=7?'#b9d3cf':'#9ed5d4'}
     ground(){
-      const c=this.ctx,g=c.createLinearGradient(0,0,0,this.h);g.addColorStop(0,'#9ed5d4');g.addColorStop(.5,'#d8e2c2');g.addColorStop(1,'#d0c5a0');c.fillStyle=g;c.fillRect(0,0,this.w,this.h);
+      const c=this.ctx,g=c.createLinearGradient(0,0,0,this.h);g.addColorStop(0,this.skyTop());g.addColorStop(.5,this.step>=14?'#ecd3b4':'#d8e2c2');g.addColorStop(1,'#d0c5a0');c.fillStyle=g;c.fillRect(0,0,this.w,this.h);
       this.rect(-150,-150,150,150,'#a3bc91');
       // Roads, civic plaza, walkable market street, and quiet residential blocks.
       this.rect(-85,-6,85,6,'#9aaca9',.012);this.rect(-6,-85,6,85,'#9aaca9',.013);
@@ -232,7 +238,7 @@
     // A street lamp with a warm lantern and a hanging basket of flowers.
     lamp(x,z){const c=this.ctx;this.line([[x,0,z],[x,4.3,z]],'#2f4a50',4);this.line([[x,4.15,z],[x+.75,4.15,z]],'#2f4a50',3);
       const head=this.project(x,4.45,z);if(!head)return;const r=clamp(head.scale*.2,2.5,11);
-      c.save();c.globalAlpha=.35;c.fillStyle='#fff1c4';c.beginPath();c.arc(head.x,head.y,r*2.1,0,TAU);c.fill();c.restore();
+      c.save();c.globalAlpha=this.step>=14?.6:.35;c.fillStyle='#fff1c4';c.beginPath();c.arc(head.x,head.y,r*(this.step>=14?2.8:2.1),0,TAU);c.fill();c.restore();
       c.fillStyle='#ffe9a8';c.strokeStyle='#2f4a50';c.lineWidth=Math.max(1,r*.25);c.beginPath();c.roundRect(head.x-r*.7,head.y-r,r*1.4,r*1.9,r*.3);c.fill();c.stroke();
       const bask=this.project(x+.75,3.55,z);if(!bask)return;const b=clamp(bask.scale*.18,2,9);
       this.line([[x+.75,4.15,z],[x+.75,3.7,z]],'#2f4a50',1.5);
@@ -255,7 +261,7 @@
     billboard(){const x=16,z=-26;this.line([[x-3,0,z],[x-3,8,z]],'#515c60',9);this.line([[x+3,0,z],[x+3,8,z]],'#515c60',9);this.poly([[x-5,7,z],[x+5,7,z],[x+5,13,z],[x-5,13,z]],'#e9c777','#374e50');const p=this.project(x,10.5,z);if(!p)return;const c=this.ctx,r=clamp(p.scale*2.1,10,75);
       c.save();c.fillStyle='#e78458';c.beginPath();c.ellipse(p.x,p.y-r*.06,r*.95,r*.9,0,0,TAU);c.fill();c.fillStyle='#eec26d';c.beginPath();c.ellipse(p.x,p.y-r*.75,r*1.05,r*.32,-.18,0,TAU);c.fill();c.fillStyle='#21353c';for(const dx of [-.35,.35]){c.beginPath();c.arc(p.x+dx*r,p.y-r*.07,r*.075,0,TAU);c.fill()}c.lineWidth=Math.max(2,r*.09);c.strokeStyle='#8b4739';c.beginPath();c.arc(p.x,p.y+r*.12,r*.36,.05,3.05);c.stroke();c.restore();
       const s=this.project(x,6.4,z);if(s)this.drawScreenText(s.x,s.y,this.billboardText(),clamp(s.scale*.29,10,19),'#f5db91')}
-    billboardText(){return this.rally?'UNAUTHORIZED FUN!':['ORDER IS GREAT!','ORDER IS GREAT!','BUSES ARE A FAD!','BUSES ARE A FAD!','CHANTING IS NOISE!','POSTERS ARE CLUTTER!'][Math.min(this.step,5)]}
+    billboardText(){return this.step>=13?'I ♥ BUSES (ALWAYS)!':this.step>=7?'MEETINGS ARE OVERRATED!':this.rally?'UNAUTHORIZED FUN!':['ORDER IS GREAT!','ORDER IS GREAT!','BUSES ARE A FAD!','BUSES ARE A FAD!','CHANTING IS NOISE!','POSTERS ARE CLUTTER!'][Math.min(this.step,5)]}
     // A printed poster: a sheet in the chosen ink with a bus and lines of lettering. Drawn flat on a wall or post.
     posterSheet(x1,x2,y1,y2,z){const ink=this.ink||'#ffce76';this.poly([[x1,y1,z],[x2,y1,z],[x2,y2,z],[x1,y2,z]],ink,'#253f44',1.5);
       const w=x2-x1,h=y2-y1;this.poly([[x1+w*.3,y1+h*.62,z+.005],[x2-w*.3,y1+h*.62,z+.005],[x2-w*.3,y1+h*.85,z+.005],[x1+w*.3,y1+h*.85,z+.005]],'#2f5560');
@@ -263,7 +269,29 @@
     postersUp(){if(!this.poster)return;this.posterSheet(-23.6,-22.4,1.2,2.6,-9.96);this.posterSheet(19.4,20.6,1.3,2.7,-10.96);this.posterSheet(.35,1.25,1,2.1,12.65)}
     // The official timetable at the shelter. The bus is still cancelled; the ending says so.
     timetable(){const x=11.2,z=3.1;this.line([[x,0,z],[x,2.6,z]],'#45656e',4);this.poly([[x-.75,1.7,z],[x+.75,1.7,z],[x+.75,2.6,z],[x-.75,2.6,z]],'#f6f1e2','#45656e',1.5);
-      const p=this.project(x,2.32,z+.02),q=this.project(x,1.95,z+.02);if(p&&q){this.drawScreenText(p.x,p.y,'LAST BUS',clamp(p.scale*.2,7,13),'#2f5560');this.drawScreenText(q.x,q.y,'CANCELLED',clamp(q.scale*.2,7,13),'#bc594f')}}
+      const p=this.project(x,2.32,z+.02),q=this.project(x,1.95,z+.02),run=this.step>=13;if(p&&q){this.drawScreenText(p.x,p.y,run?'EVENING BUS':'LAST BUS',clamp(p.scale*.2,7,13),'#2f5560');this.drawScreenText(q.x,q.y,run?'PILOT 7:15':'CANCELLED',clamp(q.scale*.2,7,13),run?'#2e7d57':'#bc594f')}}
+    // A painted sign at The Stacks for the second mural, from chapter 2 on.
+    boycottSign(){if(this.step<7)return;const z=23.3;for(const x of [-24.4,-19.6])this.line([[x,0,z],[x,1.5,z]],'#6d5d4b',4);
+      this.poly([[-24.7,1.1,z],[-19.3,1.1,z],[-19.3,2.2,z],[-24.7,2.2,z]],'#183f46','#f0dba7',2);
+      const p=this.project(-22,1.65,z+.02);if(p)this.drawScreenText(p.x,p.y,'BUS BOYCOTT 1955–56',clamp(p.scale*.24,8,14),'#fff2d0')}
+    // Ari's ride-share board: a cork board that fills up with ride cards once the riders are matched.
+    rideBoard(){if(this.step<7)return;const x=15.5,z=3;for(const dx of [-1.3,1.3])this.line([[x+dx,0,z],[x+dx,2.6,z]],'#6d5d4b',4);
+      this.poly([[x-1.5,1.3,z],[x+1.5,1.3,z],[x+1.5,2.6,z],[x-1.5,2.6,z]],'#c89a63','#6d5d4b',2);
+      const cards=this.step>=9?8:2,cols=['#ffce76','#b4dac0','#e78f80','#f6f1e2'];
+      for(let i=0;i<cards;i++){const cx=x-1.15+(i%4)*.72,cy=i<4?2.05:1.5;this.poly([[cx,cy,z+.01],[cx+.5,cy,z+.01],[cx+.5,cy+.4,z+.01],[cx,cy+.4,z+.01]],cols[i%4])}
+      const p=this.project(x,2.95,z);if(p)this.drawScreenText(p.x,p.y,'RIDE BOARD',clamp(p.scale*.24,8,14),'#fdf4d7')}
+    // A standing sign outside City Hall for the council meeting, and the result after the vote.
+    councilSign(){if(this.step<6)return;const x=5,z=-31.6;for(const dx of [-1.3,1.3])this.line([[x+dx,0,z],[x+dx,1.9,z]],'#6d5d4b',4);
+      this.poly([[x-1.5,.75,z],[x+1.5,.75,z],[x+1.5,2,z],[x-1.5,2,z]],'#fff5d9','#305057',2);
+      const p=this.project(x,1.38,z+.02);if(p){const s=clamp(p.scale*.22,8,13),done=this.step>=13;this.drawScreenText(p.x,p.y-s*.62,done?'PILOT BUS':'PUBLIC',s,done?'#2e7d57':'#bc594f');this.drawScreenText(p.x,p.y+s*.62,done?'APPROVED':'COMMENT',s,done?'#2e7d57':'#bc594f')}}
+    // The pilot evening bus waiting at the stop once it runs.
+    // shortcut: the bus is scenery and does not block walking; make it solid only if canStand learns about chapters without breaking saved positions.
+    pilotBus(){if(this.step<14)return;const x1=2.6,x2=13.4,z1=-1.6,z2=.9,c=this.cam.c;
+      this.rect(x1-.2,z1-.2,x2+.4,z2+.5,'#3a463e30',.04);
+      this.box(x1,z1,x2,z2,.5,3.3,'#f2b74e','#f6e6c2','#253f44aa');
+      if(c.z>z2)for(let x=x1+1;x<x2-1;x+=1.6)this.poly([[x,1.8,z2+.02],[x+1.2,1.8,z2+.02],[x+1.2,2.9,z2+.02],[x,2.9,z2+.02]],'#638e9e','#284c55',1);
+      for(const x of [x1+1.8,x2-1.8])for(const z of [z1,z2]){const w=this.project(x,.5,z);if(w){const r=clamp(w.scale*.5,3,24);this.ctx.fillStyle='#2b3438';this.ctx.beginPath();this.ctx.arc(w.x,w.y,r,0,TAU);this.ctx.fill()}}
+      const p=this.project((x1+x2)/2,1.2,z2+.05);if(p&&c.z>z2)this.drawScreenText(p.x,p.y,'PILOT ROUTE · 7:15',clamp(p.scale*.3,9,18),'#183f46')}
     // The crew's banner at the bus stop carries the printed slogan, in the chosen ink.
     banner(){if(!this.poster)return;const z=6.1;for(const x of [4.6,11.6])this.line([[x,0,z],[x,3.3,z]],'#6d5d4b',5);
       this.poly([[4.6,2.35,z],[11.6,2.35,z],[11.6,3.25,z],[4.6,3.25,z]],'#183f46','#f0dba7',2);
@@ -293,10 +321,11 @@
       objects.push({d:this.depth(-15.9,1,9.3),draw:()=>this.muralSign()},{d:this.depth(-18,2,-8.9),draw:()=>this.pressLine()},{d:this.depth(-19.9,.6,-7.4),draw:()=>this.pressTable()},
         {d:this.depth(-2,2,12.6),draw:()=>this.chantBanner()},{d:this.depth(-2.4,.4,15.9),draw:()=>this.chantKit()},{d:this.depth(12.7,1,-9.4),draw:()=>this.academySign()});
       for(const p of [...scene.people,...this.crowd()])objects.push({d:this.depth(p.x,1,p.z),draw:()=>{this.person(p);this.handSign(p)}});
+      objects.push({d:this.depth(-22,1.5,23.3),draw:()=>this.boycottSign()},{d:this.depth(15.5,1.5,3),draw:()=>this.rideBoard()},{d:this.depth(5,1,-31.6),draw:()=>this.councilSign()},{d:this.depth(8,1.8,-.3),draw:()=>this.pilotBus()});
       objects.push({d:this.depth(8.1,2.8,6.1),draw:()=>this.banner()},{d:this.depth(11.2,1.5,3.1),draw:()=>this.timetable()},{d:this.depth(-2,1.5,-12),draw:()=>this.postersUp()});
       objects.sort((a,b)=>b.d-a.d);for(const o of objects)o.draw();
     }
-    markers(){const c=this.ctx;if(this.walkTarget){const t=this.walkTarget,ring=[];for(let k=0;k<16;k++){const a=k/16*TAU;ring.push([t.x+Math.cos(a)*.55,.06,t.z+Math.sin(a)*.55])}this.poly(ring,'#fff5d966','#305057',2)}const markers=[scene.people[1],...scene.spots];const nearby=this.getNearby();for(const p of markers){if(p.id!==this.goalId())continue;const proj=this.project(p.x,5.1,p.z);if(!proj)continue;const sz=clamp(proj.scale*.75,15,44);c.save();c.globalAlpha=.92;c.fillStyle='#ffce5c';c.strokeStyle='#253f44';c.lineWidth=2;c.beginPath();c.moveTo(proj.x,proj.y+sz/2);c.lineTo(proj.x-sz*.3,proj.y);c.lineTo(proj.x,proj.y-sz*.55);c.lineTo(proj.x+sz*.3,proj.y);c.closePath();c.fill();c.stroke();c.restore()}
+    markers(){const c=this.ctx;if(this.walkTarget){const t=this.walkTarget,ring=[];for(let k=0;k<16;k++){const a=k/16*TAU;ring.push([t.x+Math.cos(a)*.55,.06,t.z+Math.sin(a)*.55])}this.poly(ring,'#fff5d966','#305057',2)}const markers=this.targets();const nearby=this.getNearby();for(const p of markers){if(p.id!==this.goalId())continue;const proj=this.project(p.x,5.1,p.z);if(!proj)continue;const sz=clamp(proj.scale*.75,15,44);c.save();c.globalAlpha=.92;c.fillStyle='#ffce5c';c.strokeStyle='#253f44';c.lineWidth=2;c.beginPath();c.moveTo(proj.x,proj.y+sz/2);c.lineTo(proj.x-sz*.3,proj.y);c.lineTo(proj.x,proj.y-sz*.55);c.lineTo(proj.x+sz*.3,proj.y);c.closePath();c.fill();c.stroke();c.restore()}
       if(nearby){const proj=this.project(nearby.x,3.6,nearby.z);if(proj){c.fillStyle='#fff5d9';c.strokeStyle='#305057';c.lineWidth=2;c.beginPath();c.font=`900 14px ${FONT}`;const label=this.promptText(nearby),wide=Math.max(76,((c.measureText(label)||{}).width||50)+26);c.beginPath();c.roundRect(proj.x-wide/2,proj.y-17,wide,31,14);c.fill();c.stroke();c.fillStyle='#234349';c.textAlign='center';c.fillText(label,proj.x,proj.y+3)}}
     }
     // People are talked to; places and signs are looked at or read. Touch screens tap instead of pressing E.
@@ -307,7 +336,7 @@
     // or when its bouncing marker is already in view.
     goalPointer(){
       const id=this.goalId();if(!id||!this.cam)return null;
-      const goal=[scene.people[1],...scene.spots].find(s=>s.id===id),pl=scene.people[0],a=this.clearArea();
+      const goal=this.targets().find(s=>s.id===id),pl=scene.people[0],a=this.clearArea();
       const inView=(x,y)=>x>a.left&&x<this.w-a.right&&y>a.top&&y<this.h-a.bottom&&!(a.card&&x<a.card.w&&y<a.card.h);
       const mark=this.project(goal.x,5.1,goal.z);
       if(mark&&inView(mark.x,mark.y))return null;
@@ -322,7 +351,9 @@
       if(a.card&&x<a.card.w+96&&y<a.card.h+24)y=a.card.h+24; // slide out from under the quest card
       return {id,name:goal.name,x,y,angle:Math.atan2(dy,dx),distance:Math.hypot(goal.x-pl.x,goal.z-pl.z)};
     }
-    goalId(){return ['jax','history','rehearsal','chant','poster','rally',null][Math.min(this.step,6)]}
+    // The next stop for each step. Chapter 2 sends you back to Jax, then to the new places and three neighbors in turn.
+    goalId(){return ['jax','history','rehearsal','chant','poster','rally','jax','history2','rides','elder','kid','shopkeeper','council','rally',null][this.step]??null}
+    targets(){return [...scene.people.slice(1),...scene.spots]}
     getNearby(){this.placePeople();const pl=scene.people[0],spots=[...scene.people.slice(1),...scene.spots];const nearby=spots.map(s=>({...s,dist:Math.hypot(pl.x-s.x,pl.z-s.z)})).filter(s=>s.dist<5.5).sort((a,b)=>a.dist-b.dist);return nearby.find(s=>s.id===this.goalId())||nearby[0]||null}
     tryInteract(canvasClick=false,sx=0,sy=0){const p=this.getNearby();if(!p)return false;if(canvasClick){const proj=this.project(p.x,2,p.z);if(!proj||Math.hypot(sx-proj.x,sy-proj.y)>140)return false}this.onInteract(p.id,p);return true}
     // Tap or click: talk to whoever is nearby and under the finger; otherwise walk to the spot on the ground.

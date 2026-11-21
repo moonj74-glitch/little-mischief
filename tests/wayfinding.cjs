@@ -135,8 +135,8 @@ pass('from each stop the next one is off screen, a pointer appears, and a player
   assert.equal(el.classes.has('hidden'),true,'no pointer while a panel is open');
   g.$('closePanel').listeners.click();g.frame();
   assert.equal(el.classes.has('hidden'),false);
-  const done=boot({...FRESH,step:6,poster:true,rally:true});done.start();done.frame();
-  assert.equal(done.$('goalPointer').classes.has('hidden'),true,'no pointer once the story is finished');
+  const done=boot({...FRESH,step:14,poster:true,rally:true});done.start();done.frame();
+  assert.equal(done.$('goalPointer').classes.has('hidden'),true,'no pointer once both chapters are finished');
   assert.equal(done.pointer(),null);
   const title=boot(leg(2));title.frame();
   assert.equal(title.$('goalPointer').classes.has('hidden'),true,'no pointer on the title screen');

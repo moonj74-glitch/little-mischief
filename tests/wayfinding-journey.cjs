@@ -114,8 +114,7 @@ function keysFor(angle){const dx=Math.cos(angle),dy=Math.sin(angle),keys=[];if(d
     await a.act('finale:care');assert.equal(await a.panelTitle(),'The bus route has a future');await a.act('close');
     assert.equal(await a.quest(),'Explore Mischiefville freely');
     await a.page.waitForTimeout(400);
-    assert.equal(await pointer(a.page),null,'no pointer once the story is finished');
-    assert.equal(await marker(a.page),null,'no marker once the story is finished');
+    assert.equal((await pointer(a.page))?.name,'Jax','after the chapter 1 finale, the pointer leads back to Jax for Chapter 2');
     for(const l of legs)console.log(`  ${l.name}: started with the ${l.cue}, arrived in ${l.seconds.toFixed(1)}s`);
     assert.ok(legs.filter(l=>l.cue==='pointer').length>=4,'at least four legs start with the next stop off screen and need the pointer');
     a.noErrors('on desktop');await a.ctx.close();open.splice(open.indexOf(a.ctx),1);

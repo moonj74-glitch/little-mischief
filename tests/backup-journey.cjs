@@ -198,7 +198,7 @@ const summary={};
     const BAD=[ // FIXTURES: deliberately bad files
       ['bad-malformed.json','{"game":"little-mischief",'],
       ['bad-wrong-game.json',JSON.stringify({game:'another-game',kind:'story-backup',format:1,story})],
-      ['bad-future-version.json',JSON.stringify({game:'little-mischief',kind:'story-backup',format:2,story})],
+      ['bad-future-version.json',JSON.stringify({game:'little-mischief',kind:'story-backup',format:3,story})],
       ['bad-invalid-type.json',JSON.stringify({game:'little-mischief',kind:'story-backup',format:1,story:{...story,step:'6'}})],
       ['bad-out-of-range.json',JSON.stringify({game:'little-mischief',kind:'story-backup',format:1,story:{...story,x:16,z:-16}})],
       ['bad-unsafe-property.json','{"game":"little-mischief","kind":"story-backup","format":1,"story":{"__proto__":{"polluted":true},"step":6}}'],

@@ -130,12 +130,12 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   const say=(step,id,name,x,z)=>{const g=boot(stage(step));g.start();g.standAt(x,z);const p={id,name};g.world.onInteract(id,p);return [g.title(),g.line()]};
   const where={jax:[-5,2],jo:[-2,14],shopkeeper:[-17,-7],kid:[20,6],neighbor:[34,22],elder:[-34,12],billboard:[16,-26]};
   const names={jax:'Jax',jo:'Jo',shopkeeper:'Ms. Dot',kid:'Pip',neighbor:'Ari',elder:'Em',billboard:'Mayor Blustermore'};
-  const stories={jax:'Meet Jax',jo:'Make some useful noise',shopkeeper:'Design a tiny revolution'};
+  const stories={jax:step=>step?'Next stop: City Hall':'Meet Jax',jo:'Make some useful noise',shopkeeper:'Design a tiny revolution'};
   for(const id of Object.keys(where)){
     const lines=[];
     for(let step=0;step<=6;step++){
       const [title,line]=say(step,id,names[id],...where[id]);
-      if((id==='jax'&&step===0)||(id==='jo'&&step===3)||(id==='shopkeeper'&&step===4)){assert.equal(title,stories[id],`${names[id]} still starts the story at step ${step}`);continue}
+      if((id==='jax'&&step===0)||(id==='jax'&&step===6)||(id==='jo'&&step===3)||(id==='shopkeeper'&&step===4)){assert.equal(title,typeof stories[id]==='function'?stories[id](step):stories[id],`${names[id]} still starts the story at step ${step}`);continue}
       assert.equal(title,names[id]);assert.ok(line&&line.length>10,`${names[id]} says something at step ${step}`);
       assert.equal(/[<>]/.test(line),false,'lines are plain text');lines.push(line);
     }
@@ -150,6 +150,16 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   const h=boot(stage(5));h.start();h.standAt(7,6.5);
   assert.equal(h.world.getNearby().id,'rally','with the crowd around it, the bus stop is still what the prompt offers at the finale');
   pass('Jax, Jo, Ms. Dot, Pip, Ari, Em and the mayor each have lines that change with the story; story panels and the finale prompt are unchanged');
+}
+
+// 5b. Through both chapters (steps 0-14), every neighbor and place opens something with a title and no error.
+{
+  const ids={jax:[-5,2],jo:[-2,14],shopkeeper:[-17,-7],kid:[20,6],neighbor:[34,22],elder:[-34,12],billboard:[16,-26],history2:[-22,22.5],rides:[15.5,3.6],council:[0,-31],rally:[8,4]};
+  for(let step=0;step<=14;step++)for(const [id,[x,z]] of Object.entries(ids)){
+    const g=boot(stage(step));g.start();g.standAt(x,z);g.world.onInteract(id,{id,name:id});
+    assert.ok(g.title().length>1,`${id} at step ${step} opens a panel with a title`);
+  }
+  pass('at every step of both chapters, each neighbor and place opens a titled panel without an error');
 }
 
 // 6. None of this is saved: the save has the same twelve fields.

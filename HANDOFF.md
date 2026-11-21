@@ -139,7 +139,7 @@ README.md            how to run, what changed since FOUNDATIONv11, every test co
   node tests/backup-journey.cjs
   ```
 
-  The other journeys are `ink-journey`, `wayfinding-journey`, `chant-journey`, `town-journey` and `tapwalk-journey`. `SLOGAN=0|1|2` picks the slogan for `journey.cjs`. `ARTIFACTS=dir` puts screenshots somewhere other than `test-artifacts/` (which is not committed). `CHROMIUM_PATH` points to a specific browser.
+  The other journeys are `ink-journey`, `wayfinding-journey`, `chant-journey`, `town-journey`, `tapwalk-journey` and `chapter2-journey` (plays Chapter 2 · Public Comment; it restores a backup at the three far stops instead of walking there). `SLOGAN=0|1|2` picks the slogan for `journey.cjs`. `ARTIFACTS=dir` puts screenshots somewhere other than `test-artifacts/` (which is not committed). `CHROMIUM_PATH` points to a specific browser.
 - `tests/smoke.cjs` is Jason's **original FOUNDATIONv11 script and stays unchanged**. It expects a server already running on port 8715 and Chromium at `/usr/bin/chromium`. It injects saves.
   - It fails on FOUNDATIONv11 itself, which is recorded.
   - It passes on the candidate only because the newer save guard keeps its injected save. That is injected-save evidence, not real-controls evidence; report it that way.
