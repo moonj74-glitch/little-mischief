@@ -65,6 +65,13 @@ const marker=page=>page.evaluate(()=>{
       await p.page.waitForTimeout(8700);
       const still=await p.readSave();
       assert.ok(Math.hypot(still.x-at.x,still.z-at.z)<.05,`${label}: dragging the view did not walk`);
+      if(options.phone){
+        // Chromium quirk, not the game: after a drag sent as raw CDP touch events, the next tap's click is dropped,
+        // even on a blank page. One raw tap on the quest card (which does nothing when tapped) clears it.
+        const q=await p.page.locator('#questWrap').boundingBox(),cdp=await p.ctx.newCDPSession(p.page),pt=[{x:q.x+q.width/2,y:q.y+q.height/2}];
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pt});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
+        await p.page.waitForTimeout(200);assert.equal(await p.panelOpen(),false,'tapping the quest card opens nothing');
+      }
       const help=p.page.locator('#helpButton');if(options.phone)await help.tap();else await help.click();
       assert.match(await p.text('#panelContent'),options.phone?/Tap the ground to walk there/:/Click the ground: walk there/);
       await quit(p);

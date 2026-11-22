@@ -71,6 +71,12 @@ const loudness=page=>page.evaluate(async()=>{
   }
   const lit=p=>p.page.evaluate(()=>[1,2,3,4].map(i=>document.getElementById('beatPad'+i).classList.contains('hit')));
   const glow=(p,k)=>p.page.waitForFunction(k=>document.getElementById('beatPad'+k).classList.contains('now'),k,{polling:'raf'});
+// Press when pad k lights, like a player. A press that reaches the page after the beat's window costs nothing
+// (the game says "Almost"), so try again on that pad's next pulse, at most four times. Returns the tries used.
+async function land(p,k,press){let n=0;
+  do{n++;await glow(p,k);await press();await p.page.waitForTimeout(80)}
+  while(n<4&&!await p.page.evaluate(k=>{const e=document.getElementById('beatPad'+k);return !e||e.classList.contains('hit')},k)); // no pad: the chant is finished
+  return n}
 // A press just after beat k's tap window closes, timed by the game's own beat clock and fired inside the page.
 // The gap before the next window is only BEAT-LATE-EARLY = 165 ms; on a busy machine a mouse press sent from
 // the test arrived more than 115 ms late and landed on the next beat. Real mouse presses are still used below
@@ -151,7 +157,7 @@ const tapBetween=(p,k)=>p.page.evaluate(k=>new Promise(resolve=>{const T=window.
     const b=await launch();
     await toChant(b);
     await b.interact();await b.act('lyric:0');await b.act('lyric:0');
-    for(const k of [2,4]){await glow(b,k);await b.page.keyboard.down(' ');await b.page.keyboard.up(' ');await b.page.waitForTimeout(80)}
+    for(const k of [2,4])await land(b,k,async()=>{await b.page.keyboard.down(' ');await b.page.keyboard.up(' ')});
     assert.deepEqual(await lit(b),[false,true,false,true],'Space lands the beat that is lit');
     assert.equal(await made(b.page),0,'still no audio before the player asks for it');
     await b.act('sound-on');
@@ -200,7 +206,8 @@ const tapBetween=(p,k)=>p.page.evaluate(k=>new Promise(resolve=>{const T=window.
     await d.page.locator('#tapAlong').scrollIntoViewIfNeeded();
     await d.shot('04-phone-tap-along');
     const spot=await d.page.locator('#tapAlong').boundingBox();
-    for(const k of [1,2,3,4]){await glow(d,k);await d.page.touchscreen.tap(spot.x+spot.width/2,spot.y+spot.height/2);await d.page.waitForTimeout(100)}
+    const tries=[];for(const k of [1,2,3,4])tries.push(await land(d,k,()=>d.page.touchscreen.tap(spot.x+spot.width/2,spot.y+spot.height/2)));
+    console.log('  phone taps needed per pad: '+tries.join(', '));
     assert.equal(await d.panelTitle(),'The town can sing it!');
     await d.shot('05-phone-sing-along');
     assert.equal((await d.readSave()).chant,'The streets belong to all! / Keep our neighbors moving!');

@@ -15,9 +15,9 @@ Run on Jason's PC (Windows 11, Node 26.13.1, Playwright 1.65.1) on 2026-11-21. C
 |---|---|
 | 8 Node checks (`logic regression backup ink wayfinding chant town tapwalk`) | all pass |
 | `chapter2-journey.cjs` | 7/7 pass (`chapter2-journey.log`, screenshots `01`–`03`) |
-| `ink-journey`, `tapwalk-journey`, `wayfinding-journey`, `backup-journey`, `town-journey` | passed on the `3e229c7` code earlier today; not rerun after the polish edits, which do not touch them |
-| `journey.cjs` (whole story) | passed twice earlier today; **failed in this round on walking**, and so did the unchanged `3e229c7` code in alternating runs (old code 0/2, new 0/2, each stopping short at a different stop) |
-| `chant-journey.cjs` | between-beat section now passes; later steps still fail on timing, as the unchanged `f5d50fb` code does |
+| `journey`, `town`, `wayfinding`, `backup`, `ink` journeys | all pass on the polished code on a quieter PC, 2026-11-22 (12, 3, 5, 17 and 6 checks) |
+| `tapwalk-journey.cjs` | 3/3 pass, including at 100% CPU, after one raw tap clears Chromium's dropped click that follows a touch drag (see the comment in the test) |
+| `chant-journey.cjs` | 6/6 pass on 2026-11-22 (phone taps needed per pad: 1, 1, 1, 1). Missed Space presses and phone taps are now retried up to 4 times on the next glow. Two later runs at 99% CPU with 4 headless browsers from other sessions stopped on walking to the Chant Forge and on page load, not on the beat |
 
 ## Why the walking and chant failures are not from this change
 
