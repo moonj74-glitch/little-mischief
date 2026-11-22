@@ -88,3 +88,14 @@ All new lines live in the `TALK` table in `dist/game.js`. The original first lin
 - Mayor's billboard: four new quotes and three new sign slogans (BUSES ARE A FAD!, CHANTING IS NOISE!, POSTERS ARE CLUTTER!). ORDER IS GREAT! and UNAUTHORIZED FUN! are unchanged.
 - Places: the history mural now says its stops are painted on the plaza; the bus stop has one line for after the ending.
 - New town signs: LAST BUS / CANCELLED at the shelter, which stays cancelled after the ending.
+
+## Chapter 2 drafts for Jason's review (added 2026-11-21)
+
+Built under Jason's 2026-11-21 instruction to build the planned levels and features (plan from GPT, LMI CLOUDv37; review from Vibe, LMI CLOUDv38). Everything below is in `dist/game.js` and is a draft. Jason may rewrite or cut any of it.
+
+- **History (needs approval):** `BOYCOTT_CARDS`, three cards on the 1955–56 Montgomery Bus Boycott, and the panel notes with the NPS sources. Vibe checked the facts as accurate; GPT asked that the Women's Political Council, the carpool harassment and the separate court rulings all appear, and they do.
+- **Safety teaching (needs approval):** `training`, plan step 4. Each of the three situations has one right answer and two tempting wrong ones, each with what happens to the crew of six.
+- **Story:** `chapterTwo`, `RIDERS`/`DRIVERS` (ride board), `STORIES` (Em, Pip and Ms. Dot, shared with permission), `POINTS` and `INTERRUPTS` (public comment), the vote and the pilot-bus panel, and the Chapter 2 ledger entries.
+- **Lines:** new `TALK` entries for steps 7–14 for every neighbor, the bus stop, the ride board, City Hall and the second mural; billboard slogans MEETINGS ARE OVERRATED! and I ♥ BUSES (ALWAYS)!; town signs PUBLIC COMMENT, PILOT BUS APPROVED, EVENING BUS / PILOT 7:15, RIDE BOARD, BUS BOYCOTT 1955–56.
+- **Kept on purpose, Jason's call:** the "Mayor Blusterbore" option, which the game turns down as a cheap shot.
+- **Not built from GPT's plan:** departure times and access needs on the ride board, drag-and-drop matching, extra saved fields for half-finished puzzles, a fixed-lighting setting.

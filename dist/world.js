@@ -268,7 +268,7 @@
       for(const f of [.42,.3,.18])this.line([[x1+w*.18,y1+h*f,z+.005],[x2-w*.18,y1+h*f,z+.005]],'#253f44',1.6)}
     postersUp(){if(!this.poster)return;this.posterSheet(-23.6,-22.4,1.2,2.6,-9.96);this.posterSheet(19.4,20.6,1.3,2.7,-10.96);this.posterSheet(.35,1.25,1,2.1,12.65)}
     // The official timetable at the shelter. The bus is still cancelled; the ending says so.
-    timetable(){const x=11.2,z=3.1;this.line([[x,0,z],[x,2.6,z]],'#45656e',4);this.poly([[x-.75,1.7,z],[x+.75,1.7,z],[x+.75,2.6,z],[x-.75,2.6,z]],'#f6f1e2','#45656e',1.5);
+    timetable(){const x=12.4,z=3.1;this.line([[x,0,z],[x,2.6,z]],'#45656e',4);this.poly([[x-.75,1.7,z],[x+.75,1.7,z],[x+.75,2.6,z],[x-.75,2.6,z]],'#f6f1e2','#45656e',1.5);
       const p=this.project(x,2.32,z+.02),q=this.project(x,1.95,z+.02),run=this.step>=13;if(p&&q){this.drawScreenText(p.x,p.y,run?'EVENING BUS':'LAST BUS',clamp(p.scale*.2,7,13),'#2f5560');this.drawScreenText(q.x,q.y,run?'PILOT 7:15':'CANCELLED',clamp(q.scale*.2,7,13),run?'#2e7d57':'#bc594f')}}
     // A painted sign at The Stacks for the second mural, from chapter 2 on.
     boycottSign(){if(this.step<7)return;const z=23.3;for(const x of [-24.4,-19.6])this.line([[x,0,z],[x,1.5,z]],'#6d5d4b',4);
@@ -322,7 +322,7 @@
         {d:this.depth(-2,2,12.6),draw:()=>this.chantBanner()},{d:this.depth(-2.4,.4,15.9),draw:()=>this.chantKit()},{d:this.depth(12.7,1,-9.4),draw:()=>this.academySign()});
       for(const p of [...scene.people,...this.crowd()])objects.push({d:this.depth(p.x,1,p.z),draw:()=>{this.person(p);this.handSign(p)}});
       objects.push({d:this.depth(-22,1.5,23.3),draw:()=>this.boycottSign()},{d:this.depth(15.5,1.5,3),draw:()=>this.rideBoard()},{d:this.depth(5,1,-31.6),draw:()=>this.councilSign()},{d:this.depth(8,1.8,-.3),draw:()=>this.pilotBus()});
-      objects.push({d:this.depth(8.1,2.8,6.1),draw:()=>this.banner()},{d:this.depth(11.2,1.5,3.1),draw:()=>this.timetable()},{d:this.depth(-2,1.5,-12),draw:()=>this.postersUp()});
+      objects.push({d:this.depth(8.1,2.8,6.1),draw:()=>this.banner()},{d:this.depth(12.4,1.5,3.1),draw:()=>this.timetable()},{d:this.depth(-2,1.5,-12),draw:()=>this.postersUp()});
       objects.sort((a,b)=>b.d-a.d);for(const o of objects)o.draw();
     }
     markers(){const c=this.ctx;if(this.walkTarget){const t=this.walkTarget,ring=[];for(let k=0;k<16;k++){const a=k/16*TAU;ring.push([t.x+Math.cos(a)*.55,.06,t.z+Math.sin(a)*.55])}this.poly(ring,'#fff5d966','#305057',2)}const markers=this.targets();const nearby=this.getNearby();for(const p of markers){if(p.id!==this.goalId())continue;const proj=this.project(p.x,5.1,p.z);if(!proj)continue;const sz=clamp(proj.scale*.75,15,44);c.save();c.globalAlpha=.92;c.fillStyle='#ffce5c';c.strokeStyle='#253f44';c.lineWidth=2;c.beginPath();c.moveTo(proj.x,proj.y+sz/2);c.lineTo(proj.x-sz*.3,proj.y);c.lineTo(proj.x,proj.y-sz*.55);c.lineTo(proj.x+sz*.3,proj.y);c.closePath();c.fill();c.stroke();c.restore()}

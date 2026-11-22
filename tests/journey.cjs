@@ -153,6 +153,7 @@ const FORWARD={x:-Math.sin(YAW),z:-Math.cos(YAW)},RIGHT={x:Math.cos(YAW),z:-Math
     assert.equal(await panelTitle(),'Rehearsal 1 of 3');
     await act('train:1');
     assert.equal(await page.locator('.training-note').count(),1,'An unsafe answer gets a retry note, not a penalty');
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.act),'train:0','after an unsafe answer, keyboard focus moves to a remaining answer, not the page');
     await act('train:0');assert.equal(await panelTitle(),'Rehearsal 2 of 3');
     await act('train:1');assert.equal(await panelTitle(),'Rehearsal 3 of 3');
     await act('train:2');assert.equal(await panelTitle(),'Keep your crew safe');

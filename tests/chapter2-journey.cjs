@@ -37,7 +37,8 @@ const END1={step:6,poster:true,rally:true,chant:'A bus for everybody! / Keep our
       const file=path.join(tmp,`backup-${n++}.json`);
       fs.writeFileSync(file,JSON.stringify({game:'little-mischief',kind:'story-backup',format,exportedAt:new Date().toISOString(),story}));
       await p.openLedger();await p.pickFile(()=>p.button('backup-restore').click(),file);
-      assert.equal(await p.panelTitle(),'Replace your current story?',`backup at ${story.x},${story.z} is accepted`);
+      await p.page.waitForFunction(()=>document.getElementById('panelTitle').textContent!=='The things you changed',null,{timeout:5000}).catch(()=>{}); // reading the file is asynchronous
+      assert.equal(await p.panelTitle(),'Replace your current story?',`backup at ${story.x},${story.z} is accepted: ${await p.text('#panelContent').catch(()=>'')}`.slice(0,600));
       await p.click(p.page.locator('[data-act^="backup-confirm:"]'));await p.act('close');
       p.pos={x:story.x,z:story.z};await p.page.waitForTimeout(300); // let the town redraw its prompt at the new spot
     }
@@ -75,6 +76,7 @@ const END1={step:6,poster:true,rally:true,chant:'A bus for everybody! / Keep our
     await p.interact();
     assert.equal(await p.panelTitle(),'Nobody gets stranded');
     await p.act('ride:0:0');
+    assert.match(await p.page.evaluate(()=>document.activeElement.dataset.act||''),/^ride:0:/,'after a wrong match, keyboard focus stays on that rider’s choices');
     assert.match(await p.text('#panelContent'),/Em needs a ride to the evening clinic.*Try another driver\./s,'a wrong match explains itself');
     for(const [r,d] of [[0,1],[1,2],[2,0],[3,0]])await p.act(`ride:${r}:${d}`);
     assert.match(await p.text('#panelContent'),/That is our speech\./);
@@ -99,7 +101,11 @@ const END1={step:6,poster:true,rally:true,chant:'A bus for everybody! / Keep our
     assert.equal(await p.prompt(),'Council chamber');
     await p.interact();
     assert.equal(await p.panelTitle(),'Three minutes at the microphone');
+    // On a phone-size screen the reason for a refused point must scroll into view, not land below the fold.
+    await p.page.setViewportSize({width:390,height:844});
     await p.act('point:2');assert.match(await hint(),/Keep it about the bus\. Pick a different point\./);
+    {const box=await p.page.locator('#panelContent .training-note').boundingBox();assert.ok(box&&box.y>=0&&box.y+box.height<=844,`the note is on screen at 390×844 (top ${box&&box.y}, bottom ${box&&box.y+box.height})`)}
+    await p.page.setViewportSize({width:1280,height:800});
     await p.act('point:4');assert.match(await hint(),/it is not the same/);
     for(const i of [0,1,3])await p.act('point:'+i);
     assert.equal(await p.panelTitle(),'The mayor interrupts (1 of 2)');

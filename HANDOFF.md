@@ -24,6 +24,8 @@ This document is the complete starting point. It was written on 2026-11-16 by th
   6. faces the Last Bus finale, where the safe choice is the way forward;
   7. sees the town change.
 
+**Chapter 2 · Public Comment (draft, 2026-11-21)** follows when the player talks to Jax again: a second mural about the 1955–56 Montgomery Bus Boycott (NPS-sourced), a ride-share matching board with Ari, three neighbor stories shared with permission, public comment at City Hall (three fair points, two calm answers to the mayor), a council vote for a 90-day pilot bus, and the first evening bus. Saves keep the same twelve fields and key; the step range is 0–14; backups past chapter 1 are format 2.
+
 **Hard content rules:**
 - No player violence, weapons or arrest trophies.
 - Story and history are kept clearly separate. The fictional bus campaign is never presented as equal to what civil-rights activists faced.
@@ -37,6 +39,8 @@ This document is the complete starting point. It was written on 2026-11-16 by th
 
 Phase 2 is **not authorized**. Do not start it.
 
+**Update, 2026-11-21:** Jason directly instructed the programming chat on his computer to build the planned levels, features and options, using GPT to plan and Vibe to review, and to keep improving the game. Under that instruction, **Chapter 2 · Public Comment** (steps 7–14) and plan step 4 were built as **drafts awaiting Jason's approval** (see section 5). Nothing else from Phase 2 (new neighborhoods, interiors you walk into) has been started.
+
 ---
 
 ## 2. Where everything is
@@ -47,8 +51,8 @@ Phase 2 is **not authorized**. Do not start it.
 |---|---|---|
 | `main` | `303dc91a9bd49dcddd58d489586d932b7900c77e` | Accepted FOUNDATIONv11 source plus coordination notes. **Do not change `main`.** |
 | FOUNDATIONv11 pin | `17bcbd87cdea9e040eebc6bb6987e1a122c36527` | The accepted original package (ZIP SHA-256 `24d66bd81fd2aab8449c74d46209944f14ddfd319afff5e83d0ca6ead89dbc26`). `SOURCE-CHECKPOINT.json` records its file hashes and is deliberately left unchanged. |
-| `repair/lmi-cloudv22-mural-noticeboard` | head `7210a5a2b907ea675f84ef19aa70038d83748a65`, plus the commit that adds this file | **The current private candidate. Work continues here.** |
-| Last fully tested game code | `d3a6a989c338e48f308f5476a0627426feb30977` | Everything after it is evidence and documentation only. |
+| `repair/lmi-cloudv22-mural-noticeboard` | Chapter 2 is `3e229c7`; the polish round after it is the commit that updates this table | **The current private candidate. Work continues here.** Local commits on Jason's PC; not pushed. |
+| Last fully tested game code | the polish-round commit after `3e229c7` | See `test-evidence/LMI-CH2/README.md`. |
 
 **To get it on Jason's computer:**
 
@@ -143,9 +147,9 @@ README.md            how to run, what changed since FOUNDATIONv11, every test co
 - `tests/smoke.cjs` is Jason's **original FOUNDATIONv11 script and stays unchanged**. It expects a server already running on port 8715 and Chromium at `/usr/bin/chromium`. It injects saves.
   - It fails on FOUNDATIONv11 itself, which is recorded.
   - It passes on the candidate only because the newer save guard keeps its injected save. That is injected-save evidence, not real-controls evidence; report it that way.
-- **Timing-sensitive journeys:** walking and chant tests are timing-sensitive. Run browser journeys one at a time on a quiet machine.
+- **Timing-sensitive journeys:** walking and chant tests are timing-sensitive. Run browser journeys one at a time on a quiet machine. On 2026-11-21 the chant test's between-beat presses were re-aimed by the game's own beat clock, because a fixed delay left only about 90 ms of room and failed on a busy PC.
 
-**Last full result** (on `d3a6a98`): all 20 commands passed, 140 checks, including the whole story with all three slogans. See `test-evidence/LMI-STEP3/README.md`.
+**Last full result** (Chapter 2 polish round, 2026-11-21, on Jason's PC): see `test-evidence/LMI-CH2/README.md`. Before that, on `d3a6a98`: all 20 commands passed, 140 checks. See `test-evidence/LMI-STEP3/README.md`.
 
 **What has never been tested:**
 - a human playtest;
@@ -172,15 +176,18 @@ Fun, tone, look, feel and how the music sounds are Jason's judgment, not the tes
 | Plan step 6, first pass: lamps, flower baskets, planters, trees, ground shadows | `d3a6a98` | `LMI-STEP3/` |
 | Plan step 7: tap or click to walk | `d3a6a98` | `LMI-STEP3/` |
 | Plan step 8, partly: README up to date | `0a1858e` | — |
+| Plan step 4 (rehearsal with tempting options and visible consequences) and **Chapter 2 · Public Comment**. **All new text is a draft awaiting Jason's review.** | `3e229c7` | `LMI-CH2/` |
+| Chapter 2 polish: retry notes scroll into view on phones, keyboard focus stays on the choices, timetable sign moved clear of the shelter roof, chant test re-aimed | the commit after `3e229c7` | `LMI-CH2/` |
 
 **The improvement plan** (approved by Jason on 2026-11-13; full table in `PROJECT-COORDINATION.md`):
 
-- Built: steps 1, 2, 3, 5, 6 (first pass), 7 and part of 8.
-- **Step 4, not started.** The rehearsal becomes a scene with tempting options and visible consequences. It is safety teaching, so **Jason must review and approve the content first.** Do not build it without that.
+- Built: steps 1, 2, 3, 4 (draft), 5, 6 (first pass), 7 and part of 8.
+- **Step 4, built as a draft on 2026-11-21** under Jason's instruction to build the planned features. It is safety teaching, so **Jason must still review and approve the content.** Each situation has one right answer and two tempting wrong ones; a wrong one shows the crew of six shrinking, explains why, and lets the player retry.
 - **Step 8, remaining:** moving all story text out of `game.js` into its own file. Optional, and not started.
 
 **Waiting on Jason, in this order:**
-1. Playtest the `d3a6a98` ZIP, with sound on for the chant.
+1. Playtest the current branch, including Chapter 2 (start it from `test-evidence/LMI-CLOUDv26/downloaded-complete-backup.json` to skip chapter 1), with sound on for the chant.
+1a. Approve or change the Chapter 2 drafts: the three Montgomery mural cards, the rehearsal options, and all new dialogue.
 2. Read the draft lines (listed in `PROJECT-COORDINATION.md` under "Draft lines for Jason's review").
 3. Try tap-to-walk on his own phone.
 4. Approve or write the step 4 rehearsal content.

@@ -71,6 +71,15 @@ const loudness=page=>page.evaluate(async()=>{
   }
   const lit=p=>p.page.evaluate(()=>[1,2,3,4].map(i=>document.getElementById('beatPad'+i).classList.contains('hit')));
   const glow=(p,k)=>p.page.waitForFunction(k=>document.getElementById('beatPad'+k).classList.contains('now'),k,{polling:'raf'});
+// A press just after beat k's tap window closes, timed by the game's own beat clock and fired inside the page.
+// The gap before the next window is only BEAT-LATE-EARLY = 165 ms; on a busy machine a mouse press sent from
+// the test arrived more than 115 ms late and landed on the next beat. Real mouse presses are still used below
+// for the presses that land. Returns how far into the beat the press was made, in seconds.
+const tapBetween=(p,k)=>p.page.evaluate(k=>new Promise(resolve=>{const T=window.MischiefTune;(function wait(){
+  const b=T.beatAt(performance.now()/1000);
+  if(b.inBar!==k-1||b.offset<=T.LATE+.01||b.offset>=T.LATE+.08){requestAnimationFrame(wait);return}
+  const pad=document.getElementById('tapAlong');pad.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));pad.click();
+  resolve(T.beatAt(performance.now()/1000).offset)})()}),k);
 
   try{
     // ---------------------------------------------------------------- Mouse, sound off
@@ -94,9 +103,10 @@ const loudness=page=>page.evaluate(async()=>{
       const [pad,t]=pulse[i],beat=Math.floor(t/625),into=t-beat*625;
       assert.equal(pad,beat%4+1,`pad ${pad} was lit ${into.toFixed(0)} ms into beat ${beat%4+1}`);
       assert.ok(into<0.45*625,`a pad is lit only in the first part of its beat (seen ${into.toFixed(0)} ms in)`);
-      if(i)assert.equal(pad,pulse[i-1][0]%4+1,'the pads light in order, 1 2 3 4, round and round');
+      // A frozen frame can hide a whole beat on a busy machine, so count the beats that passed rather than assume one.
+      if(i){const gone=beat-Math.floor(pulse[i-1][1]/625);assert.ok(gone>=1,'each light is a later beat');assert.equal(pad,(pulse[i-1][0]-1+gone)%4+1,'the pads light in order, 1 2 3 4, round and round')}
     }
-    const span=(pulse[pulse.length-1][1]-pulse[0][1])/(pulse.length-1);
+    const span=(pulse[pulse.length-1][1]-pulse[0][1])/(Math.floor(pulse[pulse.length-1][1]/625)-Math.floor(pulse[0][1]/625));
     assert.ok(Math.abs(span-625)<40,`on average the pads light every 625 ms (measured ${span.toFixed(0)} ms over ${pulse.length-1} beats)`);
     await a.shot('01-tap-along');
     // No rush: let several bars go by untouched.
@@ -104,7 +114,7 @@ const loudness=page=>page.evaluate(async()=>{
     assert.equal(await a.text('#beatCount'),'0/4 beats');assert.equal(await a.panelTitle(),'Make some useful noise');
     // Presses between beats cost nothing. The mouse is parked on the button first so each press is immediate.
     const box=await a.page.locator('#tapAlong').boundingBox();await a.page.mouse.move(box.x+box.width/2,box.y+box.height/2);
-    for(const k of [1,3,4]){await glow(a,k);await a.page.waitForTimeout(375);await a.page.mouse.down();await a.page.mouse.up();await a.page.waitForTimeout(80);
+    for(const k of [1,3,4]){const at=await tapBetween(a,k);assert.ok(at>.3&&at<.465,`the press was made between beats (${at.toFixed(3)} s in)`);await a.page.waitForTimeout(80);
       assert.equal(await a.text('#beatHint'),'Almost. Tap as a pad lights up. The pulse will come round again.');assert.equal(await a.text('#beatCount'),'0/4 beats')}
     // Presses on the beat land it, in any order.
     const neighbors=['Pip','Ari','Em'];let count=0;
