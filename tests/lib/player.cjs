@@ -81,7 +81,7 @@ function player(ctx,page,base,out){
     async actualPosition(){await page.waitForTimeout(8600);const save=await p.readSave();if(save)p.pos={x:save.x,z:save.z};return p.pos},
     async walkTo(x,z,label){
       await p.leg(x,z);
-      for(let attempt=0;attempt<3;attempt++){
+      for(let attempt=0;attempt<6;attempt++){ // slow frames on a busy PC cover less ground per key press
         if(await p.prompt()===label)return;
         await p.actualPosition();
         await p.leg(x,z);
@@ -90,7 +90,7 @@ function player(ctx,page,base,out){
     },
     async walkToSpot(x,z){
       await p.leg(x,z);
-      for(let attempt=0;attempt<3;attempt++){
+      for(let attempt=0;attempt<6;attempt++){ // slow frames on a busy PC cover less ground per key press
         const at=await p.actualPosition();
         if(Math.hypot(at.x-x,at.z-z)<0.8)return;
         await p.leg(x,z);

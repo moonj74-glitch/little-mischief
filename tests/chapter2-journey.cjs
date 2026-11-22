@@ -78,6 +78,8 @@ const END1={step:6,poster:true,rally:true,chant:'A bus for everybody! / Keep our
     await p.act('ride:0:0');
     assert.match(await p.page.evaluate(()=>document.activeElement.dataset.act||''),/^ride:0:/,'after a wrong match, keyboard focus stays on that rider’s choices');
     assert.match(await p.text('#panelContent'),/Em needs a ride to the evening clinic.*Try another driver\./s,'a wrong match explains itself');
+    await p.page.waitForFunction(()=>/Try another driver\./.test(document.getElementById('hintLive').textContent),null,{timeout:3000});
+    assert.equal(await p.page.locator('#panelContent [role=status]').count(),0,'the reason is spoken once, through the page-wide live region');
     for(const [r,d] of [[0,1],[1,2],[2,0],[3,0]])await p.act(`ride:${r}:${d}`);
     assert.match(await p.text('#panelContent'),/That is our speech\./);
     await p.act('close');
@@ -110,6 +112,7 @@ const END1={step:6,poster:true,rally:true,chant:'A bus for everybody! / Keep our
     for(const i of [0,1,3])await p.act('point:'+i);
     assert.equal(await p.panelTitle(),'The mayor interrupts (1 of 2)');
     await p.act('reply:1');assert.match(await hint(),/Try a calmer answer\./);
+    await p.page.waitForFunction(()=>/Try a calmer answer\./.test(document.getElementById('hintLive').textContent),null,{timeout:3000});
     await p.act('reply:0');
     assert.equal(await p.panelTitle(),'The mayor interrupts (2 of 2)');
     await p.act('reply:0');assert.match(await hint(),/A joke is not a plan\./);
