@@ -1,0 +1,98 @@
+# Little Mischief: finish-to-finale inventory
+
+Written 2026-11-23 on branch `local/lmi-roadmap-build` (made from `fb11244`), under Jason's instruction of 2026-11-23, passed on by his portfolio coordinator: build the planned layers and chapters top to bottom.
+
+**Sources:** the three-phase plan in `README.md`, the improvement plan and draft lists in `PROJECT-COORDINATION.md`, and `HANDOFF.md`.
+
+**What the roadmap does not say:** it names Phase 2 and Phase 3 *themes*. It names no chapter after Chapter 2 · Public Comment, and it names no ending. The pilot bus at the end of Chapter 2 runs for 90 days, so the bus story is not finished. Chapter 3 below is Claude Code's proposal to finish that story. It is a **draft**: Jason may change it, cut it or replace it.
+
+**Status:** *built* means playable and tested. *Draft* means built and playable, but the text waits for Jason's approval. *Not built* means not started.
+
+**Hold:** *held* means reserved for Jason, so nothing gets built there. *Unheld* means it can be built under the 2026-11-23 go-ahead. History content is always "draft, approval held": it can be written with sources as a marked draft, but it does not count as accepted until Jason approves it.
+
+## Phase 1: working foundation
+
+| # | Item | Status | Hold |
+|---|---|---|---|
+| 1.1 | Meet Jax (step 0) | built | unheld |
+| 1.2 | Freedom Riders mural, three stops, NPS sources (step 1) | built, accepted in FOUNDATIONv11 | — |
+| 1.3 | Nonviolence rehearsal, three situations (step 2) | built; plan step 4 version is a **draft** | content held for Jason's approval |
+| 1.4 | Chant with Jo, tap-along beat (step 3) | built | how it sounds is Jason's judgment |
+| 1.5 | Poster with Ms. Dot (step 4) | built | unheld |
+| 1.6 | The Last Bus finale with the safe choice (step 5) | built | unheld |
+| 1.7 | The town changes (step 6) | built | unheld |
+
+## Improvement plan (approved 2026-11-13)
+
+| Step | Item | Status | Hold |
+|---|---|---|---|
+| 1 | Wayfinding pointer, places named in the story exist | built | — |
+| 2 | Rhythm chant and the town's tune | built | sound is Jason's judgment |
+| 3 | The story happens in the town | built | — |
+| 4 | Rehearsal with tempting options and consequences | **draft** | content held for Jason's approval |
+| 5 | Lines change by chapter; billboard changes | built; lines are **drafts** | lines held for Jason's review |
+| 6 | Town closer to the title art | first pass built | real 3D assets held until Jason supplies them |
+| 7 | Tap or click to walk | built | real iPhone test is Jason's |
+| 8 | Story text out of `game.js` | README done; text split not built | unheld, optional |
+
+## Chapter 2 · Public Comment (steps 7–14)
+
+| # | Item | Status | Hold |
+|---|---|---|---|
+| 2.1 | Jax opens the chapter | **draft** | — |
+| 2.2 | Montgomery bus boycott mural (NPS-sourced) | **draft** | history, approval held |
+| 2.3 | Ride-share board with Ari | **draft** | — |
+| 2.4 | Three neighbor stories, shared with permission | **draft** | — |
+| 2.5 | Public comment at City Hall, two interruptions | **draft** | the "Mayor Blusterbore" option stays as built: **held for Jason** |
+| 2.6 | Council vote for a 90-day pilot bus; the first pilot bus | **draft** | — |
+
+## Chapter 3 · Ninety Days (steps 15–21): proposed finish of the bus story
+
+The pilot has to prove itself. The crew counts riders honestly, tells the town, finds the money in the public records, gathers co-signers, and wins a vote that makes the route permanent. It practises Phase 2's "public records/journalism" and "organizing" skills. It adds **no new history content**.
+
+| # | Step | Place | Mechanic | Status | Hold |
+|---|---|---|---|---|---|
+| 3.1 | 14→15 Jax: "ninety days to prove it" | Jax | story panel | not built | unheld (draft text) |
+| 3.2 | 15→16 Make an honest chart of the rides | ride-share board | pick the fair chart; a stretched axis and a cherry-picked night are tempting wrong answers | not built | unheld (draft text) |
+| 3.3 | 16→17 Tell the town on Radio Mischief | Radio Mischief | pick three checkable facts for the script; rumors and exaggerations explain why they're out | not built | unheld (draft text) |
+| 3.4 | 17→18 Find the money in the public records | City Hall records desk | choose which record answers "can the town afford it?" | not built | unheld (draft text) |
+| 3.5 | 18→19 Gather co-signers at the café | Sunny Side Café | coalition letter: what each partner can honestly sign | not built | unheld (draft text) |
+| 3.6 | 19→20 The final vote | council chamber | order the report; one last interruption | not built | unheld (draft text) |
+| 3.7 | 20→21 Route 7 runs every evening: the finale | bus stop | celebration panel, town signs change, ledger | not built | unheld (draft text) |
+
+Save: the same twelve fields and key. The step range widens to 0–21. Backups past Chapter 2 are written as format 3, so an older build says "made by a newer version" instead of "damaged".
+
+## Phase 2: the living town (README plan)
+
+| # | Item | Status | Hold |
+|---|---|---|---|
+| P2.1 | More walkable neighborhoods without rebuilding the interface | not built | unheld |
+| P2.2 | Interiors: Print Shop, The Nest, café, library, newsroom, council offices | not built | unheld |
+| P2.3 | Characters with schedules and small daily side activities | not built (some neighbors already move by chapter) | unheld |
+| P2.4 | Deeper songwriting, printmaking, public records/journalism, organizing, rehearsal | partly built (chant, poster, ride board, public comment, rehearsal); Chapter 3 adds records and journalism | unheld |
+| P2.5 | History experiences: Freedom Riders (built), Montgomery (draft), Alcatraz occupation, Wounded Knee, 504 Sit-in, labor and global nonviolent movements | 1 built, 1 draft, the rest not built | each one is history: drafts only, approval held. Wounded Knee's armed conflict must never be shown as nonviolent |
+| P2.6 | Optional reduced-intensity presentation for younger players that never sanitizes history | not built | unheld for the setting itself; any history wording it changes is approval held |
+
+## Phase 3: complete campaign and expansions (README plan)
+
+| # | Item | Status | Hold |
+|---|---|---|---|
+| P3.1 | Multi-district story arcs and community consequences | not built | unheld; storyline choices beyond Chapter 3 are Jason's |
+| P3.2 | Seasonal chapters | not built | unheld; storyline choices are Jason's |
+| P3.3 | Replayable workshops | not built | unheld |
+| P3.4 | More protest-history portals with licensed or public-domain materials and source notes | not built | history: drafts only, approval held; rights review needed |
+| P3.5 | Deeper humor, NPC relationships, music and town reactions | partly built (lines by chapter, tune grows by chapter) | lines held for Jason's review |
+| P3.6 | Modular scene registry, so modules are added without breaking others | not built | unheld |
+
+## Held, whatever else is built
+
+- The "Mayor Blusterbore" option in public comment (Jason's call).
+- Approval of every draft above, and of all history content.
+- Merge, `main`, deployment, release, pushes (go-ahead per push), purchases.
+- Real 3D assets (Jason supplies them), the real-phone and screen-reader checks, and the playtest.
+
+## Build order from here
+
+1. Chapter 3, in two slices: 3.1–3.3, then 3.4–3.7. This finishes the bus story so the game has a finale.
+2. P2.2 interiors, one at a time, starting with Radio Mischief and the café, which Chapter 3 already sends the player to.
+3. P2.3 small daily side activities, then P3.6 the scene registry, then P2.6, then the history portals as marked drafts.
