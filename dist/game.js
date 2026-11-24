@@ -152,9 +152,9 @@ window.MischiefTune=(()=>{
     ['Ride into the evening','The pilot route runs. Jax wants a word about the next ninety days.'],
     // Chapter 3 · Ninety Days (DRAFT for Jason's review)
     ['Count the riders with Ari','Ninety days to prove the bus is needed. Ari has the tally at the ride-share board.'],
-    ['Tell the town on Radio Mischief','The radio station is on the west side of town, past the print shop.'],
+    ['Tell the town on Radio Mischief','The radio station is on the west side of town, past the print shop. Go in and find the microphone.'],
     ['Find the money in the public records','The records desk is at City Hall, beside the council chamber.'],
-    ['Gather co-signers at the café','Sunny Side Café, on the east side of town.'],
+    ['Gather co-signers at the café','Sunny Side Café, on the east side of town. Rosa is at the counter.'],
     ['Make the case at the final vote','The council chamber at City Hall.'],
     ['Celebrate Route 7','Everyone is at the bus stop. Bring the chant.'],
     ['Mischiefville keeps moving','Route 7 runs every evening. Open the ledger to see everything you changed.']
@@ -162,7 +162,7 @@ window.MischiefTune=(()=>{
   const source='https://www.nps.gov/frri/learn/historyculture.htm';
   const safeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const setNotice=(s,time=3000)=>{clearTimeout(toastTimer);$('toast').textContent=s;$('toast').classList.add('show');toastTimer=setTimeout(()=>$('toast').classList.remove('show'),time)};
-  const snapshot=()=>{const p=world.getPlayer();return {...state,x:p.x,z:p.z,started:hasStarted||state.started}};
+  const snapshot=()=>{const p=world.savedSpot();return {...state,x:p.x,z:p.z,started:hasStarted||state.started}};
   const readRaw=()=>{try{return {ok:true,raw:localStorage.getItem(SAVE)}}catch(e){return {ok:false,raw:null}}};
   // Writes only while storage still holds what this tab last saw, unless the player chose to replace it.
   // Returns '' on success, or 'read', 'write' or 'conflict'. A failed write leaves the stored story as it was.
@@ -183,7 +183,7 @@ window.MischiefTune=(()=>{
     if(problem){if(!saveTrouble){saveTrouble=true;setNotice('This browser could not save your progress. Open the Town Ledger to download a backup.',7000)}return}
     saveTrouble=false;
   }
-  const update=()=>{const q=quests[state.step];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;$('phaseLabel').textContent=state.step>14?'CHAPTER 3 · NINETY DAYS':state.step>6?'CHAPTER 2 · PUBLIC COMMENT':'PHASE 1 · THE LAST BUS';save()};
+  const update=()=>{const q=quests[state.step];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;$('worldCaption').textContent=world.room?world.room.caption:'Mischiefville · Civic Square';$('phaseLabel').textContent=state.step>14?'CHAPTER 3 · NINETY DAYS':state.step>6?'CHAPTER 2 · PUBLIC COMMENT':'PHASE 1 · THE LAST BUS';save()};
   const advance=(from,to)=>{if(state.step===from){state.step=to;update();chime();setNotice(to===6?'Mischiefville noticed. The story continues.':to===14?'The pilot bus runs. Mischiefville changed for real.':to===Save.LAST_STEP?'Route 7 is here to stay. Mischiefville keeps moving.':'New chapter unlocked. Follow the golden pointer.')}};
   const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.walkTarget=null;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus();tuneVolume()};
   // After a puzzle panel redraws: keyboard focus goes to the next choice, and a retry note (which can land below
@@ -555,6 +555,14 @@ window.MischiefTune=(()=>{
     rides:[[0,'The ride-share board is still blank.','Ari is looking for thumbtacks.'],[9,'The ride-share board is full of names and arrows.','A few trips covered for now. A bus would cover everyone.'],
       [15,'Ari’s tally sheet is clipped to the board.','Four weeks of rides, counted one at a time.'],[16,'The honest chart is pinned to the board.','Bars from zero. More riders every week.']],
     radio:[[0,'Radio Mischief. The ON AIR light is off.','The station plays mostly polka and weather.'],[17,'Radio Mischief is playing your segment again.','Someone requested it twice. It was Jax.']],
+    lou:[[0,'“Radio Mischief, 96.1. Polka, weather, and whatever the town needs to hear. Mostly polka.”','Lou has run the station for thirty years, mostly alone, mostly cheerfully.'],
+      [17,'“Your segment got more calls than the polka hour. Do not tell the polka hour.”','Lou is filing your three facts under KEEP.'],
+      [21,'“I play the Route 7 chant every evening at 7:14. One minute before the bus. Tradition.”','Lou has a new jingle, and it is yours.']],
+    mic:[[0,'The microphone is off. A sticky note says: “Check your facts. Then check them again. — Lou”','The ON AIR sign is dark.'],[17,'The microphone is off. Your segment is still on the playlist.','The ON AIR sign is dark, for now.']],
+    rosa:[[0,'“Toast? Coffee? Gossip? Only two of those are free.”','Rosa runs Sunny Side Café and knows everyone’s order.'],
+      [19,'“The letter is framed by the till. Customers read it while they wait. Some of them sign the frame.”','Rosa is buttering toast with great purpose.'],
+      [21,'“The 7:15 crowd comes in at 7:05 for toast now. Route 7 is good for business.”','Rosa has added a Route 7 special. It is toast.']],
+    counter:[[0,'The café counter. There is a jar labeled TIPS and a jar labeled BUS FUND.','The bus fund jar has four dollars and a button in it.'],[19,'The counter. The letter is framed by the till.','Five names, one ask, and a toast crumb.']],
     records:[[0,'The records desk at City Hall.','Anyone can ask to see the town’s public records.'],[18,'The transit binder is back on its shelf.','The clerk has put a bookmark at the evening service reserve.']],
     cafe:[[0,'Sunny Side Café. It smells like toast.','Rosa, who runs it, knows everyone, and everyone’s order.'],[19,'Sunny Side Café. The letter is framed by the till.','Five names, one ask, and a toast crumb.']],
     council:[[0,'City Hall. The chamber doors are closed.','Public comment happens at council meetings.'],[13,'The council chamber is empty now.','Somebody left a note on the podium: “Good speech.”'],
@@ -565,6 +573,8 @@ window.MischiefTune=(()=>{
     const l=talkFor(id)||[0,'“Hello from Mischiefville!”','Every place has a story.'];
     open('MISCHIEFVILLE · EXPLORATION',p.name||'Around town',`<div class="dialogue-line">${l[1]}</div><p>${l[2]}</p><div class="choices">${button('close','KEEP WALKING','primary')}</div>`, 'ambient')}
   function interact(id,p){const s=state.step;
+    if(p&&p.door&&world.enterRoom(id)){update();setNotice(`Inside ${world.room.name}.${world.touch?' Tap the door':' Walk to the door'} to go back out.`,3500);return}
+    if(id==='exit'){const was=world.room;world.leaveRoom();update();if(was)setNotice(`Back outside ${was.name}.`,2500);return}
     if(id==='jax'&&s===6){chapterTwo();return}
     if(id==='history2'&&s===7){boycott();return}
     if((id==='rides'||id==='neighbor')&&s===8){rides();return}
@@ -573,9 +583,9 @@ window.MischiefTune=(()=>{
     if(id==='rally'&&s===13){pilotBus();return}
     if(id==='jax'&&s===14){chapterThree();return}
     if((id==='rides'||id==='neighbor')&&s===15){chart('');return}
-    if(id==='radio'&&s===16){radio();return}
+    if(id==='mic'&&s===16){radio();return}
     if(id==='records'&&s===17){records('');return}
-    if(id==='cafe'&&s===18){cafe('');return}
+    if(id==='counter'&&s===18){cafe('');return}
     if(id==='council'&&s===19){finalVote();return}
     if(id==='rally'&&s===20){routeSeven();return}
     if(id==='jax'){if(state.step===0)jax();else ambient(id,{name:'Jax'})}

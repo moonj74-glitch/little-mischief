@@ -41,6 +41,12 @@ const END2={step:14,poster:true,rally:true,chant:'A bus for everybody! / Keep ou
     }
     async function jump(x,z){const s=await p.readSave();await restore({...s,x,z},s.step>14?3:2)}
     const hint=()=>p.text('#panelContent .training-note');
+    // Rooms: E at the door goes in; inside, walk to a spot by keyboard; E at the door mat goes back out.
+    // The save holds the door outside, so walkTo cannot correct itself in a room. Instead, nudge on in the same
+    // direction until the prompt names the spot; the desk, counter or wall stops any overshoot.
+    async function approach(x,z,label,key){await p.leg(x,z);for(let i=0;i<12&&await p.prompt()!==label;i++)await p.hold(key,140);assert.equal(await p.prompt(),label,'could not reach '+label);p.pos={x,z}}
+    async function goIn(caption){await p.interact();await p.page.waitForFunction(c=>document.getElementById('worldCaption').textContent===c,caption,{timeout:5000});p.pos={x:0,z:2.6}}
+    async function goOut(door){await approach(0,3.4,'Back outside','s');await p.interact();await p.page.waitForFunction(()=>document.getElementById('worldCaption').textContent==='Mischiefville · Civic Square',null,{timeout:5000});p.pos={...door}}
     const spoken=re=>p.page.waitForFunction(src=>new RegExp(src).test(document.getElementById('hintLive').textContent),re.source,{timeout:3000});
 
     await restore(END2,2);
@@ -72,6 +78,9 @@ const END2={step:14,poster:true,rally:true,chant:'A bus for everybody! / Keep ou
     // ---- Radio Mischief, on the west side
     await jump(-33,-10);
     assert.equal(await p.prompt(),'Radio Mischief');
+    await goIn('Radio Mischief · 96.1 FM');
+    await p.shot('02a-inside-radio');
+    await approach(-.4,-.5,'Microphone','w');
     await p.interact();
     assert.equal(await p.panelTitle(),'Three facts, on the air');
     await p.act('fact:1');assert.match(await hint(),/Say what you counted\./);
@@ -82,8 +91,9 @@ const END2={step:14,poster:true,rally:true,chant:'A bus for everybody! / Keep ou
     await p.act('fact:4');
     assert.equal(await p.panelTitle(),'The phone lines light up');
     await p.act('close');
+    await goOut({x:-34.5,z:-10});
     assert.equal(await p.quest(),'Find the money in the public records');
-    pass('the radio script refuses an exaggeration and a rumor with reasons, and three checkable facts go on the air');
+    pass('inside Radio Mischief, by keyboard, the script refuses an exaggeration and a rumor with reasons; three checkable facts go on the air; back out through the door');
 
     // ---- The records desk at City Hall
     await jump(-7,-29);
@@ -100,6 +110,8 @@ const END2={step:14,poster:true,rally:true,chant:'A bus for everybody! / Keep ou
     // ---- The café letter
     await jump(31.5,9);
     assert.equal(await p.prompt(),'Sunny Side Café');
+    await goIn('Sunny Side Café · inside');
+    await approach(-.8,-.9,'Café counter','w');
     await p.interact();
     assert.equal(await p.panelTitle(),'One letter, many names');
     await p.act('ask:0');assert.match(await hint(),/fight about one person/);
@@ -107,6 +119,7 @@ const END2={step:14,poster:true,rally:true,chant:'A bus for everybody! / Keep ou
     assert.equal(await p.panelTitle(),'Five names, one ask');
     assert.equal(await p.page.locator('.cosigners li').count(),5);
     await p.act('close');
+    await goOut({x:33.5,z:9});
     assert.equal(await p.quest(),'Make the case at the final vote');
     pass('the café letter turns back a personal attack and asks for one fundable thing; five partners sign');
 

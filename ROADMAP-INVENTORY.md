@@ -67,7 +67,7 @@ Save: the same twelve fields and key. The step range widens to 0–21. Backups p
 | # | Item | Status | Hold |
 |---|---|---|---|
 | P2.1 | More walkable neighborhoods without rebuilding the interface | not built | unheld |
-| P2.2 | Interiors: Print Shop, The Nest, café, library, newsroom, council offices | not built | unheld |
+| P2.2 | Interiors: Print Shop, The Nest, café, library, newsroom, council offices | **room system built**; Radio Mischief (the newsroom role) and the café are walk-in rooms (draft lines for Lou and Rosa). Print Shop, The Nest, library and council offices not built | unheld |
 | P2.3 | Characters with schedules and small daily side activities | not built (some neighbors already move by chapter) | unheld |
 | P2.4 | Deeper songwriting, printmaking, public records/journalism, organizing, rehearsal | partly built (chant, poster, ride board, public comment, rehearsal); Chapter 3 (draft) adds the chart, radio, records and letter | unheld |
 | P2.5 | History experiences: Freedom Riders (built), Montgomery (draft), Alcatraz occupation, Wounded Knee, 504 Sit-in, labor and global nonviolent movements | 1 built, 1 draft, the rest not built | each one is history: drafts only, approval held. Wounded Knee's armed conflict must never be shown as nonviolent |
@@ -94,5 +94,5 @@ Save: the same twelve fields and key. The step range widens to 0–21. Backups p
 ## Build order from here
 
 1. ~~Chapter 3, in two slices~~: built as a draft on 2026-11-23. The game now has a finale.
-2. P2.2 interiors, one at a time, starting with Radio Mischief and the café, which Chapter 3 already sends the player to.
+2. P2.2 interiors: Radio Mischief and the café are built (2026-11-23). Next: the Print Shop, The Nest, The Stacks and the council offices, one at a time.
 3. P2.3 small daily side activities, then P3.6 the scene registry, then P2.6, then the history portals as marked drafts.

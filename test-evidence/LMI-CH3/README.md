@@ -34,3 +34,12 @@ Each wrong answer explains itself and costs nothing. The note is scrolled into v
 ## Not tested
 
 A human playtest, a physical phone, a real screen reader. The whole-story `journey.cjs` was not rerun: Chapter 3 changes nothing before step 14 except a quest hint at step 14.
+
+## Interiors: Radio Mischief and the café (Phase 2, P2.2)
+
+The two Chapter 3 places you visit inside are now rooms you walk into. E (or a tap) at the door goes in; the room is drawn like a dollhouse with its near walls cut low; walls and furniture block walking; E at the door mat goes back out. Inside, the pointer leads to the room's activity (the microphone, the counter) and then back to the door. The corner caption names the room. Lou (the radio host) and Rosa (the café) can be talked to; their lines are drafts.
+
+**Save:** unchanged. While you are inside, the save records the spot outside the door, so a reload, restore or backup always puts you back in town. Restoring or resetting always starts outside.
+
+**Tests:** `town.cjs` check 9 (in and out by the real nearby/interact path, the walls and desk, the save stays outside, restore starts outside, the café is drawn). `chapter3-journey.cjs` now walks into both rooms by keyboard. Inside a room it nudges forward until the prompt names the spot, because the walk helper's usual correction reads the saved position, which is the door outside.
+

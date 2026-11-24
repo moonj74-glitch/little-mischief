@@ -182,12 +182,14 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   g.act('chart:0');assert.match(html(),/Start the bars at zero\. Pick another chart\./);assert.equal(saved().step,15,'a stretched chart costs nothing');
   g.act('chart:2');assert.match(html(),/Show every week\./);
   g.act('chart:1');assert.equal(saved().step,16);assert.equal(g.title(),'Honest numbers are louder');assert.equal(g.world.goalId(),'radio');
-  g.world.onInteract('radio',{id:'radio',name:'Radio Mischief'});assert.equal(g.title(),'Three facts, on the air');
+  g.world.onInteract('radio',{id:'radio',name:'Radio Mischief',door:true});assert.equal(g.world.room.name,'Radio Mischief');assert.equal(g.world.goalId(),'mic','inside, the pointer leads to the microphone');
+  g.world.onInteract('mic',{id:'mic',name:'Microphone'});assert.equal(g.title(),'Three facts, on the air');
   g.act('fact:1');assert.match(html(),/Say what you counted\. Pick a different fact\./);
   g.act('fact:3');assert.match(html(),/never quite goes away/);
   g.act('fact:0');g.act('fact:0');assert.match(html(),/1\/3 facts/,'a fact picked twice counts once');
   g.act('fact:2');assert.equal(saved().step,16);
-  g.act('fact:5');assert.equal(saved().step,17);assert.equal(g.title(),'The phone lines light up');assert.equal(g.world.goalId(),'records');
+  g.act('fact:5');assert.equal(saved().step,17);assert.equal(g.title(),'The phone lines light up');assert.equal(g.world.goalId(),'exit','then it leads back out');
+  g.world.onInteract('exit',{id:'exit',name:'Back outside'});assert.equal(g.world.room,null);assert.equal(g.world.goalId(),'records');
   g.$('journalButton').listeners.click();
   assert.match(html(),/CHAPTER 2 · PUBLIC COMMENT<\/small><strong>8 \/ 8/,'chapter 2 stays at 8 / 8');
   assert.match(html(),/CHAPTER 3 · NINETY DAYS<\/small><strong>3 \/ 7/);assert.match(html(),/✓ Told the town on Radio Mischief/);
@@ -203,9 +205,9 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   g.act('record:0');assert.match(html(),/gold-edged envelopes.*Ask for the record that answers your question\./s);
   g.act('record:1');assert.match(html(),/one specific thing/);assert.equal(saved().step,17,'a fishing trip costs nothing');
   g.act('record:2');assert.equal(saved().step,18);assert.equal(g.title(),'A line nobody reads');assert.equal(g.world.goalId(),'cafe');
-  g.world.onInteract('cafe',{id:'cafe',name:'Sunny Side Café'});assert.equal(g.title(),'One letter, many names');
+  g.world.onInteract('cafe',{id:'cafe',name:'Sunny Side Café',door:true});assert.equal(g.world.goalId(),'counter');g.world.onInteract('counter',{id:'counter',name:'Café counter'});assert.equal(g.title(),'One letter, many names');
   g.act('ask:0');assert.match(html(),/fight about one person/);g.act('ask:2');assert.match(html(),/no plan and no price/);
-  g.act('ask:1');assert.equal(saved().step,19);assert.match(html(),/Ink &amp; Trouble|Ink & Trouble/);assert.equal(g.world.goalId(),'council');
+  g.act('ask:1');assert.equal(saved().step,19);assert.match(html(),/Ink &amp; Trouble|Ink & Trouble/);g.world.onInteract('exit',{id:'exit',name:'Back outside'});assert.equal(g.world.goalId(),'council');
   g.world.onInteract('council',{id:'council',name:'Council chamber'});assert.equal(g.title(),'Ninety days, four minutes');
   g.act('report:3');assert.match(html(),/Not yet\. Start with the people\./,'the ask cannot come first');
   g.act('report:0');g.act('report:2');assert.match(html(),/Not yet\. Next, show what you counted/);
@@ -222,6 +224,25 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   g.act('journal');assert.match(html(),/CHAPTER 3 · NINETY DAYS<\/small><strong>7 \/ 7/);assert.match(html(),/✓ Rode Route 7/);
   assert.deepEqual(Object.keys(saved()),Object.keys(BASE),'the finale keeps exactly the twelve fields');
   pass('the records desk, the café letter and the final vote each turn back tempting answers with reasons; Route 7 changes the signs and the ledger reaches 7 / 7');
+}
+
+// 9. Rooms (Phase 2 interiors): in through the door, walls hold, the save keeps the door outside, out again.
+{
+  const g=boot({...stage(6),step:16,x:-33,z:-10});g.start();const saved=()=>JSON.parse(g.store.value);
+  g.standAt(-33,-10);assert.equal(g.world.getNearby().id,'radio');assert.equal(g.world.promptText(g.world.getNearby()),'E  •  GO IN');
+  g.world.tryInteract();assert.equal(g.world.room.name,'Radio Mischief');assert.equal(g.$('worldCaption').textContent,'Radio Mischief · 96.1 FM');
+  assert.deepEqual([g.world.getPlayer().x,g.world.getPlayer().z],[0,2.6],'you stand just inside the door');
+  assert.deepEqual([saved().x,saved().z],[-34.5,-10],'the save keeps the spot outside the door, so no save field changes');
+  assert.equal(g.world.canStand(0,4.2),false,'the walls hold');assert.equal(g.world.canStand(0,-2.6),false,'so does the desk');assert.equal(g.world.canStand(-.4,-1.3),true);
+  assert.equal(g.world.muralStopAt(),-1);
+  g.standAt(1.9,-.4);assert.equal(g.world.getNearby().id,'lou');g.world.tryInteract();assert.equal(g.title(),'Lou');g.act('close');
+  g.standAt(0,3.6);assert.equal(g.world.promptText(g.world.getNearby()),'E  •  GO OUT');g.world.tryInteract();
+  assert.equal(g.world.room,null);assert.deepEqual([g.world.getPlayer().x,g.world.getPlayer().z],[-34.5,-10]);assert.equal(g.$('worldCaption').textContent,'Mischiefville · Civic Square');
+  g.world.enterRoom('cafe');g.world.setState(stage(6));assert.equal(g.world.room,null,'restoring or resetting a story always starts outside');
+  const c=boot({...stage(6),step:18,x:31.5,z:9});c.start();c.standAt(31.5,9);c.world.tryInteract();assert.equal(c.world.room.name,'Sunny Side Café');
+  c.standAt(-.8,-.9);assert.equal(c.world.getNearby().id,'counter');c.world.tryInteract();assert.equal(c.title(),'One letter, many names');
+  c.act('close');c.drawn.length=0;c.frame();assert.ok(c.drawn.some(d=>d[0]==='TOAST'),'the café is drawn, with its counter sign');
+  pass('Radio Mischief and the café can be walked into and out of; walls and furniture hold; the save stays outside; restore starts outside');
 }
 
 console.log(`\n${checks} town checks passed`);

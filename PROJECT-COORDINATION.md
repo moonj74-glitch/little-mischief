@@ -110,3 +110,7 @@ Built on the local branch `local/lmi-roadmap-build` (from `fb11244`), under Jaso
 - **Lines:** new `TALK` entries for steps 15–21; places `radio`, `records`, `cafe`; billboard ROUTE 7 WAS MY IDEA!; signs ROUTE 7 · NIGHTLY and ROUTE 7 / APPROVED.
 - **Save:** same twelve fields and key; steps 0–21; backups past step 14 are format 3.
 - **Not touched:** the "Mayor Blusterbore" option (still Jason's call).
+
+## Interiors (Phase 2, P2.2), added 2026-11-23
+
+Radio Mischief and Sunny Side Café can now be walked into: the door goes in, a dollhouse-style room, and the door mat goes back out. The room system (`ROOMS` in `dist/world.js`) is reusable for the Print Shop, The Nest, The Stacks and the council offices. **Drafts for Jason:** the `TALK` lines for Lou, Rosa, the microphone and the counter, and the room furnishings. **Save:** unchanged. Inside a room, the save records the spot outside the door.

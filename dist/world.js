@@ -59,17 +59,35 @@
       {id:'rides',name:'Ride-share board',x:15.5,z:3.6,icon:'⇄'},
       {id:'council',name:'Council chamber',x:0,z:-31,icon:'⚖'},
       // Chapter 3 places: outside Radio Mischief's door, City Hall's records desk, and the café's door.
-      {id:'radio',name:'Radio Mischief',x:-34.5,z:-10,icon:'📻'},
+      {id:'radio',name:'Radio Mischief',x:-34.5,z:-10,icon:'📻',door:true},
       {id:'records',name:'Records desk',x:-7,z:-31,icon:'🗂'},
-      {id:'cafe',name:'Sunny Side Café',x:33.5,z:9,icon:'☕'}
+      {id:'cafe',name:'Sunny Side Café',x:33.5,z:9,icon:'☕',door:true}
     ]
+  };
+  // Interiors (Phase 2). A room is drawn on its own, like a dollhouse with the near walls cut low, in its own
+  // coordinates around 0,0. The save never stores a position inside a room: savedSpot() gives the door outside.
+  const ROOMS={
+    radio:{name:'Radio Mischief',caption:'Radio Mischief · 96.1 FM',door:'radio',goal:'mic',w:12,d:9,h:2.8,floor:'#d8c3a0',wall:'#dfb78f',trim:'#eaf4eb',
+      entry:{x:0,z:2.6},outside:{x:-34.5,z:-10},
+      props:[{x:0,z:-2.6,w:4.2,d:1.4,h:1.05,top:'#5b4a3c',side:'#45382e',label:'ON AIR',labelColor:'#e2574c'},
+        {x:-4.6,z:-3.4,w:2.2,d:.9,h:2.2,top:'#8a6b52',side:'#6d5240',label:'POLKA',labelColor:'#f6f1e2'},
+        {x:4.2,z:2.4,w:2.6,d:1.1,h:.75,top:'#cc7866',side:'#a85d50'}],
+      people:[{id:'lou',name:'Lou',x:1.9,z:-1.5,color:'#d1a54a',hair:'#3b2f2a',skin:'#8f5a45'}],
+      stands:[{x:-.4,z:-1.75}],
+      spots:[{id:'mic',name:'Microphone',x:-.4,z:-1.3,icon:'🎙'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]},
+    cafe:{name:'Sunny Side Café',caption:'Sunny Side Café · inside',door:'cafe',goal:'counter',w:12,d:9,h:2.8,floor:'#efd9b8',wall:'#e4a77e',trim:'#fdf1d3',
+      entry:{x:0,z:2.6},outside:{x:33.5,z:9},
+      props:[{x:0,z:-3,w:6,d:1.2,h:1.1,top:'#8a5a44',side:'#6e4636',label:'TOAST',labelColor:'#f6f1e2'},
+        {x:-3.8,z:.8,w:1.4,d:1.4,h:.8,top:'#fdf1d3',side:'#c9a27e'},{x:3.8,z:.8,w:1.4,d:1.4,h:.8,top:'#fdf1d3',side:'#c9a27e'}],
+      people:[{id:'rosa',name:'Rosa',x:1.2,z:-4,color:'#6c8991',hair:'#2d2a2e',skin:'#b67958'}],
+      spots:[{id:'counter',name:'Café counter',x:-.8,z:-1.7,icon:'☕'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]}
   };
   class TownWorld{
     constructor(canvas){
       this.canvas=canvas;this.ctx=canvas.getContext('2d');this.w=1024;this.h=720;this.dpr=1;
       this.yaw=-.42;this.pitch=.63;this.distance=22;this.focus={x:1,z:5};
       this.keys=new Set();this.pointer={down:false,x:0,y:0,moved:false};this.mobileMove=null;this.mobileRotate=0;
-      this.step=0;this.poster=false;this.slogan='';this.ink='';this.rally=false;this.started=false;this.paused=false;this.mute=true;
+      this.step=0;this.room=null;this.poster=false;this.slogan='';this.ink='';this.rally=false;this.started=false;this.paused=false;this.mute=true;
       this.onInteract=()=>{};this.onNearby=()=>{};this.onGoal=()=>{};this.onFrame=()=>{};
       this.touch=typeof window.matchMedia==='function'&&!!window.matchMedia('(pointer:coarse)').matches;
       this.last=performance.now();this.clock=0;
@@ -89,15 +107,20 @@
       this.canvas.addEventListener('pointercancel',()=>{this.pointer.down=false});
       this.canvas.addEventListener('wheel',e=>{e.preventDefault();this.distance=clamp(this.distance+Math.sign(e.deltaY)*2,11,37)},{passive:false});
     }
-    setState(data){this.walkTarget=null;this.step=data.step||0;this.poster=!!data.poster;this.rally=!!data.rally;const p=scene.people[0];p.x=Number.isFinite(data.x)?data.x:1;p.z=Number.isFinite(data.z)?data.z:5;this.focus={x:p.x,z:p.z}}
+    setState(data){this.walkTarget=null;this.room=null;this.step=data.step||0;this.poster=!!data.poster;this.rally=!!data.rally;const p=scene.people[0];p.x=Number.isFinite(data.x)?data.x:1;p.z=Number.isFinite(data.z)?data.z:5;this.focus={x:p.x,z:p.z}}
     setStep(step){this.step=step}
     getPlayer(){return scene.people[0]}
+    // Rooms: step inside through a door spot, and back out to the same door.
+    enterRoom(id){const r=ROOMS[id];if(!r)return false;const p=scene.people[0];this.room=r;this.walkTarget=null;this.keys.clear();p.x=r.entry.x;p.z=r.entry.z;this.focus={x:p.x,z:p.z};this.outsideZoom=this.distance;this.distance=Math.min(this.distance,17);return true}
+    leaveRoom(){const r=this.room;if(!r)return;const p=scene.people[0];this.room=null;this.walkTarget=null;this.keys.clear();p.x=r.outside.x;p.z=r.outside.z;this.focus={x:p.x,z:p.z};this.distance=this.outsideZoom||this.distance}
+    // Where the story is saved: the player, or the door of the room they are in.
+    savedSpot(){return this.room?{...this.room.outside}:{x:scene.people[0].x,z:scene.people[0].z}}
     // Pip, Ari and Em are at home until the chant is made, then with Jo, then at the bus stop from the poster on.
     placePeople(){const stage=this.step>=5?2:this.step>=4?1:0;for(const p of scene.people)if(p.places){p.x=p.places[stage][0];p.z=p.places[stage][1]}}
     crowd(){return this.step>=5?scene.crowd:[]}
     // Which painted mural stop the player is standing on, or -1.
-    muralStopAt(){const pl=scene.people[0];return MURAL.stops.findIndex(s=>Math.hypot(pl.x-s.x,pl.z-s.z)<1.25)}
-    canStand(x,z){if(x< -78||x>78||z< -70||z>68)return false;for(const b of scene.buildings)if(Math.abs(x-b.x)<b.w/2+.8&&Math.abs(z-b.z)<b.d/2+.8)return false;return true}
+    muralStopAt(){if(this.room)return -1;const pl=scene.people[0];return MURAL.stops.findIndex(s=>Math.hypot(pl.x-s.x,pl.z-s.z)<1.25)}
+    canStand(x,z){const r=this.room;if(r)return Math.abs(x)<r.w/2-.6&&Math.abs(z)<r.d/2-.6&&!r.props.some(b=>Math.abs(x-b.x)<b.w/2+.5&&Math.abs(z-b.z)<b.d/2+.5);if(x< -78||x>78||z< -70||z>68)return false;for(const b of scene.buildings)if(Math.abs(x-b.x)<b.w/2+.8&&Math.abs(z-b.z)<b.d/2+.8)return false;return true}
     camera(){
       const t={x:this.focus.x,y:2.3,z:this.focus.z};const d=this.distance,cp=Math.cos(this.pitch);const c={x:t.x+Math.sin(this.yaw)*cp*d,y:t.y+Math.sin(this.pitch)*d,z:t.z+Math.cos(this.yaw)*cp*d};
       const fx=t.x-c.x,fy=t.y-c.y,fz=t.z-c.z,len=Math.hypot(fx,fy,fz),f={x:fx/len,y:fy/len,z:fz/len};const r={x:-f.z/Math.hypot(f.x,f.z),y:0,z:f.x/Math.hypot(f.x,f.z)},up={x:-f.y*r.z,y:f.x*r.z-f.z*r.x,z:f.y*r.x};
@@ -111,6 +134,7 @@
     // The sky moves toward evening through chapter 2, and it is dusk when the pilot bus runs.
     skyTop(){return this.step>=14?'#e9a27f':this.step>=7?'#b9d3cf':'#9ed5d4'}
     ground(){
+      if(this.room){const c=this.ctx;c.fillStyle='#3b4f52';c.fillRect(0,0,this.w,this.h);return}
       const c=this.ctx,g=c.createLinearGradient(0,0,0,this.h);g.addColorStop(0,this.skyTop());g.addColorStop(.5,this.step>=14?'#ecd3b4':'#d8e2c2');g.addColorStop(1,'#d0c5a0');c.fillStyle=g;c.fillRect(0,0,this.w,this.h);
       this.rect(-150,-150,150,150,'#a3bc91');
       // Roads, civic plaza, walkable market street, and quiet residential blocks.
@@ -315,6 +339,7 @@
       if(p.id==='jax'||p.id==='jo'){const name=this.project(p.x,2.7,p.z);if(name&&name.scale>15){c.textAlign='center';c.font=`900 ${clamp(s*.32,10,19)}px ${FONT}`;c.fillStyle='#16363eee';c.fillText(p.name,name.x+1,name.y+2);c.fillStyle='#fff7e1';c.fillText(p.name,name.x,name.y)}}
     }
     scenery(){
+      if(this.room){this.roomScene();return}
       const objects=[];for(const b of scene.buildings)objects.push({d:this.depth(b.x,b.h/2,b.z),draw:()=>this.building(b)});
       for(const t of [...scene.trees,...scene.moreTrees])objects.push({d:this.depth(t[0],2,t[1]),draw:()=>this.tree(...t)});
       for(const l of scene.lamps)objects.push({d:this.depth(l[0],2,l[1]),draw:()=>this.lamp(...l)});
@@ -329,11 +354,30 @@
       objects.push({d:this.depth(8.1,2.8,6.1),draw:()=>this.banner()},{d:this.depth(12.4,1.5,3.1),draw:()=>this.timetable()},{d:this.depth(-2,1.5,-12),draw:()=>this.postersUp()});
       objects.sort((a,b)=>b.d-a.d);for(const o of objects)o.draw();
     }
+    // A room: the floor, the walls (the ones between the camera and the room are cut low), furniture and people.
+    roomScene(){const r=this.room,hw=r.w/2,hd=r.d/2,c=this.cam.c,objects=[];
+      this.rect(-hw,-hd,hw,hd,r.floor);for(let x=-hw+1.5;x<hw;x+=1.5)this.line([[x,.01,-hd],[x,.01,hd]],'#00000014',1);
+      this.rect(-1.1,hd-1.1,1.1,hd,'#b56e69',.02);
+      for(const [x1,z1,x2,z2,nx,nz] of [[-hw,-hd,hw,-hd,0,-1],[hw,-hd,hw,hd,1,0],[hw,hd,-hw,hd,0,1],[-hw,hd,-hw,-hd,-1,0]]){
+        const mx=(x1+x2)/2,mz=(z1+z2)/2,near=(c.x-mx)*nx+(c.z-mz)*nz>0,h=near?.35:r.h;
+        objects.push({d:this.depth(mx,h/2,mz)+(near?-50:50),draw:()=>{this.poly([[x1,0,z1],[x2,0,z2],[x2,h,z2],[x1,h,z1]],near?r.trim:r.wall,'#305057',1.5);if(!near)this.line([[x1,h*.62,z1],[x2,h*.62,z2]],'#ffffff55',3)}});
+      }
+      for(const b of r.props)objects.push({d:this.depth(b.x,b.h/2,b.z),draw:()=>this.box(b)});
+      for(const m of r.stands||[])objects.push({d:this.depth(m.x,.8,m.z),draw:()=>{this.line([[m.x,0,m.z],[m.x,1.45,m.z]],'#2f3b3d',3);const h=this.project(m.x,1.55,m.z);if(h){const c=this.ctx;c.fillStyle='#2f3b3d';c.beginPath();c.arc(h.x,h.y,clamp(h.scale*.12,3,9),0,TAU);c.fill()}}}); // a microphone stand
+      for(const p of [scene.people[0],...r.people])objects.push({d:this.depth(p.x,1,p.z),draw:()=>this.person(p)});
+      objects.sort((a,b)=>b.d-a.d);for(const o of objects)o.draw();
+    }
+    // A piece of furniture: the sides that face the camera, then the top, then its sign if it has one.
+    box(b){const c=this.cam.c,x1=b.x-b.w/2,x2=b.x+b.w/2,z1=b.z-b.d/2,z2=b.z+b.d/2;
+      for(const [ax,az,bx,bz,nx,nz] of [[x1,z1,x2,z1,0,-1],[x2,z1,x2,z2,1,0],[x2,z2,x1,z2,0,1],[x1,z2,x1,z1,-1,0]])
+        if((c.x-(ax+bx)/2)*nx+(c.z-(az+bz)/2)*nz>0)this.poly([[ax,0,az],[bx,0,bz],[bx,b.h,bz],[ax,b.h,az]],b.side,'#305057',1.2);
+      this.poly([[x1,b.h,z1],[x2,b.h,z1],[x2,b.h,z2],[x1,b.h,z2]],b.top,'#305057',1.2);
+      if(b.label){const p=this.project(b.x,b.h+.7,b.z);if(p)this.drawScreenText(p.x,p.y,b.label,clamp(p.scale*.3,9,18),b.labelColor)}}
     markers(){const c=this.ctx;if(this.walkTarget){const t=this.walkTarget,ring=[];for(let k=0;k<16;k++){const a=k/16*TAU;ring.push([t.x+Math.cos(a)*.55,.06,t.z+Math.sin(a)*.55])}this.poly(ring,'#fff5d966','#305057',2)}const markers=this.targets();const nearby=this.getNearby();for(const p of markers){if(p.id!==this.goalId())continue;const proj=this.project(p.x,5.1,p.z);if(!proj)continue;const sz=clamp(proj.scale*.75,15,44);c.save();c.globalAlpha=.92;c.fillStyle='#ffce5c';c.strokeStyle='#253f44';c.lineWidth=2;c.beginPath();c.moveTo(proj.x,proj.y+sz/2);c.lineTo(proj.x-sz*.3,proj.y);c.lineTo(proj.x,proj.y-sz*.55);c.lineTo(proj.x+sz*.3,proj.y);c.closePath();c.fill();c.stroke();c.restore()}
       if(nearby){const proj=this.project(nearby.x,3.6,nearby.z);if(proj){c.fillStyle='#fff5d9';c.strokeStyle='#305057';c.lineWidth=2;c.beginPath();c.font=`900 14px ${FONT}`;const label=this.promptText(nearby),wide=Math.max(76,((c.measureText(label)||{}).width||50)+26);c.beginPath();c.roundRect(proj.x-wide/2,proj.y-17,wide,31,14);c.fill();c.stroke();c.fillStyle='#234349';c.textAlign='center';c.fillText(label,proj.x,proj.y+3)}}
     }
     // People are talked to; places and signs are looked at or read. Touch screens tap instead of pressing E.
-    promptText(p){return `${this.touch?'TAP':'E'}  •  ${p.icon?(p.id==='billboard'?'READ':'LOOK'):'TALK'}`}
+    promptText(p){return `${this.touch?'TAP':'E'}  •  ${p.door?'GO IN':p.id==='exit'?'GO OUT':p.icon?(p.id==='billboard'?'READ':'LOOK'):'TALK'}`}
     // Screen area kept clear of the title, quest card, buttons, interaction prompt and touch pad, so the pointer never hides under them.
     clearArea(){const narrow=this.w<720;return {left:46,right:46,top:narrow?172:92,bottom:this.touch||narrow?246:162,card:narrow?null:{w:404,h:208}}}
     // Where the next stop is, for the pointer at the screen edge. Null when there is no next stop,
@@ -356,9 +400,10 @@
       return {id,name:goal.name,x,y,angle:Math.atan2(dy,dx),distance:Math.hypot(goal.x-pl.x,goal.z-pl.z)};
     }
     // The next stop for each step. Chapter 2 sends you back to Jax, then to the new places and three neighbors in turn.
-    goalId(){return ['jax','history','rehearsal','chant','poster','rally','jax','history2','rides','elder','kid','shopkeeper','council','rally','jax','rides','radio','records','cafe','council','rally',null][this.step]??null}
-    targets(){return [...scene.people.slice(1),...scene.spots]}
-    getNearby(){this.placePeople();const pl=scene.people[0],spots=[...scene.people.slice(1),...scene.spots];const nearby=spots.map(s=>({...s,dist:Math.hypot(pl.x-s.x,pl.z-s.z)})).filter(s=>s.dist<5.5).sort((a,b)=>a.dist-b.dist);return nearby.find(s=>s.id===this.goalId())||nearby[0]||null}
+    goalId(){const t=this.townGoal();return !this.room||!t?t:t===this.room.door?this.room.goal:'exit'}
+    townGoal(){return ['jax','history','rehearsal','chant','poster','rally','jax','history2','rides','elder','kid','shopkeeper','council','rally','jax','rides','radio','records','cafe','council','rally',null][this.step]??null}
+    targets(){return this.room?[...this.room.people,...this.room.spots]:[...scene.people.slice(1),...scene.spots]}
+    getNearby(){this.placePeople();const pl=scene.people[0],reach=this.room?2.2:5.5;const nearby=this.targets().map(s=>({...s,dist:Math.hypot(pl.x-s.x,pl.z-s.z)})).filter(s=>s.dist<reach).sort((a,b)=>a.dist-b.dist);return nearby.find(s=>s.id===this.goalId())||nearby[0]||null}
     tryInteract(canvasClick=false,sx=0,sy=0){const p=this.getNearby();if(!p)return false;if(canvasClick){const proj=this.project(p.x,2,p.z);if(!proj||Math.hypot(sx-proj.x,sy-proj.y)>140)return false}this.onInteract(p.id,p);return true}
     // Tap or click: talk to whoever is nearby and under the finger; otherwise walk to the spot on the ground.
     tapAt(sx,sy){if(this.tryInteract(true,sx,sy))return;const g=this.groundAt(sx,sy);this.walkTarget=g?{x:g.x,z:g.z,stuck:0}:null}
