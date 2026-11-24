@@ -128,7 +128,7 @@ const REFUSED=[
   ['unsafe __proto__ in envelope','{"__proto__":{"step":6},"game":"little-mischief","kind":"story-backup","format":1,"story":'+JSON.stringify(DONE)+'}'],
   ['unsafe __proto__ in story','{"game":"little-mischief","kind":"story-backup","format":1,"story":{"__proto__":{"polluted":true},"step":6}}'],
   ['unsafe constructor in story',envelope({...DONE,constructor:{prototype:{polluted:true}}})],['unsafe prototype in story',envelope({...DONE,prototype:{}})],
-  ['unsafe __proto__ in raw legacy save','{"__proto__":{"x":1},"step":2}'],['raw legacy save with bad step','{"step":15,"x":1,"z":5}'],
+  ['unsafe __proto__ in raw legacy save','{"__proto__":{"x":1},"step":2}'],['raw legacy save with bad step','{"step":22,"x":1,"z":5}'],
   ['oversize text',envelope({...DONE,chant:''}).replace('{','{"padding":"'+long(70000)+'",')]
 ];
 {
@@ -177,6 +177,10 @@ const REFUSED=[
   {const s=story({...DONE,step:10,x:8,z:5});const c=playing(MID);c.ledger();c.restore(envelope(s,{format:2}));
    assert.equal(c.title(),'Your story is back');assert.equal(c.raw(),JSON.stringify(s),'a chapter 2 backup (format 2) restores exactly');assert.equal(c.world.step,10);
    assert.equal(JSON.parse(c.Save.makeBackup(s,new Date())).format,2,'a chapter 2 backup is written as format 2');assert.equal(JSON.parse(c.Save.makeBackup(DONE,new Date())).format,1,'a chapter 1 backup stays format 1');}
+  {const s=story({...DONE,step:21,x:8,z:5});const c=playing(MID);c.ledger();c.restore(envelope(s,{format:3}));
+   assert.equal(c.title(),'Your story is back');assert.equal(c.raw(),JSON.stringify(s),'a finished chapter 3 backup (format 3) restores exactly');assert.equal(c.world.step,21);
+   assert.equal(JSON.parse(c.Save.makeBackup(s,new Date())).format,3,'a chapter 3 backup is written as format 3');
+   assert.equal(JSON.parse(c.Save.makeBackup({...s,step:14},new Date())).format,2,'the end of chapter 2 is still format 2, so the build before Chapter 3 can read it');}
   pass('backups for steps 0 to 6 restore exactly: stored bytes, memory, quest, town flags and position; unknown properties are dropped');
 }
 {

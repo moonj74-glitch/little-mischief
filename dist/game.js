@@ -4,9 +4,10 @@
  */
 window.MischiefSave=(()=>{
   'use strict';
-  // Chapter 2 widens step from 0-6 to 0-14; the twelve fields and the key are unchanged.
-  // A backup past chapter 1 is written as format 2, so an older build says "newer version" instead of "damaged".
-  const GAME='little-mischief',KIND='story-backup',FORMAT=2,MAX_BYTES=65536,LAST_STEP=14;
+  // Chapter 2 widened step from 0-6 to 0-14 and Chapter 3 to 0-21; the twelve fields and the key are unchanged.
+  // A backup is written with the lowest format that can hold it (1 to step 6, 2 to step 14, then 3), so an
+  // older build says "newer version" instead of "damaged", and older backups still load here.
+  const GAME='little-mischief',KIND='story-backup',FORMAT=3,MAX_BYTES=65536,LAST_STEP=21;
   const fresh=()=>({step:0,poster:false,rally:false,chant:'',slogan:'',palette:'sunshine',training:0,history:0,crowd:'',x:1,z:5,started:false});
   const FIELDS=Object.keys(fresh());
   const UNSAFE=['__proto__','constructor','prototype'];
@@ -56,7 +57,7 @@ window.MischiefSave=(()=>{
   }
   const ordered=story=>{const copy={};for(const k of FIELDS)copy[k]=story[k];return copy};
   const serialize=story=>JSON.stringify(ordered(story));
-  const makeBackup=(story,when)=>JSON.stringify({game:GAME,kind:KIND,format:story.step>6?2:1,exportedAt:when.toISOString(),story:ordered(story)},null,2)+'\n';
+  const makeBackup=(story,when)=>JSON.stringify({game:GAME,kind:KIND,format:story.step>14?3:story.step>6?2:1,exportedAt:when.toISOString(),story:ordered(story)},null,2)+'\n';
   return {GAME,KIND,FORMAT,MAX_BYTES,LAST_STEP,FIELDS,fresh,readStory,parseBackup,serialize,makeBackup};
 })();
 
@@ -148,7 +149,15 @@ window.MischiefTune=(()=>{
     ['Hear Ms. Dot’s story','Ms. Dot is at the print yard.'],
     ['Speak at the council meeting','City Hall, north of the square. Public comment is open to everyone.'],
     ['Meet the first pilot bus','Everyone is already waiting at the bus stop.'],
-    ['Ride into the evening','The pilot route runs. Open the ledger to see everything you changed.']
+    ['Ride into the evening','The pilot route runs. Jax wants a word about the next ninety days.'],
+    // Chapter 3 · Ninety Days (DRAFT for Jason's review)
+    ['Count the riders with Ari','Ninety days to prove the bus is needed. Ari has the tally at the ride-share board.'],
+    ['Tell the town on Radio Mischief','The radio station is on the west side of town, past the print shop.'],
+    ['Find the money in the public records','The records desk is at City Hall, beside the council chamber.'],
+    ['Gather co-signers at the café','Sunny Side Café, on the east side of town.'],
+    ['Make the case at the final vote','The council chamber at City Hall.'],
+    ['Celebrate Route 7','Everyone is at the bus stop. Bring the chant.'],
+    ['Mischiefville keeps moving','Route 7 runs every evening. Open the ledger to see everything you changed.']
   ];
   const source='https://www.nps.gov/frri/learn/historyculture.htm';
   const safeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -174,8 +183,8 @@ window.MischiefTune=(()=>{
     if(problem){if(!saveTrouble){saveTrouble=true;setNotice('This browser could not save your progress. Open the Town Ledger to download a backup.',7000)}return}
     saveTrouble=false;
   }
-  const update=()=>{const q=quests[state.step];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;$('phaseLabel').textContent=state.step>6?'CHAPTER 2 · PUBLIC COMMENT':'PHASE 1 · THE LAST BUS';save()};
-  const advance=(from,to)=>{if(state.step===from){state.step=to;update();chime();setNotice(to===6?'Mischiefville noticed. The story continues.':to===Save.LAST_STEP?'The pilot bus runs. Mischiefville changed for real.':'New chapter unlocked. Follow the golden pointer.')}};
+  const update=()=>{const q=quests[state.step];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;$('phaseLabel').textContent=state.step>14?'CHAPTER 3 · NINETY DAYS':state.step>6?'CHAPTER 2 · PUBLIC COMMENT':'PHASE 1 · THE LAST BUS';save()};
+  const advance=(from,to)=>{if(state.step===from){state.step=to;update();chime();setNotice(to===6?'Mischiefville noticed. The story continues.':to===14?'The pilot bus runs. Mischiefville changed for real.':to===Save.LAST_STEP?'Route 7 is here to stay. Mischiefville keeps moving.':'New chapter unlocked. Follow the golden pointer.')}};
   const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.walkTarget=null;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus();tuneVolume()};
   // After a puzzle panel redraws: keyboard focus goes to the next choice, and a retry note (which can land below
   // the fold on a phone) is scrolled into view. The Node test DOM has no querySelector or scrollIntoView.
@@ -247,6 +256,29 @@ window.MischiefTune=(()=>{
   function pilotBus(){advance(13,14);
     open('THE BUS STOP · 7:15 PM','The first pilot bus',
     `${art('🚌','bus')}<p>Headlights turn the corner. The 7:15 pulls in right on time, and the whole stop cheers. The driver honks twice, which is not in the rules.</p>${state.chant?`<div class="chant-preview">“${state.chant.split(' / ').map(safeText).join('”<br>“')}”</div>`:''}<div class="dialogue-line">Jax: “It is a pilot. Ninety days. So now we ride it, count it, and prove the town needs it.”</div><p class="small-note">Nothing here was won by a single speech. It took history, a plan for keeping people safe, ride-shares, real stories, and a lot of neighbors.</p><div class="choices">${button('journal','SEE YOUR TOWN LEDGER','primary')}${button('close','RIDE INTO THE EVENING','secondary')}</div>`,'pilot')}
+  // ---- Chapter 3 · Ninety Days (DRAFT content for Jason's review; no new history) -----------------
+  function chapterThree(){open('THE BUS STOP · DAY ONE OF NINETY','Ninety days to prove it',
+    `${art('📅')}<div class="dialogue-line">Jax: “The council gave us ninety days. Then they vote again, and this time they want numbers, not feelings. Well. Numbers and feelings.”</div><p>Count the riders honestly, tell the town what you found, and find out whether Mischiefville can afford to keep its bus.</p><div class="choices">${button('chapter-three','“Let’s count.”')}</div>`,'chapter-three')}
+  // Ari's tally. Pick the chart to pin up: two tempting charts bend the same true numbers.
+  const RIDES=[38,49,57,68];
+  const CHARTS=[['The same four weeks, with the bars starting at 35, so week 4 towers over week 1.',[3,14,22,33],'The numbers are true, but the bars start at 35, so week 4 looks eleven times taller than week 1. The first council member who reads the axis stops trusting the whole chart. Start the bars at zero.'],
+    ['A bar for each week, starting from zero: 38, 49, 57 and 68 rides.',RIDES],
+    ['Just the street-fair Friday, when 31 people rode in one night.',[31],'That night was real, but it was the busiest of the month. Showing it alone makes the bus look busier than it is. Show every week.']];
+  // Each chart fills its own box, the way a chart tool draws it: that is what makes a cut-off axis look dramatic.
+  const miniChart=bars=>`<span class="mini-chart" aria-hidden="true">${bars.map(v=>`<i style="height:${Math.round(v/Math.max(...bars)*100)}%"></i>`).join('')}</span>`;
+  function chart(hint){open('BY THE BUS STOP · ARI’S TALLY','Count the riders honestly',
+    `<p>Ari has counted every ride for four weeks: <strong>${RIDES.join(', ')}</strong>. That is ${RIDES.reduce((a,b)=>a+b)} rides. “Which chart goes on the board?”</p><div class="choices">${CHARTS.map((c,i)=>`<button class="choice chart-pick" data-act="chart:${i}">${miniChart(c[1])}<span>${c[0]}</span></button>`).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint||''}</p>`,'chart')}
+  // Radio Mischief: pick three checkable facts for the script. DRAFT content.
+  const FACTS=[['The pilot bus gave 212 rides in its first four weeks.'],
+    ['Everybody in Mischiefville rides the bus now.','Not everybody does, and listeners know it. One stretched claim makes people doubt the true ones. Say what you counted.'],
+    ['Rides went up every week: 38, 49, 57, 68.'],
+    ['I heard the mayor secretly takes a limousine to work.','You heard it, but you cannot check it, and it is about the mayor, not the bus. A rumor said on the radio never quite goes away.'],
+    ['Em and two printers from Ink & Trouble said we can tell you they ride it most evenings.'],
+    ['Homework club at The Stacks went from 6 kids to 11 since the bus came back.']];
+  let radioPicks=[];
+  function radio(){radioPicks=[];radioPanel('')}
+  function radioPanel(hint){open('RADIO MISCHIEF · 96.1 FM','Three facts, on the air',
+    `<div class="dialogue-line">Lou, the host: “You get ninety seconds after the weather. Three facts. Make them ones anybody could check.”</div><div class="choices">${FACTS.map((f,i)=>radioPicks.includes(i)?`<button class="choice picked" disabled>✓ ${f[0]}</button>`:button('fact:'+i,f[0])).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint}</p><div class="count-pill">${radioPicks.length}/3 facts</div>`,'radio')}
   // Improvement-plan step 4 (DRAFT content for Jason's review): each wrong option is tempting, and choosing it
   // shows what happens to your crew of six before you try again. No fail state. Options are [letter, text, crew left, what happens].
   const CREW=6;
@@ -325,13 +357,19 @@ window.MischiefTune=(()=>{
     ['Gathered three neighbor stories',state.step>11,'Em, Pip and Ms. Dot told you why the evening bus matters.'],
     ['Spoke at public comment',state.step>12,'Calm, true and specific. The council voted for a 90-day pilot bus.'],
     ['Met the first pilot bus',state.step>13,'The 7:15 runs. Now the town rides it and proves it is needed.']);
-  const two=state.step>6?`<div class="ledger-stat"><small>CHAPTER 2 · PUBLIC COMMENT</small><strong>${state.step-6} / 8</strong></div>`:'';
+  // Chapter 3 appears once Jax has started the ninety days.
+  if(state.step>14)lines.push(
+    ['Started the ninety days',state.step>14,'The council will vote again. This time it wants numbers.'],
+    ['Counted the riders honestly',state.step>15,'212 rides in four weeks, drawn from zero. Honest numbers are louder.'],
+    ['Told the town on Radio Mischief',state.step>16,'Three facts anyone could check. No rumors.']);
+  const two=state.step>6?`<div class="ledger-stat"><small>CHAPTER 2 · PUBLIC COMMENT</small><strong>${Math.min(state.step-6,8)} / 8</strong></div>`:'';
+  const three=state.step>14?`<div class="ledger-stat"><small>CHAPTER 3 · NINETY DAYS</small><strong>${state.step-14} / 7</strong></div>`:'';
   open('THE TOWN LEDGER · PROGRESS','The things you changed',
-    `<div class="ledger-grid"><div class="ledger-stat"><small>STORY CHAPTER</small><strong>${Math.min(state.step+1,6)} / 6</strong></div><div class="ledger-stat"><small>NONVIOLENT SKILLS</small><strong>${state.training?3:0} / 3</strong></div>${two}</div>${lines.map(l=>`<div class="ledger-entry"><strong>${l[1]?'✓':'○'} ${l[0]}</strong><div>${safeText(l[2])}</div></div>`).join('')}${saveAlert()}${backupBox()}<p class="small-note">Save is stored locally on this device. The game does not collect information about you.</p><div class="choices">${button('close','BACK TO MISCHIEFVILLE','primary')}${button('reset-confirm','START A NEW STORY','secondary')}</div>`, 'ledger')}
+    `<div class="ledger-grid"><div class="ledger-stat"><small>STORY CHAPTER</small><strong>${Math.min(state.step+1,6)} / 6</strong></div><div class="ledger-stat"><small>NONVIOLENT SKILLS</small><strong>${state.training?3:0} / 3</strong></div>${two}${three}</div>${lines.map(l=>`<div class="ledger-entry"><strong>${l[1]?'✓':'○'} ${l[0]}</strong><div>${safeText(l[2])}</div></div>`).join('')}${saveAlert()}${backupBox()}<p class="small-note">Save is stored locally on this device. The game does not collect information about you.</p><div class="choices">${button('close','BACK TO MISCHIEFVILLE','primary')}${button('reset-confirm','START A NEW STORY','secondary')}</div>`, 'ledger')}
   // ---- Backup and restore -------------------------------------------------------------------
   const panelStatus=msg=>{const el=$('panelStatus');if(el)el.textContent=msg};
   const statusLine=()=>'<p id="panelStatus" class="panel-status" role="status" aria-live="polite"></p>';
-  const chapterOf=story=>story.step>6?`Chapter 2 · ${story.step-6} / 8`:`${Math.min(story.step+1,6)} / 6`;
+  const chapterOf=story=>story.step>14?`Chapter 3 · ${story.step-14} / 7`:story.step>6?`Chapter 2 · ${story.step-6} / 8`:`${Math.min(story.step+1,6)} / 6`;
   const ALERTS={
     unreadable:['This browser’s saved story could not be read','It has not been changed or deleted, and this visit is not being saved over it.'],
     unavailable:['This browser is not letting Little Mischief save','You can keep playing, but progress will be lost when you leave unless you download a backup.'],
@@ -424,7 +462,9 @@ window.MischiefTune=(()=>{
       [6,'“Seven new neighbors on the sign-up sheet. Ari made a group chat. Ari swore never to make another group chat.”','The crew is planning what to say at public comment.'],
       [7,'“The Stacks has a second mural. The librarians painted it overnight. Librarians are terrifying.”','Jax is drafting a speech on the back of a bus timetable.'],
       [12,'“Public comment is three minutes each. I have timed my breathing.”','Jax keeps checking the City Hall clock.'],
-      [14,'“A real bus. With real wheels. I may cry on it.”','Jax got the first ticket. It was free. Jax framed it anyway.']],
+      [14,'“A real bus. With real wheels. I may cry on it.”','Jax got the first ticket. It was free. Jax framed it anyway.'],
+      [15,'“Ari has the tally. Ari always has the tally.”','Jax is counting buses that go past. It is one bus. Jax keeps counting it.'],
+      [17,'“The radio played us between a polka and the weather. We have arrived.”','Jax is humming the polka.']],
     jo:[[0,'“I brought a ukulele, three stubborn rhymes, and absolutely no permission slip.”','Jo turns community ideas into original songs and chants.'],
       [4,'“Pip has been singing our chant in the café line. Loudly. The barista is now part of the movement.”','Jo is teaching the chant to anyone who stands still long enough.'],
       [5,'“Take the posters to the bus stop. A chant with no posters is just a very confident choir.”','Jo is tuning up for the bus stop.'],
@@ -447,7 +487,8 @@ window.MischiefTune=(()=>{
       [5,'“I don’t do crowds. This is fine. This is a small crowd. A crowd-ette.”','Ari brought tea for everyone, as promised.'],
       [6,'“I made a group chat. Don’t look at me.”','The group chat already has a rule about bus puns. Nobody follows it.'],
       [9,'“Nine trips covered. It works! It is also exhausting. That is why we need a bus.”','Ari is color-coding the ride board.'],
-      [14,'“I muted the ride-share group chat. Out of joy.”','Ari is waving at the bus driver.']],
+      [14,'“I muted the ride-share group chat. Out of joy.”','Ari is waving at the bus driver.'],
+      [16,'“The chart is up. People keep stopping to look at it. One man saluted it.”','Ari has started a second tally, of people looking at the first one.']],
     elder:[[0,'“When I was your age, we saved a park with folding chairs and an extremely loud brass band.”','Em remembers how small neighborhood actions add up.'],
       [4,'“That chant has a good bounce. Ours had a tuba. You’ve got heart instead, which is lighter to carry.”','Em is keeping time with one foot.'],
       [5,'“Bring water, know your way home, and look after the person next to you. That’s most of organizing.”','Em has done this before.'],
@@ -460,7 +501,8 @@ window.MischiefTune=(()=>{
       [5,'“This billboard is not a poster. It is a civic monument.” — Mayor Blustermore','The mayor has seen the posters.'],
       [6,'“I have scheduled a meeting about all these meetings.” — Mayor Blustermore','The mayor has noticed the crowd.'],
       [7,'“Public comment is a wonderful tradition that I am considering cancelling.” — Mayor Blustermore','The billboard looks a little sweaty.'],
-      [13,'“I have always supported buses. Always.” — Mayor Blustermore','Freshly repainted. The paint is still wet.']],
+      [13,'“I have always supported buses. Always.” — Mayor Blustermore','Freshly repainted. The paint is still wet.'],
+      [16,'“Numbers are just opinions with a calculator.” — Mayor Blustermore','Someone has drawn a tiny honest chart in the corner.']],
     history:[[0,'A mural records the Freedom Rides of 1961.','Its three stops are painted on the plaza. Walk onto one to read it.']],
     rehearsal:[[0,'The Nest has a training space.','Being prepared is a skill, not a personality.']],
     chant:[[0,'Jo has an original music workshop.','The mayor has already complained about the rhyme scheme.']],
@@ -469,7 +511,11 @@ window.MischiefTune=(()=>{
       [6,'The crew’s banner is still up.','Next stop: public comment at the council meeting.'],
       [14,'The 7:15 pilot bus is running.','Ninety days to show the town needs it.']],
     history2:[[0,'The Stacks has a second mural.','It tells how Montgomery, Alabama kept moving during the 1955–56 bus boycott.']],
-    rides:[[0,'The ride-share board is still blank.','Ari is looking for thumbtacks.'],[9,'The ride-share board is full of names and arrows.','A few trips covered for now. A bus would cover everyone.']],
+    rides:[[0,'The ride-share board is still blank.','Ari is looking for thumbtacks.'],[9,'The ride-share board is full of names and arrows.','A few trips covered for now. A bus would cover everyone.'],
+      [15,'Ari’s tally sheet is clipped to the board.','Four weeks of rides, counted one at a time.'],[16,'The honest chart is pinned to the board.','Bars from zero. More riders every week.']],
+    radio:[[0,'Radio Mischief. The ON AIR light is off.','The station plays mostly polka and weather.'],[17,'Radio Mischief is playing your segment again.','Someone requested it twice. It was Jax.']],
+    records:[[0,'The records desk at City Hall.','Anyone can ask to see the town’s public records.']],
+    cafe:[[0,'Sunny Side Café. It smells like toast.','The owner knows everyone, and everyone’s order.']],
     council:[[0,'City Hall. The chamber doors are closed.','Public comment happens at council meetings.'],[13,'The council chamber is empty now.','Somebody left a note on the podium: “Good speech.”']]
   };
   const talkFor=id=>{const list=TALK[id];if(!list)return null;let line=list[0];for(const l of list)if(state.step>=l[0])line=l;return line};
@@ -483,6 +529,9 @@ window.MischiefTune=(()=>{
     const told=STORIES.findIndex(t=>t[0]===id);if(told>=0&&s===9+told){story(told);return}
     if(id==='council'&&s===12){council();return}
     if(id==='rally'&&s===13){pilotBus();return}
+    if(id==='jax'&&s===14){chapterThree();return}
+    if((id==='rides'||id==='neighbor')&&s===15){chart('');return}
+    if(id==='radio'&&s===16){radio();return}
     if(id==='jax'){if(state.step===0)jax();else ambient(id,{name:'Jax'})}
     else if(id==='jo'&&state.step===3)chant();
     else if(id==='shopkeeper'&&state.step===4)poster();
@@ -593,6 +642,12 @@ window.MischiefTune=(()=>{
     if(act==='history-done'){state.history=1;advance(1,2);close();return}
     if(act==='chapter-two'){advance(6,7);close();return}
     if(act==='boycott-done'){advance(7,8);close();return}
+    if(act==='chapter-three'){advance(14,15);close();return}
+    if(act.startsWith('chart:')){const c=CHARTS[+act.split(':')[1]];if(!c)return;if(c[2]){chart(c[2]+' Pick another chart.');settle();return}
+      advance(15,16);open('RIDE-SHARE BOARD · THE HONEST CHART','Honest numbers are louder',`${art('📊')}<p>The chart goes up on the board, bars starting from zero. Four weeks, 212 rides, more every week.</p><div class="dialogue-line">Ari: “No tricks needed. It just goes up. I love it when numbers behave.”</div><div class="choices">${button('close','TAKE THE NUMBERS TO RADIO MISCHIEF','primary')}</div>`,'charted');return}
+    if(act.startsWith('fact:')){const i=+act.split(':')[1],f=FACTS[i];if(!f||radioPicks.includes(i))return;if(f[1]){radioPanel(f[1]+' Pick a different fact.');settle();return}
+      radioPicks.push(i);if(radioPicks.length<3){radioPanel('');settle();return}
+      advance(16,17);open('RADIO MISCHIEF · ON THE AIR','The phone lines light up',`${art('📻')}<p>Lou reads your three facts right after the weather, which was “cloudy, with a chance of buses.” Then the phones start ringing.</p><div class="dialogue-line">A caller: “I didn’t know there was an evening bus. I’m riding it tomorrow.”</div><div class="dialogue-line">Another caller: “This is the mayor’s office. The mayor would like everyone to know he has always supported buses. Always.”</div><p>Then the question everyone asks: can the town afford to keep it? That answer is in the public records.</p><div class="choices">${button('close','GO TO THE RECORDS DESK AT CITY HALL','primary')}</div>`,'on-air');return}
     if(act.startsWith('ride:')){const [,r,d]=act.split(':').map(Number),rider=RIDERS[r];if(!rider||ridesMatched[r])return;
       if(rider[2]!==d){ridePanel(`${DRIVERS[d][0]} goes to ${DRIVERS[d][1]}. ${rider[0]} needs a ride to ${rider[1]}. Try another driver.`);settle();return}
       ridesMatched[r]=true;if(ridesMatched.every(Boolean)){advance(8,9);open('RIDE-SHARE BOARD · EVERYONE COVERED','Nobody gets stranded',`${art('🚗')}<p>Every rider has a driver, for now. Ari steps back and squints at the board.</p><div class="dialogue-line">Ari: “It works. It also takes four volunteers, a van, a hatchback and a tricycle to do what one bus did. That is our speech.”</div><div class="choices">${button('close','GO HEAR THE NEIGHBORS’ STORIES','primary')}</div>`,'rides-done');return}

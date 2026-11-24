@@ -57,7 +57,11 @@
       // Chapter 2 places: the boycott mural at The Stacks, Ari's ride-share board, and the council chamber at City Hall.
       {id:'history2',name:'Montgomery boycott mural',x:-22,z:22.5,icon:'✷'},
       {id:'rides',name:'Ride-share board',x:15.5,z:3.6,icon:'⇄'},
-      {id:'council',name:'Council chamber',x:0,z:-31,icon:'⚖'}
+      {id:'council',name:'Council chamber',x:0,z:-31,icon:'⚖'},
+      // Chapter 3 places: outside Radio Mischief's door, City Hall's records desk, and the café's door.
+      {id:'radio',name:'Radio Mischief',x:-34.5,z:-10,icon:'📻'},
+      {id:'records',name:'Records desk',x:-7,z:-31,icon:'🗂'},
+      {id:'cafe',name:'Sunny Side Café',x:33.5,z:9,icon:'☕'}
     ]
   };
   class TownWorld{
@@ -352,7 +356,7 @@
       return {id,name:goal.name,x,y,angle:Math.atan2(dy,dx),distance:Math.hypot(goal.x-pl.x,goal.z-pl.z)};
     }
     // The next stop for each step. Chapter 2 sends you back to Jax, then to the new places and three neighbors in turn.
-    goalId(){return ['jax','history','rehearsal','chant','poster','rally','jax','history2','rides','elder','kid','shopkeeper','council','rally',null][this.step]??null}
+    goalId(){return ['jax','history','rehearsal','chant','poster','rally','jax','history2','rides','elder','kid','shopkeeper','council','rally','jax','rides','radio','records','cafe','council','rally',null][this.step]??null}
     targets(){return [...scene.people.slice(1),...scene.spots]}
     getNearby(){this.placePeople();const pl=scene.people[0],spots=[...scene.people.slice(1),...scene.spots];const nearby=spots.map(s=>({...s,dist:Math.hypot(pl.x-s.x,pl.z-s.z)})).filter(s=>s.dist<5.5).sort((a,b)=>a.dist-b.dist);return nearby.find(s=>s.id===this.goalId())||nearby[0]||null}
     tryInteract(canvasClick=false,sx=0,sy=0){const p=this.getNearby();if(!p)return false;if(canvasClick){const proj=this.project(p.x,2,p.z);if(!proj||Math.hypot(sx-proj.x,sy-proj.y)>140)return false}this.onInteract(p.id,p);return true}

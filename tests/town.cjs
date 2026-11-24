@@ -152,14 +152,14 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   pass('Jax, Jo, Ms. Dot, Pip, Ari, Em and the mayor each have lines that change with the story; story panels and the finale prompt are unchanged');
 }
 
-// 5b. Through both chapters (steps 0-14), every neighbor and place opens something with a title and no error.
+// 5b. Through all three chapters (steps 0-21), every neighbor and place opens something with a title and no error.
 {
-  const ids={jax:[-5,2],jo:[-2,14],shopkeeper:[-17,-7],kid:[20,6],neighbor:[34,22],elder:[-34,12],billboard:[16,-26],history2:[-22,22.5],rides:[15.5,3.6],council:[0,-31],rally:[8,4]};
-  for(let step=0;step<=14;step++)for(const [id,[x,z]] of Object.entries(ids)){
+  const ids={jax:[-5,2],jo:[-2,14],shopkeeper:[-17,-7],kid:[20,6],neighbor:[34,22],elder:[-34,12],billboard:[16,-26],history2:[-22,22.5],rides:[15.5,3.6],council:[0,-31],rally:[8,4],radio:[-34.5,-10],records:[-7,-31],cafe:[33.5,9]};
+  for(let step=0;step<=21;step++)for(const [id,[x,z]] of Object.entries(ids)){
     const g=boot(stage(step));g.start();g.standAt(x,z);g.world.onInteract(id,{id,name:id});
     assert.ok(g.title().length>1,`${id} at step ${step} opens a panel with a title`);
   }
-  pass('at every step of both chapters, each neighbor and place opens a titled panel without an error');
+  pass('at every step of all three chapters, each neighbor and place opens a titled panel without an error');
 }
 
 // 6. None of this is saved: the save has the same twelve fields.
@@ -169,6 +169,30 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   const saved=JSON.parse(g.store.value);
   assert.deepEqual(Object.keys(saved),Object.keys(BASE),'the save keeps exactly the twelve FOUNDATIONv11 fields');
   pass('where neighbors stand and what they say comes from the chapter alone; the save format is unchanged');
+}
+
+// 7. Chapter 3 · Ninety Days, steps 14-17: Jax opens it, the honest chart, the radio fact-check.
+{
+  const g=boot({...stage(6),step:14});g.start();const saved=()=>JSON.parse(g.store.value),html=()=>g.$('panelContent').innerHTML;
+  assert.equal(g.world.goalId(),'jax','after the pilot bus, the pointer leads back to Jax');
+  g.world.onInteract('jax',{id:'jax',name:'Jax'});assert.equal(g.title(),'Ninety days to prove it');
+  g.act('chapter-three');assert.equal(saved().step,15);assert.equal(g.$('questText').textContent,'Count the riders with Ari');
+  assert.equal(g.$('phaseLabel').textContent,'CHAPTER 3 · NINETY DAYS');assert.equal(g.world.goalId(),'rides');
+  g.world.onInteract('rides',{id:'rides',name:'Ride-share board'});assert.equal(g.title(),'Count the riders honestly');
+  g.act('chart:0');assert.match(html(),/Start the bars at zero\. Pick another chart\./);assert.equal(saved().step,15,'a stretched chart costs nothing');
+  g.act('chart:2');assert.match(html(),/Show every week\./);
+  g.act('chart:1');assert.equal(saved().step,16);assert.equal(g.title(),'Honest numbers are louder');assert.equal(g.world.goalId(),'radio');
+  g.world.onInteract('radio',{id:'radio',name:'Radio Mischief'});assert.equal(g.title(),'Three facts, on the air');
+  g.act('fact:1');assert.match(html(),/Say what you counted\. Pick a different fact\./);
+  g.act('fact:3');assert.match(html(),/never quite goes away/);
+  g.act('fact:0');g.act('fact:0');assert.match(html(),/1\/3 facts/,'a fact picked twice counts once');
+  g.act('fact:2');assert.equal(saved().step,16);
+  g.act('fact:5');assert.equal(saved().step,17);assert.equal(g.title(),'The phone lines light up');assert.equal(g.world.goalId(),'records');
+  g.$('journalButton').listeners.click();
+  assert.match(html(),/CHAPTER 2 · PUBLIC COMMENT<\/small><strong>8 \/ 8/,'chapter 2 stays at 8 / 8');
+  assert.match(html(),/CHAPTER 3 · NINETY DAYS<\/small><strong>3 \/ 7/);assert.match(html(),/✓ Told the town on Radio Mischief/);
+  assert.deepEqual(Object.keys(saved()),Object.keys(BASE),'chapter 3 keeps exactly the twelve fields');
+  pass('chapter 3 opens from Jax; a stretched chart and a cherry-picked night are turned back; three checkable facts go on the air; the ledger counts 3 / 7');
 }
 
 console.log(`\n${checks} town checks passed`);
