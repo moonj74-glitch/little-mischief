@@ -33,7 +33,7 @@ Candidate branch: `repair/lmi-cloudv22-mural-noticeboard`. Private, not merged, 
 | Improvement plan steps 3 and 5: the story shows in the town; lines change by chapter | `7b2d1f0a54db2835e5f704abe2b8489c162c2047`. Results are in `test-evidence/LMI-STEP3/README.md`. | Built and tested by Claude Code (automation only). No save field, format or key changed. The new dialogue lines are drafts for Jason's review (see below). |
 | Improvement plan steps 6 and 7: a fuller-looking town; tap or click to walk | `d3a6a989c338e48f308f5476a0627426feb30977`. Results are in `test-evidence/LMI-STEP3/README.md`. | Built and tested by Claude Code (automation only). Touch tested only in desktop Chromium emulation; a real iPhone test is still Jason's. |
 
-Save contract: one story per browser in `localStorage` key `little-mischief-foundation-v11`, with the same twelve fields as FOUNDATIONv11 (`step`, `poster`, `rally`, `chant`, `slogan`, `palette`, `training`, `history`, `crowd`, `x`, `z`, `started`). Older saves that leave optional fields out still load. A backup file is that story inside a small envelope: `game: "little-mischief"`, `kind: "story-backup"`, `format: 1`. The backup format number is separate from source and handoff versions.
+Save contract: one story per browser in `localStorage` key `little-mischief-foundation-v11`, with the same twelve fields as FOUNDATIONv11 (`step`, `poster`, `rally`, `chant`, `slogan`, `palette`, `training`, `history`, `crowd`, `x`, `z`, `started`). Older saves that leave optional fields out still load. A backup file is that story inside a small envelope: `game: "little-mischief"`, `kind: "story-backup"`, `format: 1` (steps 0–6), `2` (to step 14) or `3` (to step 21). The backup format number is separate from source and handoff versions.
 
 Tests on the branch:
 
@@ -99,3 +99,14 @@ Built under Jason's 2026-11-21 instruction to build the planned levels and featu
 - **Lines:** new `TALK` entries for steps 7–14 for every neighbor, the bus stop, the ride board, City Hall and the second mural; billboard slogans MEETINGS ARE OVERRATED! and I ♥ BUSES (ALWAYS)!; town signs PUBLIC COMMENT, PILOT BUS APPROVED, EVENING BUS / PILOT 7:15, RIDE BOARD, BUS BOYCOTT 1955–56.
 - **Kept on purpose, Jason's call:** the "Mayor Blusterbore" option, which the game turns down as a cheap shot.
 - **Not built from GPT's plan:** departure times and access needs on the ride board, drag-and-drop matching, extra saved fields for half-finished puzzles, a fixed-lighting setting.
+
+## Chapter 3 drafts for Jason's review (added 2026-11-23)
+
+Built on the local branch `local/lmi-roadmap-build` (from `fb11244`), under Jason's 2026-11-23 instruction, passed on by his portfolio coordinator, to build the roadmap top to bottom. The roadmap named no chapter after Public Comment and no ending, so **Chapter 3 · Ninety Days** is Claude Code's proposal to finish the bus story. See `ROADMAP-INVENTORY.md` and `test-evidence/LMI-CH3/README.md`. Everything is a draft in `dist/game.js`; Jason may rewrite, cut or replace any of it.
+
+- **Story:** `chapterThree`, `CHARTS` (the honest chart), `FACTS` (Radio Mischief), `RECORDS` (the records desk), `ASKS` and `COSIGNERS` (the café letter), `REPORT` and the winter question (the final vote), and `routeSeven` (the finale).
+- **New characters (fictional):** Lou, the radio host; the City Hall clerk; Rosa, who runs Sunny Side Café.
+- **No new history content.** The transit budget, the evening service reserve and the regional grant are fictional.
+- **Lines:** new `TALK` entries for steps 15–21; places `radio`, `records`, `cafe`; billboard ROUTE 7 WAS MY IDEA!; signs ROUTE 7 · NIGHTLY and ROUTE 7 / APPROVED.
+- **Save:** same twelve fields and key; steps 0–21; backups past step 14 are format 3.
+- **Not touched:** the "Mayor Blusterbore" option (still Jason's call).

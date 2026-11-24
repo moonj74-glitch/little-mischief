@@ -4,7 +4,7 @@ Written 2026-11-23 on branch `local/lmi-roadmap-build` (made from `fb11244`), un
 
 **Sources:** the three-phase plan in `README.md`, the improvement plan and draft lists in `PROJECT-COORDINATION.md`, and `HANDOFF.md`.
 
-**What the roadmap does not say:** it names Phase 2 and Phase 3 *themes*. It names no chapter after Chapter 2 · Public Comment, and it names no ending. The pilot bus at the end of Chapter 2 runs for 90 days, so the bus story is not finished. Chapter 3 below is Claude Code's proposal to finish that story. It is a **draft**: Jason may change it, cut it or replace it.
+**What the roadmap does not say:** it names Phase 2 and Phase 3 *themes*. It names no chapter after Chapter 2 · Public Comment, and it names no ending. The pilot bus at the end of Chapter 2 runs for 90 days, so the bus story is not finished. Chapter 3 below is Claude Code's proposal to finish that story, now built as a draft (`f2fcd9d`, `1708713`; evidence in `test-evidence/LMI-CH3/`). It is a **draft**: Jason may change it, cut it or replace it.
 
 **Status:** *built* means playable and tested. *Draft* means built and playable, but the text waits for Jason's approval. *Not built* means not started.
 
@@ -52,13 +52,13 @@ The pilot has to prove itself. The crew counts riders honestly, tells the town, 
 
 | # | Step | Place | Mechanic | Status | Hold |
 |---|---|---|---|---|---|
-| 3.1 | 14→15 Jax: "ninety days to prove it" | Jax | story panel | not built | unheld (draft text) |
-| 3.2 | 15→16 Make an honest chart of the rides | ride-share board | pick the fair chart; a stretched axis and a cherry-picked night are tempting wrong answers | not built | unheld (draft text) |
-| 3.3 | 16→17 Tell the town on Radio Mischief | Radio Mischief | pick three checkable facts for the script; rumors and exaggerations explain why they're out | not built | unheld (draft text) |
-| 3.4 | 17→18 Find the money in the public records | City Hall records desk | choose which record answers "can the town afford it?" | not built | unheld (draft text) |
-| 3.5 | 18→19 Gather co-signers at the café | Sunny Side Café | coalition letter: what each partner can honestly sign | not built | unheld (draft text) |
-| 3.6 | 19→20 The final vote | council chamber | order the report; one last interruption | not built | unheld (draft text) |
-| 3.7 | 20→21 Route 7 runs every evening: the finale | bus stop | celebration panel, town signs change, ledger | not built | unheld (draft text) |
+| 3.1 | 14→15 Jax: "ninety days to prove it" | Jax | story panel | **draft** (built and tested) | unheld; text awaits Jason |
+| 3.2 | 15→16 Make an honest chart of the rides | ride-share board | pick the fair chart; a stretched axis and a cherry-picked night are tempting wrong answers | **draft** (built and tested) | unheld; text awaits Jason |
+| 3.3 | 16→17 Tell the town on Radio Mischief | Radio Mischief | pick three checkable facts for the script; rumors and exaggerations explain why they're out | **draft** (built and tested) | unheld; text awaits Jason |
+| 3.4 | 17→18 Find the money in the public records | City Hall records desk | choose which record answers "can the town afford it?" | **draft** (built and tested) | unheld; text awaits Jason |
+| 3.5 | 18→19 Gather co-signers at the café | Sunny Side Café | coalition letter: what each partner can honestly sign | **draft** (built and tested) | unheld; text awaits Jason |
+| 3.6 | 19→20 The final vote | council chamber | order the report; one last interruption | **draft** (built and tested) | unheld; text awaits Jason |
+| 3.7 | 20→21 Route 7 runs every evening: the finale | bus stop | celebration panel, town signs change, ledger | **draft** (built and tested) | unheld; text awaits Jason |
 
 Save: the same twelve fields and key. The step range widens to 0–21. Backups past Chapter 2 are written as format 3, so an older build says "made by a newer version" instead of "damaged".
 
@@ -69,7 +69,7 @@ Save: the same twelve fields and key. The step range widens to 0–21. Backups p
 | P2.1 | More walkable neighborhoods without rebuilding the interface | not built | unheld |
 | P2.2 | Interiors: Print Shop, The Nest, café, library, newsroom, council offices | not built | unheld |
 | P2.3 | Characters with schedules and small daily side activities | not built (some neighbors already move by chapter) | unheld |
-| P2.4 | Deeper songwriting, printmaking, public records/journalism, organizing, rehearsal | partly built (chant, poster, ride board, public comment, rehearsal); Chapter 3 adds records and journalism | unheld |
+| P2.4 | Deeper songwriting, printmaking, public records/journalism, organizing, rehearsal | partly built (chant, poster, ride board, public comment, rehearsal); Chapter 3 (draft) adds the chart, radio, records and letter | unheld |
 | P2.5 | History experiences: Freedom Riders (built), Montgomery (draft), Alcatraz occupation, Wounded Knee, 504 Sit-in, labor and global nonviolent movements | 1 built, 1 draft, the rest not built | each one is history: drafts only, approval held. Wounded Knee's armed conflict must never be shown as nonviolent |
 | P2.6 | Optional reduced-intensity presentation for younger players that never sanitizes history | not built | unheld for the setting itself; any history wording it changes is approval held |
 
@@ -93,6 +93,6 @@ Save: the same twelve fields and key. The step range widens to 0–21. Backups p
 
 ## Build order from here
 
-1. Chapter 3, in two slices: 3.1–3.3, then 3.4–3.7. This finishes the bus story so the game has a finale.
+1. ~~Chapter 3, in two slices~~: built as a draft on 2026-11-23. The game now has a finale.
 2. P2.2 interiors, one at a time, starting with Radio Mischief and the café, which Chapter 3 already sends the player to.
 3. P2.3 small daily side activities, then P3.6 the scene registry, then P2.6, then the history portals as marked drafts.

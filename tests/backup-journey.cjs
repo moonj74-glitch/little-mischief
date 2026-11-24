@@ -198,7 +198,7 @@ const summary={};
     const BAD=[ // FIXTURES: deliberately bad files
       ['bad-malformed.json','{"game":"little-mischief",'],
       ['bad-wrong-game.json',JSON.stringify({game:'another-game',kind:'story-backup',format:1,story})],
-      ['bad-future-version.json',JSON.stringify({game:'little-mischief',kind:'story-backup',format:3,story})],
+      ['bad-future-version.json',JSON.stringify({game:'little-mischief',kind:'story-backup',format:4,story})], // one past the newest format
       ['bad-invalid-type.json',JSON.stringify({game:'little-mischief',kind:'story-backup',format:1,story:{...story,step:'6'}})],
       ['bad-out-of-range.json',JSON.stringify({game:'little-mischief',kind:'story-backup',format:1,story:{...story,x:16,z:-16}})],
       ['bad-unsafe-property.json','{"game":"little-mischief","kind":"story-backup","format":1,"story":{"__proto__":{"polluted":true},"step":6}}'],
@@ -207,6 +207,7 @@ const summary={};
     ];
     for(const [name,text] of BAD){
       await chooseInLedger(c,fixture(name,text));
+      await c.page.waitForFunction(()=>document.getElementById('panelTitle').textContent!=='The things you changed',null,{timeout:5000}).catch(()=>{}); // reading the file is asynchronous
       assert.equal(await c.panelTitle(),'That file can’t be restored',name);
       assert.equal(await c.page.locator('[data-act^="backup-confirm:"]').count(),0);
       await stillSafe(name);await c.act('journal');await c.act('close');

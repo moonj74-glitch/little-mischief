@@ -66,6 +66,7 @@ The Node checks need only Node. The browser checks use Playwright with Chromium;
 | `node tests/chant-journey.cjs` | The chant by mouse, Space and touch; sound measured. |
 | `node tests/town-journey.cjs` | The mural stops and the crowd at the bus stop, with real controls. |
 | `node tests/chapter2-journey.cjs` | Chapter 2 · Public Comment, from Jax's news to the first pilot bus, with real panels and one wrong answer per puzzle. |
+| `node tests/chapter3-journey.cjs` | Chapter 3 · Ninety Days (draft), from Jax's news to Route 7, with real panels and the wrong answers; a format 3 backup. |
 | `node tests/smoke.cjs` | The original FOUNDATIONv11 script, unchanged. It injects saves and expects a server on port 8715 and Chromium at `/usr/bin/chromium`. |
 
 Results for each commit are in `test-evidence/`. All of it is automation: there has been no human playtest yet, no physical phone or Safari test, and nobody has listened to the music. Fun, feel, tone and how the music sounds are Jason's judgment.

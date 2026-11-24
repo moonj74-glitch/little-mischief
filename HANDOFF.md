@@ -26,6 +26,8 @@ This document is the complete starting point. It was written on 2026-11-16 by th
 
 **Chapter 2 · Public Comment (draft, 2026-11-21)** follows when the player talks to Jax again: a second mural about the 1955–56 Montgomery Bus Boycott (NPS-sourced), a ride-share matching board with Ari, three neighbor stories shared with permission, public comment at City Hall (three fair points, two calm answers to the mayor), a council vote for a 90-day pilot bus, and the first evening bus. Saves keep the same twelve fields and key; the step range is 0–14; backups past chapter 1 are format 2.
 
+**Chapter 3 · Ninety Days (draft, 2026-11-23)** finishes the bus story on the local branch `local/lmi-roadmap-build`: an honest chart of the rides, three checkable facts on Radio Mischief, a public-records request at City Hall, a co-signed letter at the café, a final 5–0 vote, and Route 7 every evening as the finale. It adds no history content. The step range is 0–21, and backups past step 14 are format 3. See `ROADMAP-INVENTORY.md` for the whole roadmap and what is built.
+
 **Hard content rules:**
 - No player violence, weapons or arrest trophies.
 - Story and history are kept clearly separate. The fictional bus campaign is never presented as equal to what civil-rights activists faced.
