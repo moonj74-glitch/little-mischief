@@ -265,7 +265,7 @@
     billboard(){const x=16,z=-26;this.line([[x-3,0,z],[x-3,8,z]],'#515c60',9);this.line([[x+3,0,z],[x+3,8,z]],'#515c60',9);this.poly([[x-5,7,z],[x+5,7,z],[x+5,13,z],[x-5,13,z]],'#e9c777','#374e50');const p=this.project(x,10.5,z);if(!p)return;const c=this.ctx,r=clamp(p.scale*2.1,10,75);
       c.save();c.fillStyle='#e78458';c.beginPath();c.ellipse(p.x,p.y-r*.06,r*.95,r*.9,0,0,TAU);c.fill();c.fillStyle='#eec26d';c.beginPath();c.ellipse(p.x,p.y-r*.75,r*1.05,r*.32,-.18,0,TAU);c.fill();c.fillStyle='#21353c';for(const dx of [-.35,.35]){c.beginPath();c.arc(p.x+dx*r,p.y-r*.07,r*.075,0,TAU);c.fill()}c.lineWidth=Math.max(2,r*.09);c.strokeStyle='#8b4739';c.beginPath();c.arc(p.x,p.y+r*.12,r*.36,.05,3.05);c.stroke();c.restore();
       const s=this.project(x,6.4,z);if(s)this.drawScreenText(s.x,s.y,this.billboardText(),clamp(s.scale*.29,10,19),'#f5db91')}
-    billboardText(){return this.step>=13?'I ♥ BUSES (ALWAYS)!':this.step>=7?'MEETINGS ARE OVERRATED!':this.rally?'UNAUTHORIZED FUN!':['ORDER IS GREAT!','ORDER IS GREAT!','BUSES ARE A FAD!','BUSES ARE A FAD!','CHANTING IS NOISE!','POSTERS ARE CLUTTER!'][Math.min(this.step,5)]}
+    billboardText(){return this.step>=20?'ROUTE 7 WAS MY IDEA!':this.step>=13?'I ♥ BUSES (ALWAYS)!':this.step>=7?'MEETINGS ARE OVERRATED!':this.rally?'UNAUTHORIZED FUN!':['ORDER IS GREAT!','ORDER IS GREAT!','BUSES ARE A FAD!','BUSES ARE A FAD!','CHANTING IS NOISE!','POSTERS ARE CLUTTER!'][Math.min(this.step,5)]}
     // A printed poster: a sheet in the chosen ink with a bus and lines of lettering. Drawn flat on a wall or post.
     posterSheet(x1,x2,y1,y2,z){const ink=this.ink||'#ffce76';this.poly([[x1,y1,z],[x2,y1,z],[x2,y2,z],[x1,y2,z]],ink,'#253f44',1.5);
       const w=x2-x1,h=y2-y1;this.poly([[x1+w*.3,y1+h*.62,z+.005],[x2-w*.3,y1+h*.62,z+.005],[x2-w*.3,y1+h*.85,z+.005],[x1+w*.3,y1+h*.85,z+.005]],'#2f5560');
@@ -273,7 +273,7 @@
     postersUp(){if(!this.poster)return;this.posterSheet(-23.6,-22.4,1.2,2.6,-9.96);this.posterSheet(19.4,20.6,1.3,2.7,-10.96);this.posterSheet(.35,1.25,1,2.1,12.65)}
     // The official timetable at the shelter. The bus is still cancelled; the ending says so.
     timetable(){const x=12.4,z=3.1;this.line([[x,0,z],[x,2.6,z]],'#45656e',4);this.poly([[x-.75,1.7,z],[x+.75,1.7,z],[x+.75,2.6,z],[x-.75,2.6,z]],'#f6f1e2','#45656e',1.5);
-      const p=this.project(x,2.32,z+.02),q=this.project(x,1.95,z+.02),run=this.step>=13;if(p&&q){this.drawScreenText(p.x,p.y,run?'EVENING BUS':'LAST BUS',clamp(p.scale*.2,7,13),'#2f5560');this.drawScreenText(q.x,q.y,run?'PILOT 7:15':'CANCELLED',clamp(q.scale*.2,7,13),run?'#2e7d57':'#bc594f')}}
+      const p=this.project(x,2.32,z+.02),q=this.project(x,1.95,z+.02),run=this.step>=13;if(p&&q){this.drawScreenText(p.x,p.y,run?'EVENING BUS':'LAST BUS',clamp(p.scale*.2,7,13),'#2f5560');this.drawScreenText(q.x,q.y,!run?'CANCELLED':this.step>=21?'ROUTE 7 · NIGHTLY':'PILOT 7:15',clamp(q.scale*.2,7,13),run?'#2e7d57':'#bc594f')}}
     // A painted sign at The Stacks for the second mural, from chapter 2 on.
     boycottSign(){if(this.step<7)return;const z=23.3;for(const x of [-24.4,-19.6])this.line([[x,0,z],[x,1.5,z]],'#6d5d4b',4);
       this.poly([[-24.7,1.1,z],[-19.3,1.1,z],[-19.3,2.2,z],[-24.7,2.2,z]],'#183f46','#f0dba7',2);
@@ -287,7 +287,7 @@
     // A standing sign outside City Hall for the council meeting, and the result after the vote.
     councilSign(){if(this.step<6)return;const x=5,z=-31.6;for(const dx of [-1.3,1.3])this.line([[x+dx,0,z],[x+dx,1.9,z]],'#6d5d4b',4);
       this.poly([[x-1.5,.75,z],[x+1.5,.75,z],[x+1.5,2,z],[x-1.5,2,z]],'#fff5d9','#305057',2);
-      const p=this.project(x,1.38,z+.02);if(p){const s=clamp(p.scale*.22,8,13),done=this.step>=13;this.drawScreenText(p.x,p.y-s*.62,done?'PILOT BUS':'PUBLIC',s,done?'#2e7d57':'#bc594f');this.drawScreenText(p.x,p.y+s*.62,done?'APPROVED':'COMMENT',s,done?'#2e7d57':'#bc594f')}}
+      const p=this.project(x,1.38,z+.02);if(p){const s=clamp(p.scale*.22,8,13),done=this.step>=13;this.drawScreenText(p.x,p.y-s*.62,this.step>=20?'ROUTE 7':done?'PILOT BUS':'PUBLIC',s,done?'#2e7d57':'#bc594f');this.drawScreenText(p.x,p.y+s*.62,done?'APPROVED':'COMMENT',s,done?'#2e7d57':'#bc594f')}}
     // The pilot evening bus waiting at the stop once it runs.
     // shortcut: the bus is scenery and does not block walking; make it solid only if canStand learns about chapters without breaking saved positions.
     pilotBus(){if(this.step<14)return;const x1=2.6,x2=13.4,z1=-1.6,z2=.9,c=this.cam.c;

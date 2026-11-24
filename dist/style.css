@@ -34,3 +34,4 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 @media(max-width:395px){.brand{font-size:12px}.hud-actions{gap:3px}.quest-wrap{top:70px}.mobile-pad{padding:0 8px}.mobile-pad button{width:44px;height:47px}.look-pad button{width:39px;height:47px}#mobileAction{width:50px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:0.01ms!important;animation-duration:0.01ms!important}}
 .chart-pick{display:flex;align-items:center;gap:12px;text-align:left}.mini-chart{flex:0 0 64px;height:40px;display:flex;align-items:flex-end;gap:3px;border-bottom:2px solid #33585e}.mini-chart i{flex:1;min-height:2px;background:#e78f80;border-radius:2px 2px 0 0}
+.report-done,.cosigners{margin:10px 0;padding-left:20px;font-weight:800;color:#25564b}.choice small{display:block;font-weight:600;opacity:.8;margin-top:3px}

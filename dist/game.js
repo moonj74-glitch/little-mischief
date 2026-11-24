@@ -279,6 +279,32 @@ window.MischiefTune=(()=>{
   function radio(){radioPicks=[];radioPanel('')}
   function radioPanel(hint){open('RADIO MISCHIEF · 96.1 FM','Three facts, on the air',
     `<div class="dialogue-line">Lou, the host: “You get ninety seconds after the weather. Three facts. Make them ones anybody could check.”</div><div class="choices">${FACTS.map((f,i)=>radioPicks.includes(i)?`<button class="choice picked" disabled>✓ ${f[0]}</button>`:button('fact:'+i,f[0])).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint}</p><div class="count-pill">${radioPicks.length}/3 facts</div>`,'radio')}
+  // Public records: ask for the one record that answers the question. DRAFT content; the budget is fictional.
+  const RECORDS=[['The mayor’s stationery receipts','They are public, and they are funny: four hundred dollars of gold-edged envelopes. But they do not tell you whether the town can afford a bus.'],
+    ['Every email the mayor has ever sent','That is thousands of pages and a fishing trip. A records request works best when it asks for one specific thing.'],
+    ['This year’s transit budget, line by line']];
+  function records(hint){open('CITY HALL · RECORDS DESK','Can the town afford it?',
+    `${art('🗂️')}<div class="dialogue-line">The clerk: “Public records are public. That’s the whole idea. What would you like to see?”</div><p>Your question: <strong>can Mischiefville afford to keep the evening bus?</strong></p><div class="choices">${RECORDS.map((r,i)=>button('record:'+i,r[0])).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint||''}</p>`,'records')}
+  // The café: write the one ask that partners can sign. DRAFT content.
+  const ASKS=[['Fire the mayor.','The council cannot vote on that tonight, and it turns a letter about a bus into a fight about one person. Half your co-signers would leave.'],
+    ['Keep Route 7 running every evening, paid from the evening service reserve, and apply for the regional transit grant.'],
+    ['Free buses everywhere, for everyone, forever.','A lovely dream. But a council cannot say yes to a letter with no plan and no price. Ask for what it can do now.']];
+  const COSIGNERS=['Sunny Side Café','The evening clinic','Homework club at The Stacks','The Mercado','Ink & Trouble'];
+  function cafe(hint){open('SUNNY SIDE CAFÉ · CO-SIGNERS','One letter, many names',
+    `${art('☕')}<div class="dialogue-line">Rosa, who runs the café: “Half the town eats breakfast here. If the letter is clear, they’ll sign it. What exactly are we asking for?”</div><div class="choices">${ASKS.map((a,i)=>button('ask:'+i,a[0])).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint||''}</p>`,'cafe')}
+  // The final vote: put the report in order, then answer the mayor once more. DRAFT content.
+  const REPORT=[['Who needs the bus','Em, Pip and the late-shift printers, in their own words.'],['What we counted','212 rides in four weeks, more every week.'],['How to pay for it','The evening service reserve, and the regional grant.'],['What we ask','Keep Route 7 running every evening.']];
+  const REPORT_WHY=['Start with the people. A council listens to numbers better once it knows who the numbers are.','Next, show what you counted, so the stories are not just stories.','Then the money. A good plan answers “who pays?” before anyone asks.','End with the ask, so the last thing the council hears is what to vote for.'];
+  let reportDone=0,finalRound=-1;
+  function finalVote(){reportDone=0;finalRound=-1;finalPanel('')}
+  function finalPanel(hint){const note=`<p class="training-note"${hint?'':' hidden'}>${hint}</p>`;
+    if(finalRound<0){open('CITY HALL · THE FINAL VOTE','Ninety days, four minutes',
+      `<div class="chamber" aria-hidden="true"><div class="dais">🧑‍⚖️ 👩‍💼 🧔 👵 <b>🤵</b></div><div class="podium">🎤</div><div class="seats">🙂 🙂 🙂 🙂 🙂 🙂 🙂 🙂 🙂 🙂</div></div><p>The chamber is full this time. Put your report in order: pick the part that comes <strong>next</strong>.</p><ol class="report-done">${REPORT.slice(0,reportDone).map(r=>`<li>✓ ${r[0]}</li>`).join('')}</ol><div class="choices">${REPORT.map((r,i)=>i<reportDone?'':button('report:'+i,`${r[0]} <small>${r[1]}</small>`)).join('')}</div>${note}<div class="count-pill">${reportDone}/4 in order</div>`,'final');return}
+    open('CITY HALL · THE FINAL VOTE','The mayor has one more question',
+      `${art('🤵')}<div class="dialogue-line">Mayor Blustermore: “Lovely report. But what happens in winter, when nobody wants to wait at a bus stop?”</div><p>How do you answer?</p><div class="choices">${button('winter:0','Then we will all ride it twice, to make up for it.')}${button('winter:1','We will keep counting and report every season. If riders drop, you will hear it from us first.')}</div>${note}`,'final')}
+  function routeSeven(){advance(20,21);
+    open('THE BUS STOP · ROUTE 7','Mischiefville keeps moving',
+    `${art('🚌','bus')}<p>The new sign goes up at 7:14. At 7:15 the bus pulls in, and this time the board on its front says <strong>ROUTE 7 · EVERY EVENING</strong>. The whole stop sings.</p>${state.chant?`<div class="chant-preview">“${state.chant.split(' / ').map(safeText).join('”<br>“')}”</div>`:''}<div class="dialogue-line">Em: “That’s how it starts. And sometimes, that’s how it ends up staying.”</div><div class="dialogue-line">Jax: “We did it with a chart, a radio show, a records request, a letter and a lot of breakfast. Nobody threw anything. Incredible concept.”</div><p class="small-note">This is the end of the bus story. The town remembers every choice you made. Thank you for playing Little Mischief.</p><div class="choices">${button('journal','SEE YOUR TOWN LEDGER','primary')}${button('close','RIDE ROUTE 7','secondary')}</div>`,'route-seven')}
   // Improvement-plan step 4 (DRAFT content for Jason's review): each wrong option is tempting, and choosing it
   // shows what happens to your crew of six before you try again. No fail state. Options are [letter, text, crew left, what happens].
   const CREW=6;
@@ -361,7 +387,11 @@ window.MischiefTune=(()=>{
   if(state.step>14)lines.push(
     ['Started the ninety days',state.step>14,'The council will vote again. This time it wants numbers.'],
     ['Counted the riders honestly',state.step>15,'212 rides in four weeks, drawn from zero. Honest numbers are louder.'],
-    ['Told the town on Radio Mischief',state.step>16,'Three facts anyone could check. No rumors.']);
+    ['Told the town on Radio Mischief',state.step>16,'Three facts anyone could check. No rumors.'],
+    ['Found the money in the public records',state.step>17,'The evening service reserve: set aside for three years, never spent.'],
+    ['Gathered co-signers',state.step>18,'One clear ask, five names.'],
+    ['Won the final vote',state.step>19,'Five to nothing. The mayor says it was his idea.'],
+    ['Rode Route 7',state.step>20,'Every evening, for everyone. Mischiefville keeps moving.']);
   const two=state.step>6?`<div class="ledger-stat"><small>CHAPTER 2 · PUBLIC COMMENT</small><strong>${Math.min(state.step-6,8)} / 8</strong></div>`:'';
   const three=state.step>14?`<div class="ledger-stat"><small>CHAPTER 3 · NINETY DAYS</small><strong>${state.step-14} / 7</strong></div>`:'';
   open('THE TOWN LEDGER · PROGRESS','The things you changed',
@@ -464,37 +494,46 @@ window.MischiefTune=(()=>{
       [12,'“Public comment is three minutes each. I have timed my breathing.”','Jax keeps checking the City Hall clock.'],
       [14,'“A real bus. With real wheels. I may cry on it.”','Jax got the first ticket. It was free. Jax framed it anyway.'],
       [15,'“Ari has the tally. Ari always has the tally.”','Jax is counting buses that go past. It is one bus. Jax keeps counting it.'],
-      [17,'“The radio played us between a polka and the weather. We have arrived.”','Jax is humming the polka.']],
+      [17,'“The radio played us between a polka and the weather. We have arrived.”','Jax is humming the polka.'],
+      [19,'“Five names on one page. That’s a choir.”','Jax is practicing the report in the mirror of a parked car.'],
+      [21,'“Route 7. Every evening. I may cry on it again.”','Jax has a season pass. Jax framed that too.']],
     jo:[[0,'“I brought a ukulele, three stubborn rhymes, and absolutely no permission slip.”','Jo turns community ideas into original songs and chants.'],
       [4,'“Pip has been singing our chant in the café line. Loudly. The barista is now part of the movement.”','Jo is teaching the chant to anyone who stands still long enough.'],
       [5,'“Take the posters to the bus stop. A chant with no posters is just a very confident choir.”','Jo is tuning up for the bus stop.'],
       [6,'“Loud, kind, and home before dark. My mother would be thrilled.”','Jo is already writing a second verse.'],
       [8,'“I wrote a ride-share jingle. It goes ‘beep beep, neighbor.’ That is the whole jingle.”','Jo is humming in the key of carpool.'],
-      [14,'“Everybody sing for the driver! Not too loud. Okay, a bit loud.”','Jo is leading the bus stop in song.']],
+      [14,'“Everybody sing for the driver! Not too loud. Okay, a bit loud.”','Jo is leading the bus stop in song.'],
+      [21,'“I wrote a verse for Route 7. It rhymes ‘seven’ with ‘seven.’ It’s a choice.”','Jo is leading the stop in the new verse.']],
     shopkeeper:[[0,'“The mayor buys expensive stationery to write letters complaining about posters.”','Ms. Dot runs the print shop and refuses to make boring flyers.'],
       [5,'“Your poster is up on three walls and one very patient post.”','Ms. Dot is cleaning ink off everything, including the cat.'],
       [6,'“The mayor’s office called to order a poster. I told them we were sold out. We were not sold out.”','Ms. Dot has framed the first print.'],
       [12,'“I printed the council agenda. I fixed three typos. On their copy.”','Ms. Dot is wearing her good apron.'],
-      [14,'“The mayor ordered a poster. I said yes this time. It says I ♥ BUSES. He picked the font.”','Ms. Dot is printing pilot route timetables.']],
+      [14,'“The mayor ordered a poster. I said yes this time. It says I ♥ BUSES. He picked the font.”','Ms. Dot is printing pilot route timetables.'],
+      [20,'“IT WAS MY IDEA, in 72-point type. He ordered two hundred.”','Ms. Dot is laughing too hard to print straight.']],
     kid:[[0,'“Is cancelling the bus the same as cancelling my math homework? Asking for a friend.”','Pip is too young for the campaign but knows exactly who needs a ride.'],
       [4,'“I learned the chant in one try. My big brother has heard it forty times since. He’s very supportive.”','Pip is humming. Pip is always humming now.'],
       [5,'“I’m too young to speak at council, so I’m in charge of holding the sign straight. It’s a big job.”','Pip is holding the sign very straight.'],
       [6,'“Does this mean I can take the bus to the library by myself? …With a grown-up. I know. I know.”','Pip has drawn a bus on the back of the sign.'],
       [11,'“Did you write down the laundromat part? Make sure they know about the dryers.”','Pip is practicing a serious face for the council.'],
-      [14,'“I rode the bus to the library. With a grown-up. It was the best four minutes of my life.”','Pip has a library card and a bus pass, side by side.']],
+      [14,'“I rode the bus to the library. With a grown-up. It was the best four minutes of my life.”','Pip has a library card and a bus pass, side by side.'],
+      [18,'“Homework club has eleven kids now. I counted. Twice. Ari taught me.”','Pip is carrying a very small clipboard.'],
+      [21,'“Route 7 forever. Or at least till I’m old. Like twelve.”','Pip is waving at the bus with both arms.']],
     neighbor:[[0,'“I can make tea, fix bikes, and run the signup sheet. I will not make another group chat.”','Ari maintains the neighborhood garden and ride-share board.'],
       [4,'“Jo taught us the chant. I can confirm it is stuck in my head forever.”','Ari has started tapping the beat on the garden fence.'],
       [5,'“I don’t do crowds. This is fine. This is a small crowd. A crowd-ette.”','Ari brought tea for everyone, as promised.'],
       [6,'“I made a group chat. Don’t look at me.”','The group chat already has a rule about bus puns. Nobody follows it.'],
       [9,'“Nine trips covered. It works! It is also exhausting. That is why we need a bus.”','Ari is color-coding the ride board.'],
       [14,'“I muted the ride-share group chat. Out of joy.”','Ari is waving at the bus driver.'],
-      [16,'“The chart is up. People keep stopping to look at it. One man saluted it.”','Ari has started a second tally, of people looking at the first one.']],
+      [16,'“The chart is up. People keep stopping to look at it. One man saluted it.”','Ari has started a second tally, of people looking at the first one.'],
+      [21,'“I’m keeping the tally going. Every season. I promised the council. Also I like it.”','Ari has a new clipboard. It is laminated.']],
     elder:[[0,'“When I was your age, we saved a park with folding chairs and an extremely loud brass band.”','Em remembers how small neighborhood actions add up.'],
       [4,'“That chant has a good bounce. Ours had a tuba. You’ve got heart instead, which is lighter to carry.”','Em is keeping time with one foot.'],
       [5,'“Bring water, know your way home, and look after the person next to you. That’s most of organizing.”','Em has done this before.'],
       [6,'“The bus isn’t saved yet. But look at everybody. That’s how it starts.”','Em is smiling like someone who saw this coming.'],
       [10,'“Speak slowly, look at the council, and bring water. Same rules as always.”','Em has saved seats in the front row.'],
-      [14,'“That’s how it starts. I told you.”','Em is first in line for the 7:15.']],
+      [14,'“That’s how it starts. I told you.”','Em is first in line for the 7:15.'],
+      [17,'“Records requests. We used to do those on paper, with a lot of waiting. Bring a sandwich.”','Em has done this before, too.'],
+      [21,'“I don’t need a flashlight on the way home anymore. The owl is furious.”','Em rides Route 7 to the clinic every evening.']],
     billboard:[[0,'“Only I can make the buses late on time!” — Mayor Blustermore','You can critique a silly sign without needing to throw anything at it.'],
       [2,'“Walking is free, and so is my opinion!” — Mayor Blustermore','The sign has been repainted. Somebody at City Hall is nervous.'],
       [4,'“Music should be enjoyed quietly, alone, in a soundproof room.” — Mayor Blustermore','The mayor has heard the chant.'],
@@ -502,21 +541,24 @@ window.MischiefTune=(()=>{
       [6,'“I have scheduled a meeting about all these meetings.” — Mayor Blustermore','The mayor has noticed the crowd.'],
       [7,'“Public comment is a wonderful tradition that I am considering cancelling.” — Mayor Blustermore','The billboard looks a little sweaty.'],
       [13,'“I have always supported buses. Always.” — Mayor Blustermore','Freshly repainted. The paint is still wet.'],
-      [16,'“Numbers are just opinions with a calculator.” — Mayor Blustermore','Someone has drawn a tiny honest chart in the corner.']],
+      [16,'“Numbers are just opinions with a calculator.” — Mayor Blustermore','Someone has drawn a tiny honest chart in the corner.'],
+      [20,'“Route 7 was my idea.” — Mayor Blustermore','Nobody has corrected the billboard. Everybody knows.']],
     history:[[0,'A mural records the Freedom Rides of 1961.','Its three stops are painted on the plaza. Walk onto one to read it.']],
     rehearsal:[[0,'The Nest has a training space.','Being prepared is a skill, not a personality.']],
     chant:[[0,'Jo has an original music workshop.','The mayor has already complained about the rhyme scheme.']],
     poster:[[0,'Ms. Dot is keeping the print shop open.','Nonviolent mischief looks especially good in coral ink.']],
     rally:[[0,'The bus stop is waiting.','One well-organized crew can make a difference.'],
       [6,'The crew’s banner is still up.','Next stop: public comment at the council meeting.'],
-      [14,'The 7:15 pilot bus is running.','Ninety days to show the town needs it.']],
+      [14,'The 7:15 pilot bus is running.','Ninety days to show the town needs it.'],
+      [21,'Route 7 runs every evening.','The timetable says so, in Ms. Dot’s best ink.']],
     history2:[[0,'The Stacks has a second mural.','It tells how Montgomery, Alabama kept moving during the 1955–56 bus boycott.']],
     rides:[[0,'The ride-share board is still blank.','Ari is looking for thumbtacks.'],[9,'The ride-share board is full of names and arrows.','A few trips covered for now. A bus would cover everyone.'],
       [15,'Ari’s tally sheet is clipped to the board.','Four weeks of rides, counted one at a time.'],[16,'The honest chart is pinned to the board.','Bars from zero. More riders every week.']],
     radio:[[0,'Radio Mischief. The ON AIR light is off.','The station plays mostly polka and weather.'],[17,'Radio Mischief is playing your segment again.','Someone requested it twice. It was Jax.']],
-    records:[[0,'The records desk at City Hall.','Anyone can ask to see the town’s public records.']],
-    cafe:[[0,'Sunny Side Café. It smells like toast.','The owner knows everyone, and everyone’s order.']],
-    council:[[0,'City Hall. The chamber doors are closed.','Public comment happens at council meetings.'],[13,'The council chamber is empty now.','Somebody left a note on the podium: “Good speech.”']]
+    records:[[0,'The records desk at City Hall.','Anyone can ask to see the town’s public records.'],[18,'The transit binder is back on its shelf.','The clerk has put a bookmark at the evening service reserve.']],
+    cafe:[[0,'Sunny Side Café. It smells like toast.','Rosa, who runs it, knows everyone, and everyone’s order.'],[19,'Sunny Side Café. The letter is framed by the till.','Five names, one ask, and a toast crumb.']],
+    council:[[0,'City Hall. The chamber doors are closed.','Public comment happens at council meetings.'],[13,'The council chamber is empty now.','Somebody left a note on the podium: “Good speech.”'],
+      [19,'The council chamber. Tonight is the final vote.','The ninety days are up.'],[20,'The council chamber is empty again.','Five to nothing. The note on the podium now says “Good report.”']]
   };
   const talkFor=id=>{const list=TALK[id];if(!list)return null;let line=list[0];for(const l of list)if(state.step>=l[0])line=l;return line};
   function ambient(id,p){
@@ -532,6 +574,10 @@ window.MischiefTune=(()=>{
     if(id==='jax'&&s===14){chapterThree();return}
     if((id==='rides'||id==='neighbor')&&s===15){chart('');return}
     if(id==='radio'&&s===16){radio();return}
+    if(id==='records'&&s===17){records('');return}
+    if(id==='cafe'&&s===18){cafe('');return}
+    if(id==='council'&&s===19){finalVote();return}
+    if(id==='rally'&&s===20){routeSeven();return}
     if(id==='jax'){if(state.step===0)jax();else ambient(id,{name:'Jax'})}
     else if(id==='jo'&&state.step===3)chant();
     else if(id==='shopkeeper'&&state.step===4)poster();
@@ -658,6 +704,14 @@ window.MischiefTune=(()=>{
     if(act.startsWith('reply:')){const o=INTERRUPTS[councilRound]?.options[+act.split(':')[1]];if(!o)return;if(o[1]){councilPanel(o[1]+' Try a calmer answer.');settle();return}
       if(councilRound<INTERRUPTS.length-1){councilRound++;councilPanel('');settle();return}
       advance(12,13);open('CITY HALL · THE VOTE','A 90-day pilot bus',`${art('🗳️')}<p>The council talks for a long time. Then it votes, four to one, for a 90-day pilot evening bus. The one “no” is the mayor, who says he is “voting no in favor of yes, procedurally.”</p><div class="dialogue-line">Em, from the front row: “Speak slowly, look at the council, bring water. Told you.”</div><div class="choices">${button('close','MEET THE FIRST BUS','primary')}</div>`,'voted');return}
+    if(act.startsWith('record:')){const r=RECORDS[+act.split(':')[1]];if(!r)return;if(r[1]){records(r[1]+' Ask for the record that answers your question.');settle();return}
+      advance(17,18);open('CITY HALL · THE TRANSIT BUDGET','A line nobody reads',`${art('📑')}<p>The clerk brings a thick binder. Halfway through, under “Transit,” there is a line called <strong>Evening service reserve</strong>. It has been set aside for evening buses for three years, and nobody has spent it.</p><div class="dialogue-line">The clerk: “It covers most of a year. A regional transit grant could cover the rest, if the council applies. Nobody ever asks to see this binder.”</div><p>Now the town needs to ask for it, together, in writing.</p><div class="choices">${button('close','WRITE THE LETTER AT THE CAFÉ','primary')}</div>`,'records-found');return}
+    if(act.startsWith('ask:')){const a=ASKS[+act.split(':')[1]];if(!a)return;if(a[1]){cafe(a[1]+' Write a different ask.');settle();return}
+      advance(18,19);open('SUNNY SIDE CAFÉ · THE LETTER','Five names, one ask',`${art('✍️')}<p>One clear ask, one page. By lunch it has five names on it:</p><ul class="cosigners">${COSIGNERS.map(c=>`<li>✓ ${c}</li>`).join('')}</ul><div class="dialogue-line">Rosa: “I signed it twice. Once for the café, once for the toast.”</div><div class="choices">${button('close','TAKE IT TO THE FINAL VOTE','primary')}</div>`,'letter');return}
+    if(act.startsWith('report:')){const i=+act.split(':')[1];if(!REPORT[i]||i<reportDone)return;if(i!==reportDone){finalPanel(`Not yet. ${REPORT_WHY[reportDone]}`);settle();return}
+      reportDone++;if(reportDone===REPORT.length)finalRound=0;finalPanel('');settle();return}
+    if(act.startsWith('winter:')){if(act==='winter:0'){finalPanel('Ari would honestly try. But it is not an answer to the question. Give a real answer.');settle();return}
+      advance(19,20);open('CITY HALL · THE FINAL VOTE','Five to nothing',`${art('🗳️')}<p>The council votes five to nothing to keep Route 7 running every evening, paid from the evening service reserve, and to apply for the regional grant.</p><p>The fifth “yes” is the mayor. He says he is voting yes “because, as everyone knows, it was my idea.”</p><div class="dialogue-line">Ms. Dot, under her breath: “I’ll print that on a poster.”</div><div class="choices">${button('close','TO THE BUS STOP','primary')}</div>`,'final-voted');return}
     if(act.startsWith('train:')){const i=+act.split(':')[1],t=training[trainingRound];if(i!==t.best){const o=t.options[i];document.querySelector('.training-note')?.remove();$('crewRow').outerHTML=crewRow(o[2]);const note=document.createElement('p');note.className='training-note';note.textContent=`${o[3]} Try another response.`;b.closest('.choices').after(note);note.scrollIntoView?.({block:'nearest'});announce(note.textContent);b.disabled=true;b.closest('.choices').querySelector('button:not(:disabled)')?.focus();return}trainingResponses.push(i);if(trainingRound<2){trainingRound++;trainingPanel();setNotice(t.reply,3000)}else{state.training=3;advance(2,3);open('NONVIOLENCE ACADEMY · SKILL EARNED','Keep your crew safe',`${art('🛡️')}<p>Three rehearsals completed. You practiced staying grounded, refusing invitations to violence, and choosing a safe exit when necessary.</p><p><strong>Remember:</strong> recognize actions and risk, not supposed “infiltrator” identities.</p><div class="choices">${button('close','FIND JO AT THE CHANT FORGE','primary')}</div>`,'trained')}return}
     if(act.startsWith('lyric:')){songPieces.push(chantSets[songPieces.length][+act.split(':')[1]]);chantPage();return}
     if(act==='chant-reset'){chant();return}

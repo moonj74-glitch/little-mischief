@@ -195,4 +195,33 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   pass('chapter 3 opens from Jax; a stretched chart and a cherry-picked night are turned back; three checkable facts go on the air; the ledger counts 3 / 7');
 }
 
+// 8. Chapter 3, steps 17-21: the records desk, the café letter, the final vote and Route 7.
+{
+  const g=boot({...stage(6),step:17});g.start();const saved=()=>JSON.parse(g.store.value),html=()=>g.$('panelContent').innerHTML;
+  const signs=()=>{g.drawn.length=0;g.standAt(8,12);g.world.camera();g.world.timetable();g.world.councilSign();return g.drawn.map(d=>d[0])};
+  g.world.onInteract('records',{id:'records',name:'Records desk'});assert.equal(g.title(),'Can the town afford it?');
+  g.act('record:0');assert.match(html(),/gold-edged envelopes.*Ask for the record that answers your question\./s);
+  g.act('record:1');assert.match(html(),/one specific thing/);assert.equal(saved().step,17,'a fishing trip costs nothing');
+  g.act('record:2');assert.equal(saved().step,18);assert.equal(g.title(),'A line nobody reads');assert.equal(g.world.goalId(),'cafe');
+  g.world.onInteract('cafe',{id:'cafe',name:'Sunny Side Café'});assert.equal(g.title(),'One letter, many names');
+  g.act('ask:0');assert.match(html(),/fight about one person/);g.act('ask:2');assert.match(html(),/no plan and no price/);
+  g.act('ask:1');assert.equal(saved().step,19);assert.match(html(),/Ink &amp; Trouble|Ink & Trouble/);assert.equal(g.world.goalId(),'council');
+  g.world.onInteract('council',{id:'council',name:'Council chamber'});assert.equal(g.title(),'Ninety days, four minutes');
+  g.act('report:3');assert.match(html(),/Not yet\. Start with the people\./,'the ask cannot come first');
+  g.act('report:0');g.act('report:2');assert.match(html(),/Not yet\. Next, show what you counted/);
+  g.act('report:1');g.act('report:2');assert.match(html(),/3\/4 in order/);
+  g.act('report:3');assert.equal(g.title(),'The mayor has one more question');
+  g.act('winter:0');assert.match(html(),/not an answer to the question/);assert.equal(saved().step,19);
+  assert.ok(!signs().includes('ROUTE 7'),'before the vote the sign still says PILOT BUS');
+  g.act('winter:1');assert.equal(saved().step,20);assert.equal(g.title(),'Five to nothing');assert.equal(g.world.goalId(),'rally');
+  assert.ok(signs().includes('ROUTE 7'),'after the vote the City Hall sign says ROUTE 7');assert.equal(g.world.billboardText(),'ROUTE 7 WAS MY IDEA!');
+  g.world.onInteract('rally',{id:'rally',name:'The Last Bus'});assert.equal(g.title(),'Mischiefville keeps moving');
+  assert.equal(saved().step,21);assert.equal(g.world.goalId(),null,'the story is finished: no pointer');
+  assert.ok(signs().includes('ROUTE 7 · NIGHTLY'),'the timetable says Route 7 runs nightly');
+  assert.equal(g.$('questText').textContent,'Mischiefville keeps moving');
+  g.act('journal');assert.match(html(),/CHAPTER 3 · NINETY DAYS<\/small><strong>7 \/ 7/);assert.match(html(),/✓ Rode Route 7/);
+  assert.deepEqual(Object.keys(saved()),Object.keys(BASE),'the finale keeps exactly the twelve fields');
+  pass('the records desk, the café letter and the final vote each turn back tempting answers with reasons; Route 7 changes the signs and the ledger reaches 7 / 7');
+}
+
 console.log(`\n${checks} town checks passed`);
