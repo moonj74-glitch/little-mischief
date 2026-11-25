@@ -65,7 +65,8 @@
       // Phase 2: the print shop's own door, beside the print yard.
       {id:'printshop',name:'Ink & Trouble',x:-12.6,z:-8.8,icon:'✎',door:true},
       {id:'stacks',name:'The Stacks',x:-17,z:23.2,icon:'✷',door:true},
-      {id:'nest',name:'The Nest',x:20,z:-9.6,icon:'✦',door:true}
+      {id:'nest',name:'The Nest',x:20,z:-9.6,icon:'✦',door:true},
+      {id:'cityhall',name:'City Hall offices',x:7.5,z:-31.4,icon:'⚖',door:true}
     ]
   };
   // Interiors (Phase 2). A room is drawn on its own, like a dollhouse with the near walls cut low, in its own
@@ -104,7 +105,13 @@
       props:[{x:-3,z:-3.7,w:4.4,d:.5,h:2.2,top:'#f6f1e2',side:'#d9cdb0',label:'PLANNING WALL',labelColor:'#e78f80'},
         {x:3.6,z:-3,w:2.4,d:1.2,h:.9,top:'#cc7866',side:'#a85d50',label:'TEA',labelColor:'#f6f1e2'}],
       people:[],
-      spots:[{id:'wall',name:'Planning wall',x:-3,z:-2.6,icon:'▤'},{id:'mats',name:'Practice mats',x:1.2,z:.4,icon:'✦'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]}
+      spots:[{id:'wall',name:'Planning wall',x:-3,z:-2.6,icon:'▤'},{id:'mats',name:'Practice mats',x:1.2,z:.4,icon:'✦'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]},
+    cityhall:{name:'City Hall',caption:'City Hall · council offices',door:'cityhall',goal:'agenda',w:12,d:9,h:3.2,floor:'#efe2c4',wall:'#e6cf9d',trim:'#fff0cf',
+      entry:{x:0,z:2.6},outside:{x:7.5,z:-31.4},
+      props:[{x:3,z:-2.9,w:3.4,d:1.4,h:1,top:'#6d4b3a',side:'#563a2d',label:'THE MAYOR’S DESK',labelColor:'#ffce76'},
+        {x:-4.2,z:-3.4,w:2.4,d:.9,h:2,top:'#8c9ba0',side:'#6f7d82',label:'PUBLIC RECORDS',labelColor:'#f6f1e2'}],
+      people:[{id:'clerk',name:'The clerk',x:-2,z:-1.9,color:'#45656e',hair:'#6b4a35',skin:'#e0b38f'}],
+      spots:[{id:'agenda',name:'Council agenda',x:-.2,z:-2.4,icon:'▤'},{id:'mayordesk',name:'The mayor’s desk',x:3,z:-1.5,icon:'!'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]}
   };
   class TownWorld{
     constructor(canvas){

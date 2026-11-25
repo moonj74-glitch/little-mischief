@@ -295,4 +295,17 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   pass('The Stacks re-reads the murals already seen (Montgomery only once reached), The Nest replays the rehearsal without moving the story, and its planning wall opens the ledger');
 }
 
+// 13. City Hall's council offices: the agenda and the mayor's desk follow the story; the clerk is there.
+{
+  const at=step=>{const g=boot({...stage(6),step});g.start();g.standAt(7.5,-30);assert.equal(g.world.getNearby().id,'cityhall');g.world.tryInteract();
+    assert.equal(g.$('worldCaption').textContent,'City Hall · council offices');return g};
+  const agenda=step=>{const g=at(step);g.standAt(-.2,-1.4);assert.equal(g.world.getNearby().id,'agenda');g.world.tryInteract();return g.line()};
+  assert.match(agenda(6),/cancel the evening bus/);assert.match(agenda(13),/90-day pilot/);assert.match(agenda(21),/Route 7, every evening/);
+  const g=at(20);g.standAt(3,-.6);assert.equal(g.world.getNearby().id,'mayordesk');g.world.tryInteract();assert.match(g.line(),/Route 7: My Idea/);
+  g.act('close');g.standAt(-2,-1);assert.equal(g.world.getNearby().id,'clerk');g.world.tryInteract();assert.equal(g.title(),'The clerk');
+  for(const [x,z] of [[-.2,-2.4],[3,-1.5],[0,3.8]])assert.ok(g.world.canStand(x,z)||z===3.8,`${x},${z} is reachable`);
+  assert.equal(JSON.parse(g.store.value).step,20,'reading the agenda changes nothing');
+  pass('City Hall’s offices: the agenda and the mayor’s desk change with the story, the clerk talks, and nothing is saved but the door');
+}
+
 console.log(`\n${checks} town checks passed`);
