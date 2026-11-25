@@ -245,4 +245,34 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   pass('Radio Mischief and the café can be walked into and out of; walls and furniture hold; the save stays outside; restore starts outside');
 }
 
+// 10. Town decor still draws once rooms exist (a room's furniture once replaced the town's box helper by name,
+// and the planters, press table, chant kit and pilot bus silently drew nothing).
+{
+  const g=boot({...stage(6),step:21});g.start();g.standAt(-25,4);g.world.camera();g.fills.length=0;g.world.planter(-25,4);
+  assert.ok(g.fills.includes('#8faf7f'),'a planter draws its green top');
+  g.standAt(8,4);g.world.camera();g.fills.length=0;g.world.pilotBus();
+  assert.ok(g.fills.includes('#f2b74e'),'the pilot bus draws its yellow body');
+  pass('town decor (planters, the pilot bus) still draws with rooms in the game');
+}
+
+// 11. Replayable workshops (Phase 3): the press room reprints the poster; the Chant Forge makes a new chant.
+{
+  const g=boot(stage(6));g.start();const saved=()=>JSON.parse(g.store.value),html=()=>g.$('panelContent').innerHTML;
+  g.standAt(-12.6,-7.4);assert.equal(g.world.getNearby().id,'printshop');g.world.tryInteract();
+  assert.equal(g.$('worldCaption').textContent,'Ink & Trouble · the press room');
+  g.standAt(-2.8,-.4);assert.equal(g.world.getNearby().id,'press');g.world.tryInteract();assert.equal(g.title(),'Print a fresh run');
+  assert.match(html(),/value="1" selected>OUR TOWN, OUR RIDE/,'the current slogan is already chosen');assert.match(html(),/value="mint" selected/,'and the current ink');
+  g.$('slogan').value='2';g.$('ink').value='coral';g.act('reprint');
+  assert.equal(g.title(),'A fresh run');assert.equal(saved().slogan,'NEIGHBORS OVER NONSENSE');assert.equal(saved().palette,'coral');assert.equal(saved().step,6,'a reprint does not move the story');
+  assert.equal(g.world.slogan,'NEIGHBORS OVER NONSENSE','the notice board in town shows the new run');
+  assert.deepEqual([saved().x,saved().z],[-12.6,-8.8],'saved at the print shop door');
+  const early=boot(stage(4));early.start();early.world.enterRoom('printshop');early.world.onInteract('press',{id:'press',name:'The big press'});
+  assert.equal(early.title(),'The big press','before the first poster, the press only explains itself');assert.equal(JSON.parse(early.store.value).poster,false);
+  const c=boot(stage(6));c.start();c.world.onInteract('chant',{id:'chant',name:'Chant Forge'});assert.equal(c.title(),'Make some useful noise');
+  c.act('lyric:1');c.act('lyric:2');for(const i of [1,2,3,4])c.act('beat:'+i);
+  assert.equal(JSON.parse(c.store.value).chant,'The streets belong to all! / Show up, speak out, stay kind!');assert.equal(JSON.parse(c.store.value).step,6);
+  assert.match(c.$('panelContent').innerHTML,/BACK TO THE TOWN/,'a remade chant does not send you back to the print shop');
+  pass('the press room reprints the poster in a new slogan and ink, the town board follows, and the Chant Forge makes a new chant, all without moving the story');
+}
+
 console.log(`\n${checks} town checks passed`);

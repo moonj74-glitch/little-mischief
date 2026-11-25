@@ -61,7 +61,9 @@
       // Chapter 3 places: outside Radio Mischief's door, City Hall's records desk, and the café's door.
       {id:'radio',name:'Radio Mischief',x:-34.5,z:-10,icon:'📻',door:true},
       {id:'records',name:'Records desk',x:-7,z:-31,icon:'🗂'},
-      {id:'cafe',name:'Sunny Side Café',x:33.5,z:9,icon:'☕',door:true}
+      {id:'cafe',name:'Sunny Side Café',x:33.5,z:9,icon:'☕',door:true},
+      // Phase 2: the print shop's own door, beside the print yard.
+      {id:'printshop',name:'Ink & Trouble',x:-12.6,z:-8.8,icon:'✎',door:true}
     ]
   };
   // Interiors (Phase 2). A room is drawn on its own, like a dollhouse with the near walls cut low, in its own
@@ -80,7 +82,14 @@
       props:[{x:0,z:-3,w:6,d:1.2,h:1.1,top:'#8a5a44',side:'#6e4636',label:'TOAST',labelColor:'#f6f1e2'},
         {x:-3.8,z:.8,w:1.4,d:1.4,h:.8,top:'#fdf1d3',side:'#c9a27e'},{x:3.8,z:.8,w:1.4,d:1.4,h:.8,top:'#fdf1d3',side:'#c9a27e'}],
       people:[{id:'rosa',name:'Rosa',x:1.2,z:-4,color:'#6c8991',hair:'#2d2a2e',skin:'#b67958'}],
-      spots:[{id:'counter',name:'Café counter',x:-.8,z:-1.7,icon:'☕'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]}
+      spots:[{id:'counter',name:'Café counter',x:-.8,z:-1.7,icon:'☕'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]},
+    printshop:{name:'Ink & Trouble',caption:'Ink & Trouble · the press room',door:'printshop',goal:'press',w:12,d:9,h:2.8,floor:'#e3d6c0',wall:'#c97861',trim:'#f9e3b5',
+      entry:{x:0,z:2.6},outside:{x:-12.6,z:-8.8},
+      props:[{x:-2.8,z:-2.6,w:3.2,d:1.6,h:1.6,top:'#3f6b74',side:'#2f5560',label:'THE BIG PRESS',labelColor:'#ffce76'},
+        {x:4.2,z:-3.4,w:2.4,d:.9,h:2,top:'#f3e7cc',side:'#c9b79a',label:'PAPER',labelColor:'#f6f1e2'},
+        {x:3.6,z:1.4,w:2.6,d:1.2,h:.9,top:'#c99161',side:'#a9774f'}],
+      people:[{id:'printer',name:'Sol',x:.9,z:-2.5,color:'#8aa35f',hair:'#1f2428',skin:'#6e4433'}],
+      spots:[{id:'press',name:'The big press',x:-2.8,z:-1.2,icon:'✎'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]}
   };
   class TownWorld{
     constructor(canvas){
@@ -362,13 +371,13 @@
         const mx=(x1+x2)/2,mz=(z1+z2)/2,near=(c.x-mx)*nx+(c.z-mz)*nz>0,h=near?.35:r.h;
         objects.push({d:this.depth(mx,h/2,mz)+(near?-50:50),draw:()=>{this.poly([[x1,0,z1],[x2,0,z2],[x2,h,z2],[x1,h,z1]],near?r.trim:r.wall,'#305057',1.5);if(!near)this.line([[x1,h*.62,z1],[x2,h*.62,z2]],'#ffffff55',3)}});
       }
-      for(const b of r.props)objects.push({d:this.depth(b.x,b.h/2,b.z),draw:()=>this.box(b)});
+      for(const b of r.props)objects.push({d:this.depth(b.x,b.h/2,b.z),draw:()=>this.furniture(b)});
       for(const m of r.stands||[])objects.push({d:this.depth(m.x,.8,m.z),draw:()=>{this.line([[m.x,0,m.z],[m.x,1.45,m.z]],'#2f3b3d',3);const h=this.project(m.x,1.55,m.z);if(h){const c=this.ctx;c.fillStyle='#2f3b3d';c.beginPath();c.arc(h.x,h.y,clamp(h.scale*.12,3,9),0,TAU);c.fill()}}}); // a microphone stand
       for(const p of [scene.people[0],...r.people])objects.push({d:this.depth(p.x,1,p.z),draw:()=>this.person(p)});
       objects.sort((a,b)=>b.d-a.d);for(const o of objects)o.draw();
     }
     // A piece of furniture: the sides that face the camera, then the top, then its sign if it has one.
-    box(b){const c=this.cam.c,x1=b.x-b.w/2,x2=b.x+b.w/2,z1=b.z-b.d/2,z2=b.z+b.d/2;
+    furniture(b){const c=this.cam.c,x1=b.x-b.w/2,x2=b.x+b.w/2,z1=b.z-b.d/2,z2=b.z+b.d/2;
       for(const [ax,az,bx,bz,nx,nz] of [[x1,z1,x2,z1,0,-1],[x2,z1,x2,z2,1,0],[x2,z2,x1,z2,0,1],[x1,z2,x1,z1,-1,0]])
         if((c.x-(ax+bx)/2)*nx+(c.z-(az+bz)/2)*nz>0)this.poly([[ax,0,az],[bx,0,bz],[bx,b.h,bz],[ax,b.h,az]],b.side,'#305057',1.2);
       this.poly([[x1,b.h,z1],[x2,b.h,z1],[x2,b.h,z2],[x1,b.h,z2]],b.top,'#305057',1.2);

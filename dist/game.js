@@ -341,9 +341,9 @@ window.MischiefTune=(()=>{
     if(beatCount===4)chantDone();
   }
   function chantDone(){
-    state.chant=songPieces.join(' / ');advance(3,4);
+    state.chant=songPieces.join(' / ');if(state.step!==3)save();advance(3,4);
     const row=(i,who,line)=>`<div class="sing-row" id="singRow${i}"><small>${who}</small><strong>${safeText(line)}</strong></div>`;
-    open('CHANT FORGE · ORIGINAL MUSIC','The town can sing it!',`${art('🎵')}<div class="singalong">${row(0,'JO CALLS',songPieces[0])}${row(1,'THE NEIGHBORS ANSWER',songPieces[0])}${row(2,'JO CALLS',songPieces[1])}${row(3,'THE NEIGHBORS ANSWER',songPieces[1])}<div class="sing-crowd" id="singCrowd" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p>You made an original two-line chant. Jo starts teaching it to the neighbors. Their little feet find the beat.</p><div class="choices">${button('close','TAKE THE WORDS TO THE PRINT SHOP','primary')}</div>`,'chant-finished');
+    open('CHANT FORGE · ORIGINAL MUSIC','The town can sing it!',`${art('🎵')}<div class="singalong">${row(0,'JO CALLS',songPieces[0])}${row(1,'THE NEIGHBORS ANSWER',songPieces[0])}${row(2,'JO CALLS',songPieces[1])}${row(3,'THE NEIGHBORS ANSWER',songPieces[1])}<div class="sing-crowd" id="singCrowd" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div><p>You made an original two-line chant. Jo starts teaching it to the neighbors. Their little feet find the beat.</p><div class="choices">${button('close',state.step>=4?'BACK TO THE TOWN':'TAKE THE WORDS TO THE PRINT SHOP','primary')}</div>`,'chant-finished');
     runStage();
   }
   // Keeps the pads pulsing while the player taps along, and the sing-along moving once the chant is done.
@@ -361,8 +361,9 @@ window.MischiefTune=(()=>{
   }
   const slogans=['LET THE BUS ROLL','OUR TOWN, OUR RIDE','NEIGHBORS OVER NONSENSE'];
   const inks={sunshine:['#ffce76','#193e49'],mint:['#b4dac0','#244b53'],coral:['#e78f80','#fffbe4']};
-  function poster(){open('INK & TROUBLE · PRINT SHOP','Design a tiny revolution',
-    `<p>Ms. Dot has exactly one rule: “If the mayor hates the poster, spell-check it twice.” Make something the whole neighborhood can stand behind.</p><div class="poster-workbench"><div class="poster-preview" id="posterPreview"><div class="poster-symbol">🚌</div><strong id="posterWords">${slogans[0]}</strong><div>✳ LITTLE MISCHIEF ✳</div></div><div class="poster-controls"><label for="slogan">THE MESSAGE</label><select id="slogan">${slogans.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select><label for="ink">THE INK</label><select id="ink"><option value="sunshine">Sunshine yellow</option><option value="mint">Garden mint</option><option value="coral">Maximum coral</option></select>${button('print','PRINT & POST','primary')}<small>Fictional advocacy art. No real names or political targets.</small></div></div>`, 'poster');updatePoster()}
+  // again: the replayable workshop in the press room, which starts from the poster already up.
+  function poster(again){open(again?'INK & TROUBLE · THE PRESS ROOM':'INK & TROUBLE · PRINT SHOP',again?'Print a fresh run':'Design a tiny revolution',
+    `<p>Ms. Dot has exactly one rule: “If the mayor hates the poster, spell-check it twice.” Make something the whole neighborhood can stand behind.</p><div class="poster-workbench"><div class="poster-preview" id="posterPreview"><div class="poster-symbol">🚌</div><strong id="posterWords">${slogans[0]}</strong><div>✳ LITTLE MISCHIEF ✳</div></div><div class="poster-controls"><label for="slogan">THE MESSAGE</label><select id="slogan">${slogans.map((s,i)=>`<option value="${i}"${again&&s===state.slogan?' selected':''}>${s}</option>`).join('')}</select><label for="ink">THE INK</label><select id="ink">${[['sunshine','Sunshine yellow'],['mint','Garden mint'],['coral','Maximum coral']].map(([v,n])=>`<option value="${v}"${again&&v===state.palette?' selected':''}>${n}</option>`).join('')}</select>${again?button('reprint','REPRINT & REPOST','primary'):button('print','PRINT & POST','primary')}<small>Fictional advocacy art. No real names or political targets.</small></div></div>`, 'poster');updatePoster()}
   function updatePoster(){const p=$('posterPreview');if(!p)return;const ink=$('ink').value,idx=+$('slogan').value;p.style.background=inks[ink][0];p.style.color=inks[ink][1];$('posterWords').textContent=slogans[idx]}
   function rally(){open('THE LAST BUS · FINALE','A crowd at the bus stop',
     `${art('🚌','bus')}<p>Your crew arrives with posters and a chant. The mayor’s spokesman is already calling the gathering “an unauthorized festival of feelings.”</p><p>Several neighbors want to speak at the next council meeting. Then someone across the street begins throwing objects. You cannot tell who they are or why they’re doing it.</p><p><strong>What does your crew do?</strong></p><div class="choices">${button('finale:care','Move away from the violence, help neighbors exit, and keep organizing through safer channels.')}${button('finale:regroup','Pause the action, regroup in a safe location, and plan the next lawful meeting.')}${button('finale:reckless','Stay close to the danger because retreat feels like defeat.')}</div>`, 'rally')}
@@ -500,7 +501,7 @@ window.MischiefTune=(()=>{
     jo:[[0,'“I brought a ukulele, three stubborn rhymes, and absolutely no permission slip.”','Jo turns community ideas into original songs and chants.'],
       [4,'“Pip has been singing our chant in the café line. Loudly. The barista is now part of the movement.”','Jo is teaching the chant to anyone who stands still long enough.'],
       [5,'“Take the posters to the bus stop. A chant with no posters is just a very confident choir.”','Jo is tuning up for the bus stop.'],
-      [6,'“Loud, kind, and home before dark. My mother would be thrilled.”','Jo is already writing a second verse.'],
+      [6,'“Loud, kind, and home before dark. My mother would be thrilled.”','Jo is already writing a second verse. The Chant Forge is open if you want to make another.'],
       [8,'“I wrote a ride-share jingle. It goes ‘beep beep, neighbor.’ That is the whole jingle.”','Jo is humming in the key of carpool.'],
       [14,'“Everybody sing for the driver! Not too loud. Okay, a bit loud.”','Jo is leading the bus stop in song.'],
       [21,'“I wrote a verse for Route 7. It rhymes ‘seven’ with ‘seven.’ It’s a choice.”','Jo is leading the stop in the new verse.']],
@@ -545,7 +546,7 @@ window.MischiefTune=(()=>{
       [20,'“Route 7 was my idea.” — Mayor Blustermore','Nobody has corrected the billboard. Everybody knows.']],
     history:[[0,'A mural records the Freedom Rides of 1961.','Its three stops are painted on the plaza. Walk onto one to read it.']],
     rehearsal:[[0,'The Nest has a training space.','Being prepared is a skill, not a personality.']],
-    chant:[[0,'Jo has an original music workshop.','The mayor has already complained about the rhyme scheme.']],
+    chant:[[0,'Jo has an original music workshop.','The mayor has already complained about the rhyme scheme.']], // from step 3 on, the forge opens the chant workshop itself
     poster:[[0,'Ms. Dot is keeping the print shop open.','Nonviolent mischief looks especially good in coral ink.']],
     rally:[[0,'The bus stop is waiting.','One well-organized crew can make a difference.'],
       [6,'The crew’s banner is still up.','Next stop: public comment at the council meeting.'],
@@ -563,6 +564,12 @@ window.MischiefTune=(()=>{
       [19,'“The letter is framed by the till. Customers read it while they wait. Some of them sign the frame.”','Rosa is buttering toast with great purpose.'],
       [21,'“The 7:15 crowd comes in at 7:05 for toast now. Route 7 is good for business.”','Rosa has added a Route 7 special. It is toast.']],
     counter:[[0,'The café counter. There is a jar labeled TIPS and a jar labeled BUS FUND.','The bus fund jar has four dollars and a button in it.'],[19,'The counter. The letter is framed by the till.','Five names, one ask, and a toast crumb.']],
+    printer:[[0,'“I run the late shift. The press is loud, the ink is everywhere, and I love it.”','Sol is one of Ms. Dot’s two late-shift printers.'],
+      [12,'“Ms. Dot told the council about my walk home. I’ve never been in a speech before.”','Sol is pretending not to be pleased.'],
+      [14,'“I take the 7:15 now. I get home before my soup goes cold. Life-changing soup.”','Sol rides the bus home after every shift.'],
+      [21,'“Route 7 every evening. I printed the timetable myself. No typos. Ms. Dot checked twice.”','Sol has ink on one ear and doesn’t know it.']],
+    press:[[0,'The big press is Ms. Dot’s pride and joy.','Design your first poster with her in the print yard, and the press room is yours.']],
+    printshop:[[0,'Ink & Trouble’s door.','The press room is inside.']],
     records:[[0,'The records desk at City Hall.','Anyone can ask to see the town’s public records.'],[18,'The transit binder is back on its shelf.','The clerk has put a bookmark at the evening service reserve.']],
     cafe:[[0,'Sunny Side Café. It smells like toast.','Rosa, who runs it, knows everyone, and everyone’s order.'],[19,'Sunny Side Café. The letter is framed by the till.','Five names, one ask, and a toast crumb.']],
     council:[[0,'City Hall. The chamber doors are closed.','Public comment happens at council meetings.'],[13,'The council chamber is empty now.','Somebody left a note on the podium: “Good speech.”'],
@@ -574,6 +581,7 @@ window.MischiefTune=(()=>{
     open('MISCHIEFVILLE · EXPLORATION',p.name||'Around town',`<div class="dialogue-line">${l[1]}</div><p>${l[2]}</p><div class="choices">${button('close','KEEP WALKING','primary')}</div>`, 'ambient')}
   function interact(id,p){const s=state.step;
     if(p&&p.door&&world.enterRoom(id)){update();setNotice(`Inside ${world.room.name}.${world.touch?' Tap the door':' Walk to the door'} to go back out.`,3500);return}
+    if(id==='press'){if(s>=5)poster(true);else ambient(id,p);return}
     if(id==='exit'){const was=world.room;world.leaveRoom();update();if(was)setNotice(`Back outside ${was.name}.`,2500);return}
     if(id==='jax'&&s===6){chapterTwo();return}
     if(id==='history2'&&s===7){boycott();return}
@@ -594,7 +602,7 @@ window.MischiefTune=(()=>{
     else if(id==='billboard')ambient(id,p);
     else if(id==='history'&&state.step===1)history();
     else if(id==='rehearsal'&&state.step===2)rehearsal();
-    else if(id==='chant'&&state.step===3)chant();
+    else if(id==='chant'&&state.step>=3)chant(); // after the first chant, the forge is a workshop you can come back to
     else if(id==='poster'&&state.step===4)poster();
     else if(id==='rally'&&state.step===5)rally();
     else ambient(id,p)}
@@ -728,6 +736,7 @@ window.MischiefTune=(()=>{
     if(act.startsWith('beat:')){const i=+act.split(':')[1];if(i!==landed.indexOf(false)+1){setNotice('Follow the beat: 1, 2, 3, 4.');return}landBeat(i-1);return} // untimed: the pads in order, at any pace
     if(act==='tap'){if(performance.now()-tapGuard>350)tapAlong();return} // a click that follows a press already counted is ignored
     if(act==='sound-on'){setSound(true);b.disabled=true;b.textContent=world.mute?'SOUND IS NOT AVAILABLE HERE':'SOUND IS ON';if(tapping())$('tapAlong').focus();return} // focus goes back so Space taps straight away
+    if(act==='reprint'){const i=+$('slogan').value;state.slogan=slogans[i];state.palette=$('ink').value;update();open('THE PRESS ROOM · FRESH INK','A fresh run',`${art('🪧')}<p>Sol hangs the new prints to dry, and Pip runs one out to the notice board. It now says <strong>${safeText(state.slogan)}</strong>.</p><div class="dialogue-line">Sol: “Same message, new coat. Posters get tired too.”</div><div class="choices">${button('close','BACK TO THE PRESS ROOM','primary')}</div>`,'reprinted');return}
     if(act==='print'){const i=+$('slogan').value;state.slogan=slogans[i];state.palette=$('ink').value;state.poster=true;advance(4,5);open('POSTER PRESS · MESSAGE POSTED','That is some fine ink',`${art('🪧')}<p>Your message — <strong>${safeText(state.slogan)}</strong> — now hangs on the town notice board.</p><div class="dialogue-line">Ms. Dot: “The mayor will hate it. More importantly, the neighbors can read it.”</div><div class="choices">${button('close','MEET EVERYONE AT THE BUS STOP','primary')}</div>`,'printed');return}
     if(act.startsWith('finale:')){const c=act.split(':')[1];if(c==='reckless'){open('THE LAST BUS · REHEARSAL','The situation is getting dangerous',`${art('⚠️')}<p>Staying near thrown objects risks injury and unwanted involvement. There is no bonus for danger, and no shame in leaving.</p><p>The game pauses here so your crew can choose how to protect people.</p><div class="choices">${button('try-finale','CHOOSE A SAFER RESPONSE','primary')}</div>`,'warning');return}ending(c);return}
     if(act==='try-finale'){rally();return}
