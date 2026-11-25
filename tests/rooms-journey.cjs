@@ -1,6 +1,7 @@
 // Real-browser check of the Phase 2 interiors and Phase 3 replayable workshops (DRAFT text), by keyboard:
 // Ink & Trouble's press room (a reprint), The Stacks' reading room (both binders), The Nest (a practice run and the
-// planning wall) and City Hall's council offices (agenda, mayor's desk, the clerk). None of it moves the story.
+// planning wall) and City Hall's council offices (agenda, mayor's desk, the clerk), then waters a planter outdoors.
+// None of it moves the story.
 //
 // Like tests/chapter3-journey.cjs, it restores a backup standing at each door instead of walking across town.
 //
@@ -117,8 +118,18 @@ const MID2={step:10,poster:true,rally:true,chant:'A bus for everybody! / Keep ou
     await p.act('close');
     await goOut({x:7.5,z:-31.4});
     assert.equal((await p.readSave()).step,10);
+    pass('City Hall’s agenda and the mayor’s desk read the story so far, and back out');
+
+    // ---- A side activity outdoors: water a planter, twice
+    await jump(-25,5.2);
+    assert.equal(await p.prompt(),'Planter');
+    await p.interact();
+    assert.equal(await p.text('#toast'),'Watered. 1 of 8 planters on the square.');
+    await p.interact();
+    assert.match(await p.text('#toast'),/Already watered/);
+    assert.equal(await p.panelOpen(),false);
     p.noErrors('in the rooms');
-    pass('City Hall’s agenda and the mayor’s desk read the story so far; back out with zero uncaught page errors');
+    pass('a planter on the square is watered by keyboard, and not twice; zero uncaught page errors');
   }finally{
     if(ctx)await ctx.close().catch(()=>{});
     server.close();

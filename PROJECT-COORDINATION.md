@@ -113,4 +113,16 @@ Built on the local branch `local/lmi-roadmap-build` (from `fb11244`), under Jaso
 
 ## Interiors (Phase 2, P2.2), added 2026-11-23
 
-Radio Mischief and Sunny Side Café can now be walked into: the door goes in, a dollhouse-style room, and the door mat goes back out. The room system (`ROOMS` in `dist/world.js`) is reusable for the Print Shop, The Nest, The Stacks and the council offices. **Drafts for Jason:** the `TALK` lines for Lou, Rosa, the microphone and the counter, and the room furnishings. **Save:** unchanged. Inside a room, the save records the spot outside the door.
+Six places can now be walked into: the door goes in, a dollhouse-style room, and the door mat goes back out. Radio Mischief and Sunny Side Café (2026-11-23) hold Chapter 3 scenes. Ink & Trouble's press room, The Stacks' reading room, The Nest and City Hall's council offices (2026-11-24) are workshops and places to explore, and none of them moves the story.
+
+- **Press room:** reprint the poster in another slogan and ink; the notice board follows. Sol runs the press.
+- **The Stacks:** Ines the librarian; the history shelf re-reads any mural already reached. It adds no history text.
+- **The Nest:** the practice mats replay the rehearsal; the planning wall is the ledger.
+- **City Hall:** the clerk; the council agenda and the mayor's draft letters change with the story (the fountain is tabled eleven times).
+- **Chant Forge:** after the first chant, it is a workshop for a new one.
+
+**Drafts for Jason:** every `TALK` line for Lou, Rosa, Sol, Ines, the clerk, the agenda, the mayor's desk and the rooms, and the room furnishings. **Save:** unchanged. Inside a room, the save records the spot outside the door.
+
+**Side activity (P2.3):** the eight planters on the square can be watered, one by one (E or tap: WATER). A counter shows in the toast, and watering all eight gets a thank-you from the bees. It is session only and adds no save field. **Draft lines.**
+
+**Scene registry (P3.6):** the story's scenes are one table, `BEATS` in `dist/game.js`: places, step, scene. A new chapter adds rows there and goals in `townGoal()` in `dist/world.js`; `tests/town.cjs` fails if any step's goal does not open a scene.

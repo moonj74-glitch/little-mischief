@@ -67,8 +67,8 @@ Save: the same twelve fields and key. The step range widens to 0–21. Backups p
 | # | Item | Status | Hold |
 |---|---|---|---|
 | P2.1 | More walkable neighborhoods without rebuilding the interface | not built | unheld |
-| P2.2 | Interiors: Print Shop, The Nest, café, library, newsroom, council offices | **room system built**; Radio Mischief (the newsroom role) and the café are walk-in rooms (draft lines for Lou and Rosa). Print Shop, The Nest, library and council offices not built | unheld |
-| P2.3 | Characters with schedules and small daily side activities | not built (some neighbors already move by chapter) | unheld |
+| P2.2 | Interiors: Print Shop, The Nest, café, library, newsroom, council offices | **built** (draft lines and furnishings): Radio Mischief (the newsroom role), Sunny Side Café, Ink & Trouble's press room, The Stacks' reading room, The Nest, City Hall's council offices | unheld; lines await Jason |
+| P2.3 | Characters with schedules and small daily side activities | **partly built**: neighbors move by chapter; one side activity (water the eight planters on the square, session only, draft lines). Daily schedules not built | unheld |
 | P2.4 | Deeper songwriting, printmaking, public records/journalism, organizing, rehearsal | partly built (chant, poster, ride board, public comment, rehearsal); Chapter 3 (draft) adds the chart, radio, records and letter | unheld |
 | P2.5 | History experiences: Freedom Riders (built), Montgomery (draft), Alcatraz occupation, Wounded Knee, 504 Sit-in, labor and global nonviolent movements | 1 built, 1 draft, the rest not built | each one is history: drafts only, approval held. Wounded Knee's armed conflict must never be shown as nonviolent |
 | P2.6 | Optional reduced-intensity presentation for younger players that never sanitizes history | not built | unheld for the setting itself; any history wording it changes is approval held |
@@ -79,10 +79,10 @@ Save: the same twelve fields and key. The step range widens to 0–21. Backups p
 |---|---|---|---|
 | P3.1 | Multi-district story arcs and community consequences | not built | unheld; storyline choices beyond Chapter 3 are Jason's |
 | P3.2 | Seasonal chapters | not built | unheld; storyline choices are Jason's |
-| P3.3 | Replayable workshops | not built | unheld |
+| P3.3 | Replayable workshops | **built**: reprint the poster (press room), remake the chant (Chant Forge), practice the rehearsal (The Nest), re-read the murals already reached (The Stacks). None moves the story or adds a save field | unheld |
 | P3.4 | More protest-history portals with licensed or public-domain materials and source notes | not built | history: drafts only, approval held; rights review needed |
 | P3.5 | Deeper humor, NPC relationships, music and town reactions | partly built (lines by chapter, tune grows by chapter) | lines held for Jason's review |
-| P3.6 | Modular scene registry, so modules are added without breaking others | not built | unheld |
+| P3.6 | Modular scene registry, so modules are added without breaking others | **built**: `BEATS` in `dist/game.js`, one row per story step; `town.cjs` checks every step's pointer goal opens its scene | unheld |
 
 ## Held, whatever else is built
 
@@ -94,5 +94,5 @@ Save: the same twelve fields and key. The step range widens to 0–21. Backups p
 ## Build order from here
 
 1. ~~Chapter 3, in two slices~~: built as a draft on 2026-11-23. The game now has a finale.
-2. P2.2 interiors: Radio Mischief and the café are built (2026-11-23). Next: the Print Shop, The Nest, The Stacks and the council offices, one at a time.
-3. P2.3 small daily side activities, then P3.6 the scene registry, then P2.6, then the history portals as marked drafts.
+2. ~~P2.2 interiors~~: all six built (2026-11-23 to 25). ~~P3.3 replayable workshops~~ and ~~P3.6 the scene registry~~: built.
+3. Next: more P2.3 side activities if Jason likes the planters, then P2.6 (needs Jason's wording decisions), then the history portals as marked drafts.

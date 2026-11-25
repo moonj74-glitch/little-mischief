@@ -28,6 +28,8 @@ This document is the complete starting point. It was written on 2026-11-16 by th
 
 **Chapter 3 · Ninety Days (draft, 2026-11-23)** finishes the bus story on the local branch `local/lmi-roadmap-build`: an honest chart of the rides, three checkable facts on Radio Mischief, a public-records request at City Hall, a co-signed letter at the café, a final 5–0 vote, and Route 7 every evening as the finale. It adds no history content. The step range is 0–21, and backups past step 14 are format 3. See `ROADMAP-INVENTORY.md` for the whole roadmap and what is built.
 
+**Interiors and workshops (draft, 2026-11-23 to 25):** six walk-in rooms (Radio Mischief, Sunny Side Café, Ink & Trouble's press room, The Stacks, The Nest, City Hall's offices), replayable workshops (reprint, new chant, practice, re-read a mural), and a scene registry (`BEATS`). Save unchanged. Lines are drafts. Evidence: `test-evidence/LMI-ROOMS/`.
+
 **Hard content rules:**
 - No player violence, weapons or arrest trophies.
 - Story and history are kept clearly separate. The fictional bus campaign is never presented as equal to what civil-rights activists faced.
