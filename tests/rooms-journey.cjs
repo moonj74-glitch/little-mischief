@@ -1,6 +1,6 @@
 // Real-browser check of the Phase 2 interiors and Phase 3 replayable workshops (DRAFT text), by keyboard:
 // Ink & Trouble's press room (a reprint), The Stacks' reading room (both binders), The Nest (a practice run and the
-// planning wall) and City Hall's council offices (agenda, mayor's desk, the clerk), then waters a planter outdoors.
+// planning wall) and City Hall's council offices (agenda, mayor's desk, the clerk), then waters a planter outdoors and reads the draft 504 Sit-in binder.
 // None of it moves the story.
 //
 // Like tests/chapter3-journey.cjs, it restores a backup standing at each door instead of walking across town.
@@ -128,6 +128,20 @@ const MID2={step:10,poster:true,rally:true,chant:'A bus for everybody! / Keep ou
     await p.interact();
     assert.match(await p.text('#toast'),/Already watered/);
     assert.equal(await p.panelOpen(),false);
+
+    // ---- A history portal (draft): the 504 Sit-in binder, once Chapter 2 is over
+    await restore({...(await p.readSave()),step:14,x:-17,z:21.8});
+    await goIn('The Stacks · reading room');
+    await approach(-3.4,-1.4,'History shelf','w');
+    await p.interact();
+    await p.act('read:504');
+    assert.equal(await p.panelTitle(),'Nobody leaves until it is signed');
+    for(const i of [0,1,2])await p.click(p.page.locator(`[data-history="${i}"]`));
+    assert.match(await p.text('#historyReveal'),/more than three weeks/);
+    await p.shot('05-504-binder');
+    await p.act('portal-done');
+    assert.equal((await p.readSave()).step,14);
+    pass('the 504 Sit-in binder (draft) reads all three stops in The Stacks without moving the story');
     p.noErrors('in the rooms');
     pass('a planter on the square is watered by keyboard, and not twice; zero uncaught page errors');
   }finally{
