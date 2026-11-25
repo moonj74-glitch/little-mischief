@@ -599,7 +599,12 @@ window.MischiefTune=(()=>{
     council:[[0,'City Hall. The chamber doors are closed.','Public comment happens at council meetings.'],[13,'The council chamber is empty now.','Somebody left a note on the podium: “Good speech.”'],
       [19,'The council chamber. Tonight is the final vote.','The ninety days are up.'],[20,'The council chamber is empty again.','Five to nothing. The note on the podium now says “Good report.”']]
   };
-  const talkFor=id=>{const list=TALK[id];if(!list)return null;let line=list[0];for(const l of list)if(state.step>=l[0])line=l;return line};
+  // Where the neighbors are on their errands (P2.3, draft lines).
+  const ERRANDS={kid:[0,'“Homework club! Ines lets me use the good markers if I finish my fractions first.”','Pip is on the way into The Stacks.'],
+    neighbor:[0,'“Coffee first. Then the ride board. Then, honestly, more coffee.”','Ari is on the way to the café.'],
+    elder:[0,'“Lou lets me read the weather on the afternoon show. I make it very dramatic.”','Em is waiting outside Radio Mischief.']};
+  world.onErrands=away=>setNotice(away?'Errand time. Pip heads to The Stacks, Ari to the café, Em to Radio Mischief.':'The neighbors wander back to the square.',3200);
+  const talkFor=id=>{if(world.away(id)&&ERRANDS[id])return ERRANDS[id];const list=TALK[id];if(!list)return null;let line=list[0];for(const l of list)if(state.step>=l[0])line=l;return line};
   function ambient(id,p){
     const l=talkFor(id)||[0,'“Hello from Mischiefville!”','Every place has a story.'];
     open('MISCHIEFVILLE · EXPLORATION',p.name||'Around town',`<div class="dialogue-line">${l[1]}</div><p>${l[2]}</p><div class="choices">${button('close','KEEP WALKING','primary')}</div>`, 'ambient')}

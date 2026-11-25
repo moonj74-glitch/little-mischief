@@ -331,4 +331,18 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   pass('the planters on the square can be watered one by one, counted, and never twice; the story does not move');
 }
 
+// 16. Neighbors' schedules: after chapter 1, Pip, Ari and Em go on errands half the time, except whoever the story needs.
+{
+  const g=boot(stage(8));g.start();const pip=()=>g.world.targets().find(t=>t.id==='kid');
+  g.world.clock=10;g.world.placePeople();assert.deepEqual([pip().x,pip().z],[6.2,7.4],'on the square first');
+  g.world.clock=370;g.world.placePeople();assert.deepEqual([pip().x,pip().z],[-20,22],'then off to The Stacks');
+  for(const [x,z] of [[-20,22],[30,14.5],[-31,-7]])assert.ok(g.world.canStand(x,z),`${x},${z} is open ground`);
+  g.standAt(-20,20.6);assert.equal(g.world.getNearby().id,'kid');g.world.tryInteract();assert.match(g.line(),/Homework club/);
+  g.act('close');let told='';g.world.onErrands=a=>{told=a};g.world.wasAway=false;g.world.anim(g.world.last+16);assert.equal(told,true,'the errands are announced');
+  const ten=boot(stage(10));ten.start();ten.world.clock=370;ten.world.placePeople();const kid=ten.world.targets().find(t=>t.id==='kid');
+  assert.deepEqual([kid.x,kid.z],[6.2,7.4],'Pip stays put when the story needs Pip');
+  const early=boot(stage(3));early.start();early.world.clock=370;assert.equal(early.world.errands(),false,'no errands in chapter 1');
+  pass('Pip, Ari and Em keep a schedule after chapter 1, with their own lines on errands, and whoever the story needs stays put');
+}
+
 console.log(`\n${checks} town checks passed`);

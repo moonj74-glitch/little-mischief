@@ -35,9 +35,9 @@
       {id:'jax',name:'Jax',x:-5,z:2,color:'#61a7b1',hair:'#2c323d',skin:'#9b5c46'},
       {id:'jo',name:'Jo',x:-2,z:14,color:'#c77e90',hair:'#342b35',skin:'#d6a580'},
       {id:'shopkeeper',name:'Ms. Dot',x:-17,z:-7,color:'#b5b877',hair:'#b3a3a4',skin:'#b67958'},
-      {id:'kid',name:'Pip',x:20,z:6,color:'#d68c5a',hair:'#5b392d',skin:'#b77a58',wander:true,places:[[20,6],[-4.5,18],[6.2,7.4]],sign:true},
-      {id:'neighbor',name:'Ari',x:34,z:22,color:'#7e9b79',hair:'#3c363d',skin:'#dbab78',wander:true,places:[[34,22],[1.8,18.2],[9.6,7.8]]},
-      {id:'elder',name:'Em',x:-34,z:12,color:'#9184ad',hair:'#e6d9c1',skin:'#ad7e63',wander:true,places:[[-34,12],[-1.5,19.5],[11.8,5.8]]}
+      {id:'kid',name:'Pip',x:20,z:6,color:'#d68c5a',hair:'#5b392d',skin:'#b77a58',wander:true,places:[[20,6],[-4.5,18],[6.2,7.4]],errand:[-20,22],sign:true},
+      {id:'neighbor',name:'Ari',x:34,z:22,color:'#7e9b79',hair:'#3c363d',skin:'#dbab78',wander:true,places:[[34,22],[1.8,18.2],[9.6,7.8]],errand:[30,14.5]},
+      {id:'elder',name:'Em',x:-34,z:12,color:'#9184ad',hair:'#e6d9c1',skin:'#ad7e63',wander:true,places:[[-34,12],[-1.5,19.5],[11.8,5.8]],errand:[-31,-7]}
     ],
     // Four more neighbors who join at the bus stop. With Pip, Ari and Em they are the ending's seven new allies.
     // They are scenery: they cannot be talked to and do not block walking.
@@ -147,7 +147,11 @@
     // Where the story is saved: the player, or the door of the room they are in.
     savedSpot(){return this.room?{...this.room.outside}:{x:scene.people[0].x,z:scene.people[0].z}}
     // Pip, Ari and Em are at home until the chant is made, then with Jo, then at the bus stop from the poster on.
-    placePeople(){const stage=this.step>=5?2:this.step>=4?1:0;for(const p of scene.people)if(p.places){p.x=p.places[stage][0];p.z=p.places[stage][1]}}
+    placePeople(){const stage=this.step>=5?2:this.step>=4?1:0;for(const p of scene.people)if(p.places){[p.x,p.z]=this.away(p.id)?p.errand:p.places[stage]}}
+    // Neighbors' schedules (P2.3): after chapter 1, a nine-minute loop of play: six on the square, then three out on errands.
+    // Whoever the story needs right now stays put. shortcut: they step to the errand spot instead of walking there; animate if it shows.
+    errands(){return this.step>=6&&this.clock%540>=360}
+    away(id){const p=scene.people.find(q=>q.id===id);return !!(p&&p.errand&&this.errands()&&id!==this.goalId())}
     crowd(){return this.step>=5?scene.crowd:[]}
     // Which painted mural stop the player is standing on, or -1.
     muralStopAt(){if(this.room)return -1;const pl=scene.people[0];return MURAL.stops.findIndex(s=>Math.hypot(pl.x-s.x,pl.z-s.z)<1.25)}
@@ -445,7 +449,7 @@
       return {x:clamp(c.x+d.x*t,-78,78),z:clamp(c.z+d.z*t,-70,68)}}
     walk(dt){const p=scene.people[0];let fx=0,fz=0;const steering=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].some(k=>this.keys.has(k))||this.mobileMove;if(steering)this.walkTarget=null;if(this.keys.has('w')||this.keys.has('arrowup')||this.mobileMove==='up'){fx-=Math.sin(this.yaw);fz-=Math.cos(this.yaw)}if(this.keys.has('s')||this.keys.has('arrowdown')||this.mobileMove==='down'){fx+=Math.sin(this.yaw);fz+=Math.cos(this.yaw)}if(this.keys.has('a')||this.keys.has('arrowleft')||this.mobileMove==='left'){fx-=Math.cos(this.yaw);fz+=Math.sin(this.yaw)}if(this.keys.has('d')||this.keys.has('arrowright')||this.mobileMove==='right'){fx+=Math.cos(this.yaw);fz-=Math.sin(this.yaw)}const goal=this.walkTarget;if(goal&&!steering){const gx=goal.x-p.x,gz=goal.z-p.z,left=Math.hypot(gx,gz);if(left<.3)this.walkTarget=null;else{fx=gx;fz=gz}}const before={x:p.x,z:p.z};const l=Math.hypot(fx,fz);this.moving=l>.01;if(l){fx/=l;fz/=l;const speed=dt*10,tryMove=(x,z)=>this.canStand(x,z);const x=p.x+fx*speed,z=p.z+fz*speed;if(tryMove(x,z)){p.x=x;p.z=z}else if(tryMove(x,p.z))p.x=x;else if(tryMove(p.x,z))p.z=z}if(goal&&this.walkTarget===goal){goal.stuck=Math.hypot(p.x-before.x,p.z-before.z)<dt*2?goal.stuck+dt:0;if(goal.stuck>.35)this.walkTarget=null}if(this.keys.has('q'))this.yaw-=dt*1.8;if(this.keys.has('r'))this.yaw+=dt*1.8;if(this.mobileRotate)this.yaw+=this.mobileRotate*dt*1.8;
       this.focus.x+=(p.x-this.focus.x)*Math.min(1,dt*5);this.focus.z+=(p.z-this.focus.z)*Math.min(1,dt*5)}
-    anim(now){const dt=Math.min((now-this.last)/1000,.06);this.last=now;this.clock+=dt;if(this.started){this.placePeople();if(!this.paused)this.walk(dt);this.camera();this.ground();this.scenery();this.markers();if(!this.paused)this.onNearby(this.getNearby());this.onGoal(this.paused?null:this.goalPointer());if(!this.paused)this.onFrame()}else{const c=this.ctx;c.fillStyle='#b7d4c7';c.fillRect(0,0,this.w,this.h)}requestAnimationFrame(this.anim)}
+    anim(now){const dt=Math.min((now-this.last)/1000,.06);this.last=now;this.clock+=dt;if(this.started){const e=this.errands();if(e!==this.wasAway){if(this.wasAway!==undefined&&this.onErrands)this.onErrands(e);this.wasAway=e}this.placePeople();if(!this.paused)this.walk(dt);this.camera();this.ground();this.scenery();this.markers();if(!this.paused)this.onNearby(this.getNearby());this.onGoal(this.paused?null:this.goalPointer());if(!this.paused)this.onFrame()}else{const c=this.ctx;c.fillStyle='#b7d4c7';c.fillRect(0,0,this.w,this.h)}requestAnimationFrame(this.anim)}
   }
   window.MischiefWorld=TownWorld;
 })();
