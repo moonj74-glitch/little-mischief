@@ -19,7 +19,7 @@ Run on Jason's PC (Windows 11, Node 26.13.1, Playwright 1.65.1) on 2026-11-24 an
 
 **History portal drafts (P2.5):** the 504 Sit-in and Alcatraz binders on The Stacks' shelf after Chapter 2. Each is checked against two NPS pages. The 504 binder avoids a day count, because the pages disagree on it. The Alcatraz binder never calls the occupation nonviolent. `town.cjs` check 18 covers both; `rooms-journey` reads the 504 binder in a browser.
 
-**Town journey on this busy PC:** it failed twice on a Chapter 1 walking leg (a painted mural stop) after the schedules commit. It failed the same way on `78313b0`, from before the planters and schedules, so the cause is the PC load, not the change. It needs a rerun on a quiet PC.
+**Town journey on this busy PC:** it failed twice on a Chapter 1 walking leg (a painted mural stop) after the schedules commit. It failed the same way on `78313b0`, from before the planters and schedules, so the cause is the PC load, not the change. On 2026-11-25, rerun alone in the coordinator's quiet browser slot on `4ec3544`: **3/3 pass**, exit 0, no rerun needed.
 
 The Chant Forge also becomes a workshop after the first chant. None of the workshops moves the story or adds a save field. While inside, the save records the spot outside the door.
 
@@ -33,6 +33,7 @@ The Chant Forge also becomes a workshop after the first chant. None of the works
 | `rooms-journey.cjs` (new) | 4/4 pass on `f8dfe14`; 5/5 with the planter leg on `114f4ed` (screenshots `01`–`04` in `test-artifacts/rooms-journey/`, not committed) |
 | `chapter3-journey.cjs` | 8/8 pass on `b537872`, and again on `78313b0` (the registry) |
 | `chapter2-journey.cjs` | 7/7 pass on `78313b0` (the registry) |
+| `town-journey.cjs` | 3/3 pass on `4ec3544`, run alone on a quiet PC (fails a Chapter 1 walking leg when the PC is busy, old code too) |
 
 **Walking in rooms on a busy PC:** inside a room the walk helper cannot correct itself, because the save holds the door outside. Over three runs, a different leg missed each time. `rooms-journey` now nudges straight toward the spot, then sweeps along the wall or furniture both ways until the prompt names it. That run passed 4/4.
 
