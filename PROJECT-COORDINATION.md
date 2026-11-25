@@ -125,4 +125,12 @@ Six places can now be walked into: the door goes in, a dollhouse-style room, and
 
 **Side activity (P2.3):** the eight planters on the square can be watered, one by one (E or tap: WATER). A counter shows in the toast, and watering all eight gets a thank-you from the bees. It is session only and adds no save field. **Draft lines.**
 
+**Schedules (P2.3):** after chapter 1, Pip, Ari and Em spend six minutes of play on the square and then three on errands: Pip at homework club by The Stacks, Ari by the café, Em outside Radio Mischief. Each has an errand line, and the toast announces when they go and come back. Whoever the story needs at that moment stays put. The cycle runs on the session clock, so the save is unchanged. **Draft lines.**
+
+**History portal draft (P2.5): the 504 Sit-in, 1977.** A third binder on The Stacks' shelf, readable once Chapter 2 is over. It has three stops: the law on paper, the occupation at 50 UN Plaza, and the signing on April 28, 1977. A note covers the hardships. It is not a story step and does not change the save. **History content: approval held.**
+
+- Facts are checked against two NPS pages, both linked in the panel: "504 Protest: Disability, Community, and Civil Rights" and "The Disability Rights Movement".
+- The NPS pages disagree on the length (26 days, "over 20 days", until April 28), so the card says "more than three weeks".
+- Brad Lomax and the mayor's mattresses are left out: neither is in these pages.
+
 **Scene registry (P3.6):** the story's scenes are one table, `BEATS` in `dist/game.js`: places, step, scene. A new chapter adds rows there and goals in `townGoal()` in `dist/world.js`; `tests/town.cjs` fails if any step's goal does not open a scene.

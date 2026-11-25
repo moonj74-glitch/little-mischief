@@ -15,6 +15,10 @@ Run on Jason's PC (Windows 11, Node 26.13.1, Playwright 1.65.1) on 2026-11-24 an
 
 **Side activity (P2.3):** the eight planters on the square can be watered and counted. It is session only.
 
+**Schedules (P2.3, `dec0b7f`):** after chapter 1, Pip, Ari and Em run errands for three minutes of every nine (The Stacks, the café, Radio Mischief), except whoever the story needs. `town.cjs` check 17 covers it. The browser journeys cannot fast-forward the clock, so they only confirm nothing else moved.
+
+**History portal draft (P2.5):** the 504 Sit-in binder on The Stacks' shelf after Chapter 2. It is checked against two NPS pages and avoids a day count, because those pages disagree on it. `town.cjs` check 18 covers it.
+
 The Chant Forge also becomes a workshop after the first chant. None of the workshops moves the story or adds a save field. While inside, the save records the spot outside the door.
 
 **Scene registry:** `BEATS` in `dist/game.js` lists every story scene as places, step and scene. `tests/town.cjs` checks that, at every step 0–20, the place the pointer leads to opens its scene.

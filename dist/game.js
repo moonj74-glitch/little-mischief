@@ -221,9 +221,17 @@ window.MischiefTune=(()=>{
     `<p class="small-note">The same three stops are painted on the plaza. Walk onto one to read it in town.</p><p class="small-note">Historical source: ${nps(source,'National Park Service, Freedom Riders National Monument')}. The game does not equate our fictional bus campaign with the danger faced by civil-rights activists.</p>`,'history-done');
   const boycott=()=>mural('THE STACKS · LIVING HISTORY','A city that kept moving','The librarians painted a second mural. It tells how people in Montgomery, Alabama refused to ride segregated buses, and how they got around without them.',BOYCOTT_CARDS,
     `<p class="small-note"><strong>It was not safe.</strong> Boycotters faced threats, arrests and racist violence, including the bombing of homes. Their courage was real, and so was the danger.</p><p class="small-note">Historical sources: ${nps('https://www.nps.gov/articles/montgomery-bus-boycott.htm','National Park Service, The Montgomery Bus Boycott')} and ${nps('https://www.nps.gov/places/bricklayers-hall.htm','NPS, Bricklayers Hall')}. Our fictional bus campaign is not the same as what Montgomery’s boycotters faced.</p>`,'boycott-done');
-  // The Stacks' reading room: read again any mural you have already seen. It adds no new history text.
-  function readingRoom(){const two=state.step>=8;open('THE STACKS · READING ROOM','The history shelf',
-    `${art('📚')}<div class="dialogue-line">Ines, the librarian: “Every mural in town has a binder here, with its sources. Read as often as you like. Return nothing; it is all yours.”</div><div class="choices">${button('read:frri','The Freedom Riders, 1961')}${two?button('read:mgm','The Montgomery bus boycott, 1955–56'):''}</div>${two?'':'<p class="small-note">More binders arrive as the story goes on.</p>'}`,'reading')}
+  // DRAFT history content for Jason's approval (P2.5): the 504 Sit-in. A binder in The Stacks only, not a story step.
+  // Checked against the two NPS pages linked in the panel. They disagree on the length, so it says "more than three weeks".
+  const SITIN_CARDS=[
+    ['1973–77','A law on paper','Section 504 said that programs paid for with federal money could not shut out people with disabilities. Four years later, the rules to enforce it still had not been signed.','📜'],
+    ['Apr 1977','Staying put','On April 5, disabled activists began sit-ins in ten cities. In San Francisco, around 100 people went into the federal offices at 50 UN Plaza and stayed. Judy Heumann and Kitty Cone helped lead them.','🏛'],
+    ['Apr 28, 1977','Signed, unchanged','Allies kept them going: the Black Panther Party brought hot meals, and Glide Memorial Church and a machinists’ union helped too. After more than three weeks, the rules were signed, unchanged. The ADA followed in 1990.','✍']];
+  const sitIn=()=>mural('THE STACKS · LIVING HISTORY','Nobody leaves until it is signed','A new binder on the shelf, marked DRAFT. It tells how disabled activists occupied a federal building in San Francisco until the government signed the rules it had promised.',SITIN_CARDS,
+    `<p class="small-note"><strong>It was hard.</strong> Some protesters gave up medical equipment and personal aides to stay, and slept on the floor. After a few days the police shut off the hot water and cut the phone lines, so people signed messages out of a window.</p><p class="small-note">Historical sources: ${nps('https://www.nps.gov/articles/000/504-protest-disability-community-and-civil-rights.htm','National Park Service, 504 Protest: Disability, Community, and Civil Rights')} and ${nps('https://www.nps.gov/articles/disabilityhistoryrightsmovement.htm','NPS, The Disability Rights Movement')}. Our fictional bus campaign is not the same as what the 504 protesters faced.</p>`,'portal-done');
+  // The Stacks' reading room: read again any mural you have already seen, and (draft) the 504 Sit-in once Chapter 2 is over.
+  function readingRoom(){const two=state.step>=8,three=state.step>=14;open('THE STACKS · READING ROOM','The history shelf',
+    `${art('📚')}<div class="dialogue-line">Ines, the librarian: “Every mural in town has a binder here, with its sources. Read as often as you like. Return nothing; it is all yours.”</div><div class="choices">${button('read:frri','The Freedom Riders, 1961')}${two?button('read:mgm','The Montgomery bus boycott, 1955–56'):''}${three?button('read:504','The 504 Sit-in, 1977 (draft)'):''}</div>${three?'':'<p class="small-note">More binders arrive as the story goes on.</p>'}`,'reading')}
   // ---- Chapter 2 · Public Comment ----------------------------------------------------------------
   function chapterTwo(){open('THE NEST · WHAT COMES NEXT','Next stop: City Hall',
     `${art('🏛️')}<div class="dialogue-line">Jax: “The council meets this week, and public comment is open to anyone. Anyone! Even us!”</div><p>Before you speak: learn how another town kept moving without its buses, make sure neighbors can still get home, and gather real stories from the people who need the bus.</p><div class="choices">${button('chapter-two','“Let’s get ready.”')}</div>`,'chapter-two')}
@@ -731,6 +739,8 @@ window.MischiefTune=(()=>{
     if(act==='join'){advance(0,1);close();return}
     if(act==='read:frri'){history();return}
     if(act==='read:mgm'){if(state.step>=8)boycott();return}
+    if(act==='read:504'){if(state.step>=14)sitIn();return}
+    if(act==='portal-done'){close();return}
     if(act==='history-done'){state.history=1;advance(1,2);close();return}
     if(act==='chapter-two'){advance(6,7);close();return}
     if(act==='boycott-done'){advance(7,8);close();return}

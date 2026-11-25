@@ -345,4 +345,17 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   pass('Pip, Ari and Em keep a schedule after chapter 1, with their own lines on errands, and whoever the story needs stays put');
 }
 
+// 17. A history portal (draft): the 504 Sit-in binder is on The Stacks' shelf once Chapter 2 is over, with its sources.
+{
+  const g=boot({...stage(6),step:14});g.start();g.world.enterRoom('stacks');g.world.onInteract('shelf',{id:'shelf',name:'History shelf'});
+  assert.match(g.$('panelContent').innerHTML,/read:504/);g.act('read:504');assert.equal(g.title(),'Nobody leaves until it is signed');
+  const h=g.$('panelContent').innerHTML+g.$('panelContent').dataset.history;
+  for(const s of ['504-protest-disability-community-and-civil-rights','disabilityhistoryrightsmovement','Judy Heumann','50 UN Plaza','more than three weeks','DRAFT'])assert.ok(h.includes(s),s);
+  g.act('portal-done');assert.equal(JSON.parse(g.store.value).step,14,'reading it never moves the story');
+  const ten=boot({...stage(6),step:10});ten.start();ten.world.enterRoom('stacks');ten.world.onInteract('shelf',{id:'shelf',name:'History shelf'});
+  assert.doesNotMatch(ten.$('panelContent').innerHTML,/read:504/,'not on the shelf before Chapter 2 is over');
+  ten.act('read:504');assert.equal(ten.title(),'The history shelf','the act is refused before then');
+  pass('the 504 Sit-in binder (draft) is on The Stacks’ shelf after Chapter 2, with both NPS sources, and never moves the story');
+}
+
 console.log(`\n${checks} town checks passed`);
