@@ -610,29 +610,17 @@ window.MischiefTune=(()=>{
     if(id==='wall'){ledger();return}
     if(id==='press'){if(s>=5)poster(true);else ambient(id,p);return}
     if(id==='exit'){const was=world.room;world.leaveRoom();update();if(was)setNotice(`Back outside ${was.name}.`,2500);return}
-    if(id==='jax'&&s===6){chapterTwo();return}
-    if(id==='history2'&&s===7){boycott();return}
-    if((id==='rides'||id==='neighbor')&&s===8){rides();return}
-    const told=STORIES.findIndex(t=>t[0]===id);if(told>=0&&s===9+told){story(told);return}
-    if(id==='council'&&s===12){council();return}
-    if(id==='rally'&&s===13){pilotBus();return}
-    if(id==='jax'&&s===14){chapterThree();return}
-    if((id==='rides'||id==='neighbor')&&s===15){chart('');return}
-    if(id==='mic'&&s===16){radio();return}
-    if(id==='records'&&s===17){records('');return}
-    if(id==='counter'&&s===18){cafe('');return}
-    if(id==='council'&&s===19){finalVote();return}
-    if(id==='rally'&&s===20){routeSeven();return}
-    if(id==='jax'){if(state.step===0)jax();else ambient(id,{name:'Jax'})}
-    else if(id==='jo'&&state.step===3)chant();
-    else if(id==='shopkeeper'&&state.step===4)poster();
-    else if(id==='billboard')ambient(id,p);
-    else if(id==='history'&&state.step===1)history();
-    else if(id==='rehearsal'&&state.step===2)rehearsal();
-    else if(id==='chant'&&state.step>=3)chant(); // after the first chant, the forge is a workshop you can come back to
-    else if(id==='poster'&&state.step===4)poster();
-    else if(id==='rally'&&state.step===5)rally();
-    else ambient(id,p)}
+    const beat=BEATS.find(b=>b[1]===s&&b[0].includes(id));if(beat){beat[2]();return}
+    if(id==='chant'&&s>=3){chant();return} // after the first chant, the forge is a workshop you can come back to
+    ambient(id,id==='jax'?{name:'Jax'}:p)}
+  // The scene registry (P3.6): [the places, the story step, the scene that moves the story on from that step].
+  // A new chapter adds rows here and goals in world.js townGoal(); tests/town.cjs checks the two agree.
+  const BEATS=[
+    [['jax'],0,jax],[['history'],1,history],[['rehearsal'],2,rehearsal],[['jo'],3,chant],[['shopkeeper','poster'],4,()=>poster()],[['rally'],5,rally],
+    [['jax'],6,chapterTwo],[['history2'],7,boycott],[['rides','neighbor'],8,rides],
+    ...STORIES.map((t,k)=>[[t[0]],9+k,()=>story(k)]),[['council'],12,council],[['rally'],13,pilotBus],
+    [['jax'],14,chapterThree],[['rides','neighbor'],15,()=>chart('')],[['mic'],16,radio],[['records'],17,()=>records('')],
+    [['counter'],18,()=>cafe('')],[['council'],19,finalVote],[['rally'],20,routeSeven]];
   world.onInteract=interact;
   let lastNearby='';world.onNearby=p=>{let el=$('interact');if(p){const name=p.name||p.id;el.classList.remove('hidden');$('interactLabel').textContent=p.id==='jax'?'Talk to Jax':name;if(lastNearby!==p.id){lastNearby=p.id;el.setAttribute('aria-label','Interact with '+name)}}else{lastNearby='';el.classList.add('hidden')}};
   // The pointer at the screen edge shows which way the next stop is whenever its marker is out of view.

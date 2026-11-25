@@ -308,4 +308,14 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   pass('City Hall’s offices: the agenda and the mayor’s desk change with the story, the clerk talks, and nothing is saved but the door');
 }
 
+// 14. The scene registry agrees with the pointer: at every step, the place the pointer leads to (inside, if it is
+// a door) opens a real scene, never small talk. A chapter that adds a goal without a scene fails here.
+for(let step=0;step<=20;step++){
+  const g=boot(stage(step));g.start();let id=g.world.goalId();assert.ok(id,`step ${step} has a goal`);
+  if(g.world.enterRoom(id))id=g.world.goalId();
+  g.world.onInteract(id,{id,name:id});
+  assert.notEqual(g.$('panelEyebrow').textContent,'MISCHIEFVILLE · EXPLORATION',`step ${step}: ${id} opens its scene`);
+}
+pass('at every step 0–20 the place the pointer leads to opens its scene (the registry and the goals agree)');
+
 console.log(`\n${checks} town checks passed`);
