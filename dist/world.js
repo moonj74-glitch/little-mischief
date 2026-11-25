@@ -409,7 +409,7 @@
       if(nearby){const proj=this.project(nearby.x,3.6,nearby.z);if(proj){c.fillStyle='#fff5d9';c.strokeStyle='#305057';c.lineWidth=2;c.beginPath();c.font=`900 14px ${FONT}`;const label=this.promptText(nearby),wide=Math.max(76,((c.measureText(label)||{}).width||50)+26);c.beginPath();c.roundRect(proj.x-wide/2,proj.y-17,wide,31,14);c.fill();c.stroke();c.fillStyle='#234349';c.textAlign='center';c.fillText(label,proj.x,proj.y+3)}}
     }
     // People are talked to; places and signs are looked at or read. Touch screens tap instead of pressing E.
-    promptText(p){return `${this.touch?'TAP':'E'}  •  ${p.door?'GO IN':p.id==='exit'?'GO OUT':p.icon?(p.id==='billboard'?'READ':'LOOK'):'TALK'}`}
+    promptText(p){return `${this.touch?'TAP':'E'}  •  ${p.door?'GO IN':p.id==='exit'?'GO OUT':p.name==='Planter'?'WATER':p.icon?(p.id==='billboard'?'READ':'LOOK'):'TALK'}`}
     // Screen area kept clear of the title, quest card, buttons, interaction prompt and touch pad, so the pointer never hides under them.
     clearArea(){const narrow=this.w<720;return {left:46,right:46,top:narrow?172:92,bottom:this.touch||narrow?246:162,card:narrow?null:{w:404,h:208}}}
     // Where the next stop is, for the pointer at the screen edge. Null when there is no next stop,
@@ -434,7 +434,7 @@
     // The next stop for each step. Chapter 2 sends you back to Jax, then to the new places and three neighbors in turn.
     goalId(){const t=this.townGoal();return !this.room||!t?t:t===this.room.door?this.room.goal:'exit'}
     townGoal(){return ['jax','history','rehearsal','chant','poster','rally','jax','history2','rides','elder','kid','shopkeeper','council','rally','jax','rides','radio','records','cafe','council','rally',null][this.step]??null}
-    targets(){return this.room?[...this.room.people,...this.room.spots]:[...scene.people.slice(1),...scene.spots]}
+    targets(){return this.room?[...this.room.people,...this.room.spots]:[...scene.people.slice(1),...scene.spots,...scene.planters.map(([x,z],i)=>({id:'planter'+i,name:'Planter',x,z,icon:'✿'}))]}
     getNearby(){this.placePeople();const pl=scene.people[0],reach=this.room?2.2:5.5;const nearby=this.targets().map(s=>({...s,dist:Math.hypot(pl.x-s.x,pl.z-s.z)})).filter(s=>s.dist<reach).sort((a,b)=>a.dist-b.dist);return nearby.find(s=>s.id===this.goalId())||nearby[0]||null}
     tryInteract(canvasClick=false,sx=0,sy=0){const p=this.getNearby();if(!p)return false;if(canvasClick){const proj=this.project(p.x,2,p.z);if(!proj||Math.hypot(sx-proj.x,sy-proj.y)>140)return false}this.onInteract(p.id,p);return true}
     // Tap or click: talk to whoever is nearby and under the finger; otherwise walk to the spot on the ground.

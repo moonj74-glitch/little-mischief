@@ -318,4 +318,17 @@ for(let step=0;step<=20;step++){
 }
 pass('at every step 0–20 the place the pointer leads to opens its scene (the registry and the goals agree)');
 
+// 15. A small side activity: water the planters on the square. It counts, refuses a second watering, and saves nothing.
+{
+  const g=boot(stage(6));g.start();const before=g.store.value;
+  g.standAt(-25,5.2);const p=g.world.getNearby();assert.equal(p.name,'Planter');assert.equal(g.world.promptText(p),'E  •  WATER');
+  g.world.tryInteract();assert.equal(g.$('toast').textContent,'Watered. 1 of 8 planters on the square.');
+  g.world.tryInteract();assert.match(g.$('toast').textContent,/Already watered/);
+  for(const [x,z] of [[25,-3],[-6.5,-12.5],[6,-12.5],[-13,22.5],[13,22],[-27,30],[27,30]]){g.standAt(x,z+1.2);assert.equal(g.world.getNearby().name,'Planter',`${x},${z}`);g.world.tryInteract()}
+  assert.match(g.$('toast').textContent,/Every planter on the square is watered/);
+  assert.equal(g.world.paused,false,'no panel opens; the walk goes on');
+  assert.equal(JSON.parse(g.store.value).step,6);
+  pass('the planters on the square can be watered one by one, counted, and never twice; the story does not move');
+}
+
 console.log(`\n${checks} town checks passed`);

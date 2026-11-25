@@ -603,7 +603,13 @@ window.MischiefTune=(()=>{
   function ambient(id,p){
     const l=talkFor(id)||[0,'“Hello from Mischiefville!”','Every place has a story.'];
     open('MISCHIEFVILLE · EXPLORATION',p.name||'Around town',`<div class="dialogue-line">${l[1]}</div><p>${l[2]}</p><div class="choices">${button('close','KEEP WALKING','primary')}</div>`, 'ambient')}
+  // A small side activity (P2.3, draft): water the square's planters. Session only; it adds no save field.
+  const watered=new Set();
+  function water(id){const all=world.targets().filter(t=>t.name==='Planter').length;
+    if(watered.has(id)){setNotice('Already watered. The petunias look smug.',2200);return}
+    watered.add(id);setNotice(watered.size<all?`Watered. ${watered.size} of ${all} planters on the square.`:'Every planter on the square is watered. The bees have filed a thank-you note.',3200)}
   function interact(id,p){const s=state.step;
+    if(p&&p.name==='Planter'){water(id);return}
     if(p&&p.door&&world.enterRoom(id)){update();setNotice(`Inside ${world.room.name}.${world.touch?' Tap the door':' Walk to the door'} to go back out.`,3500);return}
     if(id==='shelf'){if(s>=2)readingRoom();else ambient(id,p);return}
     if(id==='mats'){if(s>=3)rehearsal();else ambient(id,p);return}
