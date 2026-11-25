@@ -221,6 +221,9 @@ window.MischiefTune=(()=>{
     `<p class="small-note">The same three stops are painted on the plaza. Walk onto one to read it in town.</p><p class="small-note">Historical source: ${nps(source,'National Park Service, Freedom Riders National Monument')}. The game does not equate our fictional bus campaign with the danger faced by civil-rights activists.</p>`,'history-done');
   const boycott=()=>mural('THE STACKS · LIVING HISTORY','A city that kept moving','The librarians painted a second mural. It tells how people in Montgomery, Alabama refused to ride segregated buses, and how they got around without them.',BOYCOTT_CARDS,
     `<p class="small-note"><strong>It was not safe.</strong> Boycotters faced threats, arrests and racist violence, including the bombing of homes. Their courage was real, and so was the danger.</p><p class="small-note">Historical sources: ${nps('https://www.nps.gov/articles/montgomery-bus-boycott.htm','National Park Service, The Montgomery Bus Boycott')} and ${nps('https://www.nps.gov/places/bricklayers-hall.htm','NPS, Bricklayers Hall')}. Our fictional bus campaign is not the same as what Montgomery’s boycotters faced.</p>`,'boycott-done');
+  // The Stacks' reading room: read again any mural you have already seen. It adds no new history text.
+  function readingRoom(){const two=state.step>=8;open('THE STACKS · READING ROOM','The history shelf',
+    `${art('📚')}<div class="dialogue-line">Ines, the librarian: “Every mural in town has a binder here, with its sources. Read as often as you like. Return nothing; it is all yours.”</div><div class="choices">${button('read:frri','The Freedom Riders, 1961')}${two?button('read:mgm','The Montgomery bus boycott, 1955–56'):''}</div>${two?'':'<p class="small-note">More binders arrive as the story goes on.</p>'}`,'reading')}
   // ---- Chapter 2 · Public Comment ----------------------------------------------------------------
   function chapterTwo(){open('THE NEST · WHAT COMES NEXT','Next stop: City Hall',
     `${art('🏛️')}<div class="dialogue-line">Jax: “The council meets this week, and public comment is open to anyone. Anyone! Even us!”</div><p>Before you speak: learn how another town kept moving without its buses, make sure neighbors can still get home, and gather real stories from the people who need the bus.</p><div class="choices">${button('chapter-two','“Let’s get ready.”')}</div>`,'chapter-two')}
@@ -570,6 +573,14 @@ window.MischiefTune=(()=>{
       [21,'“Route 7 every evening. I printed the timetable myself. No typos. Ms. Dot checked twice.”','Sol has ink on one ear and doesn’t know it.']],
     press:[[0,'The big press is Ms. Dot’s pride and joy.','Design your first poster with her in the print yard, and the press room is yours.']],
     printshop:[[0,'Ink & Trouble’s door.','The press room is inside.']],
+    librarian:[[0,'“Shh. Kidding. This is a loud library. Homework club is on Tuesdays and Thursdays.”','Ines runs The Stacks and painted both murals with the homework club.'],
+      [8,'“The boycott mural took three nights and one very brave ladder.”','Ines has paint on both sleeves.'],
+      [14,'“Homework club has a waiting list now. The bus brings them. I am buying more chairs.”','Ines is counting chairs.'],
+      [21,'“Eleven kids on Tuesdays. Pip keeps the tally. Pip learned from Ari.”','Ines has framed Pip’s tally sheet.']],
+    shelf:[[0,'The history shelf is mostly empty.','Start with the mural in the square; its binder will be here after.']],
+    mats:[[0,'Practice mats.','The Nonviolence Academy rehearsal happens outside first. After that, practice here as often as you like.']],
+    stacks:[[0,'The Stacks’ door.','The reading room is inside.']],
+    nest:[[0,'The Nest’s door.','Crew headquarters is inside.']],
     records:[[0,'The records desk at City Hall.','Anyone can ask to see the town’s public records.'],[18,'The transit binder is back on its shelf.','The clerk has put a bookmark at the evening service reserve.']],
     cafe:[[0,'Sunny Side Café. It smells like toast.','Rosa, who runs it, knows everyone, and everyone’s order.'],[19,'Sunny Side Café. The letter is framed by the till.','Five names, one ask, and a toast crumb.']],
     council:[[0,'City Hall. The chamber doors are closed.','Public comment happens at council meetings.'],[13,'The council chamber is empty now.','Somebody left a note on the podium: “Good speech.”'],
@@ -581,6 +592,9 @@ window.MischiefTune=(()=>{
     open('MISCHIEFVILLE · EXPLORATION',p.name||'Around town',`<div class="dialogue-line">${l[1]}</div><p>${l[2]}</p><div class="choices">${button('close','KEEP WALKING','primary')}</div>`, 'ambient')}
   function interact(id,p){const s=state.step;
     if(p&&p.door&&world.enterRoom(id)){update();setNotice(`Inside ${world.room.name}.${world.touch?' Tap the door':' Walk to the door'} to go back out.`,3500);return}
+    if(id==='shelf'){if(s>=2)readingRoom();else ambient(id,p);return}
+    if(id==='mats'){if(s>=3)rehearsal();else ambient(id,p);return}
+    if(id==='wall'){ledger();return}
     if(id==='press'){if(s>=5)poster(true);else ambient(id,p);return}
     if(id==='exit'){const was=world.room;world.leaveRoom();update();if(was)setNotice(`Back outside ${was.name}.`,2500);return}
     if(id==='jax'&&s===6){chapterTwo();return}
@@ -703,6 +717,8 @@ window.MischiefTune=(()=>{
     const act=b.dataset.act;
     if(act==='close'){close();return}
     if(act==='join'){advance(0,1);close();return}
+    if(act==='read:frri'){history();return}
+    if(act==='read:mgm'){if(state.step>=8)boycott();return}
     if(act==='history-done'){state.history=1;advance(1,2);close();return}
     if(act==='chapter-two'){advance(6,7);close();return}
     if(act==='boycott-done'){advance(7,8);close();return}
@@ -730,7 +746,7 @@ window.MischiefTune=(()=>{
       reportDone++;if(reportDone===REPORT.length)finalRound=0;finalPanel('');settle();return}
     if(act.startsWith('winter:')){if(act==='winter:0'){finalPanel('Ari would honestly try. But it is not an answer to the question. Give a real answer.');settle();return}
       advance(19,20);open('CITY HALL · THE FINAL VOTE','Five to nothing',`${art('🗳️')}<p>The council votes five to nothing to keep Route 7 running every evening, paid from the evening service reserve, and to apply for the regional grant.</p><p>The fifth “yes” is the mayor. He says he is voting yes “because, as everyone knows, it was my idea.”</p><div class="dialogue-line">Ms. Dot, under her breath: “I’ll print that on a poster.”</div><div class="choices">${button('close','TO THE BUS STOP','primary')}</div>`,'final-voted');return}
-    if(act.startsWith('train:')){const i=+act.split(':')[1],t=training[trainingRound];if(i!==t.best){const o=t.options[i];document.querySelector('.training-note')?.remove();$('crewRow').outerHTML=crewRow(o[2]);const note=document.createElement('p');note.className='training-note';note.textContent=`${o[3]} Try another response.`;b.closest('.choices').after(note);note.scrollIntoView?.({block:'nearest'});announce(note.textContent);b.disabled=true;b.closest('.choices').querySelector('button:not(:disabled)')?.focus();return}trainingResponses.push(i);if(trainingRound<2){trainingRound++;trainingPanel();setNotice(t.reply,3000)}else{state.training=3;advance(2,3);open('NONVIOLENCE ACADEMY · SKILL EARNED','Keep your crew safe',`${art('🛡️')}<p>Three rehearsals completed. You practiced staying grounded, refusing invitations to violence, and choosing a safe exit when necessary.</p><p><strong>Remember:</strong> recognize actions and risk, not supposed “infiltrator” identities.</p><div class="choices">${button('close','FIND JO AT THE CHANT FORGE','primary')}</div>`,'trained')}return}
+    if(act.startsWith('train:')){const i=+act.split(':')[1],t=training[trainingRound];if(i!==t.best){const o=t.options[i];document.querySelector('.training-note')?.remove();$('crewRow').outerHTML=crewRow(o[2]);const note=document.createElement('p');note.className='training-note';note.textContent=`${o[3]} Try another response.`;b.closest('.choices').after(note);note.scrollIntoView?.({block:'nearest'});announce(note.textContent);b.disabled=true;b.closest('.choices').querySelector('button:not(:disabled)')?.focus();return}trainingResponses.push(i);if(trainingRound<2){trainingRound++;trainingPanel();setNotice(t.reply,3000)}else{state.training=3;advance(2,3);open('NONVIOLENCE ACADEMY · SKILL EARNED','Keep your crew safe',`${art('🛡️')}<p>Three rehearsals completed. You practiced staying grounded, refusing invitations to violence, and choosing a safe exit when necessary.</p><p><strong>Remember:</strong> recognize actions and risk, not supposed “infiltrator” identities.</p><div class="choices">${button('close',state.step>3?'BACK TO THE NEST':'FIND JO AT THE CHANT FORGE','primary')}</div>`,'trained')}return}
     if(act.startsWith('lyric:')){songPieces.push(chantSets[songPieces.length][+act.split(':')[1]]);chantPage();return}
     if(act==='chant-reset'){chant();return}
     if(act.startsWith('beat:')){const i=+act.split(':')[1];if(i!==landed.indexOf(false)+1){setNotice('Follow the beat: 1, 2, 3, 4.');return}landBeat(i-1);return} // untimed: the pads in order, at any pace

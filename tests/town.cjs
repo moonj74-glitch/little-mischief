@@ -275,4 +275,24 @@ const near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<=r;
   pass('the press room reprints the poster in a new slogan and ink, the town board follows, and the Chant Forge makes a new chant, all without moving the story');
 }
 
+// 12. The Stacks' reading room and The Nest: re-read murals already seen; replay the rehearsal; the planning wall.
+{
+  const g=boot({...stage(6),step:10});g.start();const saved=()=>JSON.parse(g.store.value),html=()=>g.$('panelContent').innerHTML;
+  g.standAt(-17,21.8);assert.equal(g.world.getNearby().id,'stacks');g.world.tryInteract();assert.equal(g.$('worldCaption').textContent,'The Stacks · reading room');
+  for(const [x,z] of [[0,2.6],[-3.4,-2.2],[2.4,-1.8]])assert.ok(x===2.4||g.world.canStand(x,z),`${x},${z} can be stood on`);
+  g.standAt(-3.4,-1.4);assert.equal(g.world.getNearby().id,'shelf');g.world.tryInteract();assert.equal(g.title(),'The history shelf');
+  assert.match(html(),/read:frri/);assert.match(html(),/read:mgm/,'after Montgomery, both binders are there');
+  g.act('read:mgm');assert.equal(g.title(),'A city that kept moving');g.act('boycott-done');
+  g.world.onInteract('shelf',{id:'shelf',name:'History shelf'});g.act('read:frri');assert.equal(g.title(),'Three stops, one courageous road');g.act('history-done');
+  assert.equal(saved().step,10,'re-reading never moves the story');assert.equal(saved().history,1);
+  const early=boot({...stage(2)});early.start();early.world.enterRoom('stacks');early.world.onInteract('shelf',{id:'shelf',name:'History shelf'});
+  assert.doesNotMatch(early.$('panelContent').innerHTML,/read:mgm/,'Montgomery is not on the shelf before Chapter 2 reaches it');
+  const n=boot(stage(6));n.start();n.standAt(20,-8.2);assert.equal(n.world.getNearby().id,'nest');n.world.tryInteract();assert.equal(n.$('worldCaption').textContent,'The Nest · crew headquarters');
+  n.standAt(1.2,1.2);assert.equal(n.world.getNearby().id,'mats');n.world.tryInteract();assert.equal(n.title(),'Rehearsal 1 of 3');
+  n.act('train:0');n.act('train:1');n.act('train:2');assert.equal(n.title(),'Keep your crew safe');assert.match(n.$('panelContent').innerHTML,/BACK TO THE NEST/);
+  assert.equal(JSON.parse(n.store.value).step,6,'a practice run never moves the story');
+  n.act('close');n.standAt(-3,-2);assert.equal(n.world.getNearby().id,'wall');n.world.tryInteract();assert.equal(n.title(),'The things you changed','the planning wall is the ledger');
+  pass('The Stacks re-reads the murals already seen (Montgomery only once reached), The Nest replays the rehearsal without moving the story, and its planning wall opens the ledger');
+}
+
 console.log(`\n${checks} town checks passed`);

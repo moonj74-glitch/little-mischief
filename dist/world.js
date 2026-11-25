@@ -63,7 +63,9 @@
       {id:'records',name:'Records desk',x:-7,z:-31,icon:'🗂'},
       {id:'cafe',name:'Sunny Side Café',x:33.5,z:9,icon:'☕',door:true},
       // Phase 2: the print shop's own door, beside the print yard.
-      {id:'printshop',name:'Ink & Trouble',x:-12.6,z:-8.8,icon:'✎',door:true}
+      {id:'printshop',name:'Ink & Trouble',x:-12.6,z:-8.8,icon:'✎',door:true},
+      {id:'stacks',name:'The Stacks',x:-17,z:23.2,icon:'✷',door:true},
+      {id:'nest',name:'The Nest',x:20,z:-9.6,icon:'✦',door:true}
     ]
   };
   // Interiors (Phase 2). A room is drawn on its own, like a dollhouse with the near walls cut low, in its own
@@ -89,7 +91,20 @@
         {x:4.2,z:-3.4,w:2.4,d:.9,h:2,top:'#f3e7cc',side:'#c9b79a',label:'PAPER',labelColor:'#f6f1e2'},
         {x:3.6,z:1.4,w:2.6,d:1.2,h:.9,top:'#c99161',side:'#a9774f'}],
       people:[{id:'printer',name:'Sol',x:.9,z:-2.5,color:'#8aa35f',hair:'#1f2428',skin:'#6e4433'}],
-      spots:[{id:'press',name:'The big press',x:-2.8,z:-1.2,icon:'✎'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]}
+      spots:[{id:'press',name:'The big press',x:-2.8,z:-1.2,icon:'✎'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]},
+    stacks:{name:'The Stacks',caption:'The Stacks · reading room',door:'stacks',goal:'shelf',w:12,d:9,h:2.8,floor:'#e6d3b5',wall:'#ca9c85',trim:'#f7ddb8',
+      entry:{x:0,z:2.6},outside:{x:-17,z:23.2},
+      props:[{x:-3.4,z:-3.5,w:3.6,d:.8,h:2.3,top:'#7a5a44',side:'#5f4535',label:'HISTORY',labelColor:'#ffce76'},
+        {x:3.4,z:-3.5,w:3.6,d:.8,h:2.3,top:'#7a5a44',side:'#5f4535',label:'HOMEWORK CLUB',labelColor:'#b4dac0'},
+        {x:3.4,z:1.2,w:2.2,d:1.2,h:.8,top:'#c99161',side:'#a9774f'}],
+      people:[{id:'librarian',name:'Ines',x:2.4,z:-1.8,color:'#5f8fb1',hair:'#c9b7a4',skin:'#c99272'}],
+      spots:[{id:'shelf',name:'History shelf',x:-3.4,z:-2.2,icon:'✷'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]},
+    nest:{name:'The Nest',caption:'The Nest · crew headquarters',door:'nest',goal:'mats',w:12,d:9,h:2.8,floor:'#d9e3cf',wall:'#9fbcaa',trim:'#f6e7bf',
+      entry:{x:0,z:2.6},outside:{x:20,z:-9.6},
+      props:[{x:-3,z:-3.7,w:4.4,d:.5,h:2.2,top:'#f6f1e2',side:'#d9cdb0',label:'PLANNING WALL',labelColor:'#e78f80'},
+        {x:3.6,z:-3,w:2.4,d:1.2,h:.9,top:'#cc7866',side:'#a85d50',label:'TEA',labelColor:'#f6f1e2'}],
+      people:[],
+      spots:[{id:'wall',name:'Planning wall',x:-3,z:-2.6,icon:'▤'},{id:'mats',name:'Practice mats',x:1.2,z:.4,icon:'✦'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]}
   };
   class TownWorld{
     constructor(canvas){
@@ -367,6 +382,7 @@
     roomScene(){const r=this.room,hw=r.w/2,hd=r.d/2,c=this.cam.c,objects=[];
       this.rect(-hw,-hd,hw,hd,r.floor);for(let x=-hw+1.5;x<hw;x+=1.5)this.line([[x,.01,-hd],[x,.01,hd]],'#00000014',1);
       this.rect(-1.1,hd-1.1,1.1,hd,'#b56e69',.02);
+      if(r.door==='nest')this.rect(-.6,-.8,3,1.6,'#7e9b79',.02); // the practice mats
       for(const [x1,z1,x2,z2,nx,nz] of [[-hw,-hd,hw,-hd,0,-1],[hw,-hd,hw,hd,1,0],[hw,hd,-hw,hd,0,1],[-hw,hd,-hw,-hd,-1,0]]){
         const mx=(x1+x2)/2,mz=(z1+z2)/2,near=(c.x-mx)*nx+(c.z-mz)*nz>0,h=near?.35:r.h;
         objects.push({d:this.depth(mx,h/2,mz)+(near?-50:50),draw:()=>{this.poly([[x1,0,z1],[x2,0,z2],[x2,h,z2],[x1,h,z1]],near?r.trim:r.wall,'#305057',1.5);if(!near)this.line([[x1,h*.62,z1],[x2,h*.62,z2]],'#ffffff55',3)}});
