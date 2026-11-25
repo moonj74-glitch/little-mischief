@@ -352,10 +352,15 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   const h=g.$('panelContent').innerHTML+g.$('panelContent').dataset.history;
   for(const s of ['504-protest-disability-community-and-civil-rights','disabilityhistoryrightsmovement','Judy Heumann','50 UN Plaza','more than three weeks','DRAFT'])assert.ok(h.includes(s),s);
   g.act('portal-done');assert.equal(JSON.parse(g.store.value).step,14,'reading it never moves the story');
+  g.world.onInteract('shelf',{id:'shelf',name:'History shelf'});g.act('read:alca');assert.equal(g.title(),'We hold the Rock');
+  const a=g.$('panelContent').innerHTML+g.$('panelContent').dataset.history;
+  for(const s of ['alca/learn/historyculture/we-hold-the-rock','goga/learn/historyculture/alcatraz-occupation','Indians of All Tribes','not all of it was peaceful','DRAFT'])assert.ok(a.includes(s),s);
+  assert.doesNotMatch(a,/nonviolen/i,'the sources never call it nonviolent, so the binder does not');
+  g.act('portal-done');assert.equal(JSON.parse(g.store.value).step,14);
   const ten=boot({...stage(6),step:10});ten.start();ten.world.enterRoom('stacks');ten.world.onInteract('shelf',{id:'shelf',name:'History shelf'});
-  assert.doesNotMatch(ten.$('panelContent').innerHTML,/read:504/,'not on the shelf before Chapter 2 is over');
+  assert.doesNotMatch(ten.$('panelContent').innerHTML,/read:504|read:alca/,'not on the shelf before Chapter 2 is over');
   ten.act('read:504');assert.equal(ten.title(),'The history shelf','the act is refused before then');
-  pass('the 504 Sit-in binder (draft) is on The Stacks’ shelf after Chapter 2, with both NPS sources, and never moves the story');
+  pass('the 504 Sit-in and Alcatraz binders (drafts) are on The Stacks’ shelf after Chapter 2, with their NPS sources, and never move the story');
 }
 
 console.log(`\n${checks} town checks passed`);

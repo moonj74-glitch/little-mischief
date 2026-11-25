@@ -133,4 +133,11 @@ Six places can now be walked into: the door goes in, a dollhouse-style room, and
 - The NPS pages disagree on the length (26 days, "over 20 days", until April 28), so the card says "more than three weeks".
 - Brad Lomax and the mayor's mattresses are left out: neither is in these pages.
 
+**History portal draft (P2.5): the occupation of Alcatraz, 1969–71.** A fourth binder on the same shelf, after Chapter 2. It has three stops: the November 20, 1969 landing, the demands, and the June 1971 removal and its aftermath. **History content: approval held.**
+
+- Checked against two NPS pages, both linked: "We Hold the Rock" (Alcatraz Island) and "Alcatraz Occupation" (Golden Gate NRA).
+- The pages never call the occupation nonviolent, so neither does the binder. The note says plainly that not all of it was peaceful: the fire, each side's blame, and the death of Richard Oakes's stepdaughter Yvonne. `town.cjs` asserts the word "nonviolent" never appears in it.
+- The removal date differs between pages (June 10 or 11), so the card says June 1971.
+- LaNada Means, John Trudell and the "$24 in glass beads" proclamation are left out: none of them is in these pages.
+
 **Scene registry (P3.6):** the story's scenes are one table, `BEATS` in `dist/game.js`: places, step, scene. A new chapter adds rows there and goals in `townGoal()` in `dist/world.js`; `tests/town.cjs` fails if any step's goal does not open a scene.

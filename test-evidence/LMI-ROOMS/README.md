@@ -17,7 +17,9 @@ Run on Jason's PC (Windows 11, Node 26.13.1, Playwright 1.65.1) on 2026-11-24 an
 
 **Schedules (P2.3, `dec0b7f`):** after chapter 1, Pip, Ari and Em run errands for three minutes of every nine (The Stacks, the café, Radio Mischief), except whoever the story needs. `town.cjs` check 17 covers it. The browser journeys cannot fast-forward the clock, so they only confirm nothing else moved.
 
-**History portal draft (P2.5):** the 504 Sit-in binder on The Stacks' shelf after Chapter 2. It is checked against two NPS pages and avoids a day count, because those pages disagree on it. `town.cjs` check 18 covers it.
+**History portal drafts (P2.5):** the 504 Sit-in and Alcatraz binders on The Stacks' shelf after Chapter 2. Each is checked against two NPS pages. The 504 binder avoids a day count, because the pages disagree on it. The Alcatraz binder never calls the occupation nonviolent. `town.cjs` check 18 covers both; `rooms-journey` reads the 504 binder in a browser.
+
+**Town journey on this busy PC:** it failed twice on a Chapter 1 walking leg (a painted mural stop) after the schedules commit. It failed the same way on `78313b0`, from before the planters and schedules, so the cause is the PC load, not the change. It needs a rerun on a quiet PC.
 
 The Chant Forge also becomes a workshop after the first chant. None of the workshops moves the story or adds a save field. While inside, the save records the spot outside the door.
 
