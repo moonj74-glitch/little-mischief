@@ -142,6 +142,14 @@ Six places can now be walked into: the door goes in, a dollhouse-style room, and
 
 **Scene registry (P3.6):** the story's scenes are one table, `BEATS` in `dist/game.js`: places, step, scene. A new chapter adds rows there and goals in `townGoal()` in `dist/world.js`; `tests/town.cjs` fails if any step's goal does not open a scene.
 
+**History portal draft (P2.5, labor): the Delano grape strike, 1965–66.** A fifth binder on the same shelf, after Chapter 2. It has three stops: the Filipino farmworkers' walkout on September 8, 1965; the second union joining, and the first boycott; the 300-mile march to Sacramento in 1966.
+
+- **Default taken:** Jason had not picked a labor movement, so this one was chosen because two NPS pages cover it.
+- **Sources:** checked against two NPS pages, both linked: "Workers United: The Delano Grape Strike and Boycott" and "The Road to Sacramento".
+- **Facts kept to the pages:** the pages never call the strike nonviolent, so the binder doesn't. They do not cover the 1970 contracts, so the binder stops at 1966.
+- **Left out** because these pages do not state them: Dolores Huerta's and Philip Vera Cruz's roles, the merger of the two unions, and the nationwide grape boycott's size.
+- **The hardship note:** firings, evictions from company housing, replacement workers, and a first harvest lost.
+
 ## Gentler presentation (P2.6), added 2026-11-26
 
 An optional setting in the controls panel (the **?** button), off by default. It changes how things are shown, never what history says.

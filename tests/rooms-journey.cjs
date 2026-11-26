@@ -141,7 +141,14 @@ const MID2={step:10,poster:true,rally:true,chant:'A bus for everybody! / Keep ou
     await p.shot('05-504-binder');
     await p.act('portal-done');
     assert.equal((await p.readSave()).step,14);
-    pass('the 504 Sit-in binder (draft) reads all three stops in The Stacks without moving the story');
+    await p.interact();await p.act('read:delano');
+    assert.equal(await p.panelTitle(),'Workers united');
+    for(const i of [0,1,2])await p.click(p.page.locator(`[data-history="${i}"]`));
+    assert.match(await p.text('#historyReveal'),/300 miles/);
+    await p.shot('06-delano-binder');
+    await p.act('portal-done');
+    assert.equal((await p.readSave()).step,14);
+    pass('the 504 Sit-in and Delano grape strike binders (drafts) read all three stops in The Stacks without moving the story');
     p.noErrors('in the rooms');
     pass('a planter on the square is watered by keyboard, and not twice; zero uncaught page errors');
   }finally{

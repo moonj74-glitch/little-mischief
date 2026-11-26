@@ -41,6 +41,8 @@ The Chant Forge also becomes a workshop after the first chant. None of the works
 
 **Gentler presentation (P2.6, 2026-11-26):** `town.cjs` check 19 and the new `gentle-journey.cjs` (4/4 on a quiet PC, screenshots in `test-artifacts/gentle-journey/`, not committed). All 8 Node check files pass. The first try put the shaker switch inside the standalone tune module, where the setting is out of reach. `chant.cjs` caught it, and the switch moved to the game's beat scheduler.
 
+**Delano grape strike binder (P2.5 labor, draft, 2026-11-26):** covered by `town.cjs` check 18. `rooms-journey` reads it in a browser: 6/6 on the second run. The first run missed the press-room walk, before any changed code ran; that is the busy-PC flake.
+
 ## Not tested
 
 A human playtest, a physical phone, a real screen reader.

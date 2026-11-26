@@ -357,10 +357,15 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   for(const s of ['alca/learn/historyculture/we-hold-the-rock','goga/learn/historyculture/alcatraz-occupation','Indians of All Tribes','not all of it was peaceful','DRAFT'])assert.ok(a.includes(s),s);
   assert.doesNotMatch(a,/nonviolen/i,'the sources never call it nonviolent, so the binder does not');
   g.act('portal-done');assert.equal(JSON.parse(g.store.value).step,14);
+  g.world.onInteract('shelf',{id:'shelf',name:'History shelf'});g.act('read:delano');assert.equal(g.title(),'Workers united');
+  const d=g.$('panelContent').innerHTML+g.$('panelContent').dataset.history;
+  for(const s of ['workers-united-the-delano-grape-strike-and-boycott','the-road-to-sacramento-marching-for-justice-in-the-fields','Larry Itliong','Filipino','300 miles','DRAFT'])assert.ok(d.includes(s),s);
+  assert.doesNotMatch(d,/nonviolen|1970/i,'only what the sources say: never called nonviolent, and the 1970 ending is not in them');
+  g.act('portal-done');assert.equal(JSON.parse(g.store.value).step,14);
   const ten=boot({...stage(6),step:10});ten.start();ten.world.enterRoom('stacks');ten.world.onInteract('shelf',{id:'shelf',name:'History shelf'});
-  assert.doesNotMatch(ten.$('panelContent').innerHTML,/read:504|read:alca/,'not on the shelf before Chapter 2 is over');
+  assert.doesNotMatch(ten.$('panelContent').innerHTML,/read:504|read:alca|read:delano/,'not on the shelf before Chapter 2 is over');
   ten.act('read:504');assert.equal(ten.title(),'The history shelf','the act is refused before then');
-  pass('the 504 Sit-in and Alcatraz binders (drafts) are on The Stacks’ shelf after Chapter 2, with their NPS sources, and never move the story');
+  pass('the 504 Sit-in, Alcatraz and Delano grape strike binders (drafts) are on The Stacks’ shelf after Chapter 2, with their NPS sources, and never move the story');
 }
 
 // 18. Gentler presentation (P2.6): a heads-up before real history, then the same history, word for word. Kept out of the save.
