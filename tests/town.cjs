@@ -14,18 +14,18 @@ const MINT='#b4dac0';
 const CARDS=[['1947','Journey of Reconciliation'],['May 1961','Freedom Rides begin'],['1961','Nonviolence and change']];
 let checks=0;const pass=msg=>{checks++;console.log('PASS '+msg)};
 
-function boot(save){
-  const store={value:save?JSON.stringify(save):null},elements=new Map(),drawn=[],fills=[],people=[];
+function boot(save,other={}){
+  const store={value:save?JSON.stringify(save):null,other},elements=new Map(),drawn=[],fills=[],people=[];
   const canvas={fillStyle:'',createLinearGradient:()=>({addColorStop:()=>{}}),getImageData:()=>({data:[255,0,0,255]}),measureText:()=>({width:50}),
     fillText(text){drawn.push([String(text),String(this.fillStyle)])},fill(){fills.push(String(this.fillStyle))}};
   const context2d=new Proxy(canvas,{get(t,p){return p in t?t[p]:()=>{}},set(t,p,v){t[p]=v;return true}});
   const makeElement=id=>({id,style:{},dataset:{},value:id==='ink'?'sunshine':id==='slogan'?'0':'',innerHTML:'',textContent:'',listeners:{},files:[],
-    classList:{add(){},remove(){},contains:()=>false},addEventListener(name,fn){this.listeners[name]=fn},focus(){},setAttribute(){},click(){},
+    classList:{add(){},remove(){},toggle(){},contains:()=>false},addEventListener(name,fn){this.listeners[name]=fn},focus(){},setAttribute(){},click(){},
     getBoundingClientRect(){return{width:1280,height:800}},getContext(){return context2d},closest(){return null}});
   const $=id=>{if(!elements.has(id))elements.set(id,makeElement(id));return elements.get(id)};
   const audio=makeAudio();
   const window={addEventListener(){},devicePixelRatio:1,AudioContext:audio.AudioContext};
-  const ctx=vm.createContext({window,document:{getElementById:$,querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:k=>k===SAVE?store.value:null,setItem(k,v){store.value=String(v)}},
+  const ctx=vm.createContext({window,document:{getElementById:$,querySelectorAll:()=>[],addEventListener(){},body:$('body')},localStorage:{getItem:k=>k===SAVE?store.value:k in other?other[k]:null,setItem(k,v){if(k===SAVE)store.value=String(v);else other[k]=String(v)}},
     performance:{now:()=>0},devicePixelRatio:1,requestAnimationFrame(){},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},console});
   vm.runInContext(fs.readFileSync(path.join(dist,'world.js'),'utf8'),ctx);
   const World=window.MischiefWorld;
@@ -361,6 +361,30 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   assert.doesNotMatch(ten.$('panelContent').innerHTML,/read:504|read:alca/,'not on the shelf before Chapter 2 is over');
   ten.act('read:504');assert.equal(ten.title(),'The history shelf','the act is refused before then');
   pass('the 504 Sit-in and Alcatraz binders (drafts) are on The Stacks’ shelf after Chapter 2, with their NPS sources, and never move the story');
+}
+
+// 18. Gentler presentation (P2.6): a heads-up before real history, then the same history, word for word. Kept out of the save.
+{
+  const plain=boot(stage(1));plain.start();plain.world.onInteract('history',{id:'history',name:'History mural'});
+  const plainHtml=plain.$('panelContent').innerHTML,plainCards=plain.$('panelContent').dataset.history;
+  const g=boot(stage(1));g.start();const before=g.store.value;
+  g.$('helpButton').listeners.click();assert.match(g.$('panelContent').innerHTML,/Gentler presentation: off/);
+  g.act('gentle');assert.equal(g.store.other['little-mischief-gentle'],'on');assert.equal(g.store.value,before,'the setting is not part of the save');
+  assert.match(g.$('panelContent').innerHTML,/Gentler presentation: on/);
+  g.world.onInteract('history',{id:'history',name:'History mural'});assert.equal(g.title(),'Real history ahead');
+  assert.match(g.$('panelContent').innerHTML,/Nothing is left out or softened/);
+  g.act('close');assert.equal(JSON.parse(g.store.value).step,1,'coming back later changes nothing');
+  g.world.onInteract('history',{id:'history',name:'History mural'});g.act('mural-go');
+  assert.equal(g.title(),'Three stops, one courageous road');
+  assert.equal(g.$('panelContent').innerHTML,plainHtml,'the mural is word for word the same');
+  assert.equal(g.$('panelContent').dataset.history,plainCards,'and so are its cards');
+  const s=boot({...stage(6),step:14},{'little-mischief-gentle':'on'});s.start();s.world.enterRoom('stacks');
+  s.world.onInteract('shelf',{id:'shelf',name:'History shelf'});s.act('read:alca');assert.equal(s.title(),'Real history ahead','the binders get the heads-up too');
+  s.act('mural-go');assert.equal(s.title(),'We hold the Rock');
+  const r=boot(stage(5),{'little-mischief-gentle':'on'});r.start();r.world.onInteract('rally',{id:'rally',name:'Bus stop'});
+  assert.match(r.$('panelContent').innerHTML,/Take your time/);
+  const r0=boot(stage(5));r0.start();r0.world.onInteract('rally',{id:'rally',name:'Bus stop'});assert.doesNotMatch(r0.$('panelContent').innerHTML,/Take your time/);
+  pass('gentler presentation adds a heads-up before real history, then shows it word for word; it is stored apart from the save');
 }
 
 console.log(`\n${checks} town checks passed`);

@@ -67,6 +67,7 @@ The Node checks need only Node. The browser checks use Playwright with Chromium;
 | `node tests/town-journey.cjs` | The mural stops and the crowd at the bus stop, with real controls. |
 | `node tests/chapter2-journey.cjs` | Chapter 2 · Public Comment, from Jax's news to the first pilot bus, with real panels and one wrong answer per puzzle. |
 | `node tests/chapter3-journey.cjs` | Chapter 3 · Ninety Days (draft), from Jax's news to Route 7, with real panels and the wrong answers; a format 3 backup. |
+| `node tests/gentle-journey.cjs` | Gentler presentation: the switch, the heads-up before a history binder, the binder word for word, the music, and a reload; the save is untouched. |
 | `node tests/rooms-journey.cjs` | The press room, The Stacks, The Nest and City Hall by keyboard (a reprint, a re-read mural, a practice run, the agenda), then a planter watered; none moves the story. |
 | `node tests/smoke.cjs` | The original FOUNDATIONv11 script, unchanged. It injects saves and expects a server on port 8715 and Chromium at `/usr/bin/chromium`. |
 

@@ -39,6 +39,8 @@ The Chant Forge also becomes a workshop after the first chant. None of the works
 
 `tests/smoke.cjs` still expects Linux Chromium at `/usr/bin/chromium` and does not run on this PC. This is unchanged and known.
 
+**Gentler presentation (P2.6, 2026-11-26):** `town.cjs` check 19 and the new `gentle-journey.cjs` (4/4 on a quiet PC, screenshots in `test-artifacts/gentle-journey/`, not committed). All 8 Node check files pass. The first try put the shaker switch inside the standalone tune module, where the setting is out of reach. `chant.cjs` caught it, and the switch moved to the game's beat scheduler.
+
 ## Not tested
 
 A human playtest, a physical phone, a real screen reader.

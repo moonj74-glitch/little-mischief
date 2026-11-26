@@ -122,6 +122,10 @@ window.MischiefTune=(()=>{
   const $=id=>document.getElementById(id);
   const world=new window.MischiefWorld($('world'));
   const SAVE='little-mischief-foundation-v11';
+  // P2.6 gentler presentation. Its own key, not part of the save: it changes how things are shown, never what history says.
+  const COMFORT='little-mischief-gentle';
+  let gentle=(()=>{try{return localStorage.getItem(COMFORT)==='on'}catch(e){return false}})();
+  const setGentle=on=>{gentle=on;try{localStorage.setItem(COMFORT,on?'on':'off')}catch(e){}if(document.body)document.body.classList.toggle('gentle',on)};
   const Save=window.MischiefSave;
   const initial=Save.fresh;
   const canStand=(x,z)=>world.canStand(x,z);
@@ -212,7 +216,11 @@ window.MischiefTune=(()=>{
   ];
   const nps=(url,label)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   let historyAct='history-done';
-  function mural(eyebrow,title,intro,cards,notes,act){historyCards=new Set();historyAct=act;
+  let pendingMural=null;
+  function mural(...args){if(gentle){pendingMural=args;open(args[0],'Real history ahead',
+    `${art('🕯')}<p>The next part is true, and some of it is hard: real people were hurt for standing up for fairness. Nothing is left out or softened.</p><p>You can read it now, read it with a grown-up, or come back to it later. It will wait for you.</p><div class="choices">${button('mural-go','READ IT NOW','primary')}${button('close','COME BACK LATER','secondary')}</div>`,'history');return}
+    showMural(...args)}
+  function showMural(eyebrow,title,intro,cards,notes,act){historyCards=new Set();historyAct=act;
     open(eyebrow,title,
     `${art('🚌','bus')}<p>${intro}</p><div class="history-track">${cards.map((c,i)=>`<button class="history-stop" data-history="${i}"><strong>${c[0]}</strong><span>${c[3]}</span><small>${c[1]}</small></button>`).join('')}</div><div id="historyReveal" class="history-reveal" aria-live="polite">Choose a stop to begin the journey.</div>${notes}<div id="historyNext" class="choices"></div>`, 'history');
     $('panelContent').dataset.history=JSON.stringify(cards);
@@ -386,7 +394,7 @@ window.MischiefTune=(()=>{
     `<p>Ms. Dot has exactly one rule: “If the mayor hates the poster, spell-check it twice.” Make something the whole neighborhood can stand behind.</p><div class="poster-workbench"><div class="poster-preview" id="posterPreview"><div class="poster-symbol">🚌</div><strong id="posterWords">${slogans[0]}</strong><div>✳ LITTLE MISCHIEF ✳</div></div><div class="poster-controls"><label for="slogan">THE MESSAGE</label><select id="slogan">${slogans.map((s,i)=>`<option value="${i}"${again&&s===state.slogan?' selected':''}>${s}</option>`).join('')}</select><label for="ink">THE INK</label><select id="ink">${[['sunshine','Sunshine yellow'],['mint','Garden mint'],['coral','Maximum coral']].map(([v,n])=>`<option value="${v}"${again&&v===state.palette?' selected':''}>${n}</option>`).join('')}</select>${again?button('reprint','REPRINT & REPOST','primary'):button('print','PRINT & POST','primary')}<small>Fictional advocacy art. No real names or political targets.</small></div></div>`, 'poster');updatePoster()}
   function updatePoster(){const p=$('posterPreview');if(!p)return;const ink=$('ink').value,idx=+$('slogan').value;p.style.background=inks[ink][0];p.style.color=inks[ink][1];$('posterWords').textContent=slogans[idx]}
   function rally(){open('THE LAST BUS · FINALE','A crowd at the bus stop',
-    `${art('🚌','bus')}<p>Your crew arrives with posters and a chant. The mayor’s spokesman is already calling the gathering “an unauthorized festival of feelings.”</p><p>Several neighbors want to speak at the next council meeting. Then someone across the street begins throwing objects. You cannot tell who they are or why they’re doing it.</p><p><strong>What does your crew do?</strong></p><div class="choices">${button('finale:care','Move away from the violence, help neighbors exit, and keep organizing through safer channels.')}${button('finale:regroup','Pause the action, regroup in a safe location, and plan the next lawful meeting.')}${button('finale:reckless','Stay close to the danger because retreat feels like defeat.')}</div>`, 'rally')}
+    `${art('🚌','bus')}<p>Your crew arrives with posters and a chant. The mayor’s spokesman is already calling the gathering “an unauthorized festival of feelings.”</p><p>Several neighbors want to speak at the next council meeting. Then someone across the street begins throwing objects. You cannot tell who they are or why they’re doing it.</p>${gentle?'<p class="small-note">Take your time. Your crew is safe for now, and Jax will talk through whatever you choose.</p>':''}<p><strong>What does your crew do?</strong></p><div class="choices">${button('finale:care','Move away from the violence, help neighbors exit, and keep organizing through safer channels.')}${button('finale:regroup','Pause the action, regroup in a safe location, and plan the next lawful meeting.')}${button('finale:reckless','Stay close to the danger because retreat feels like defeat.')}</div>`, 'rally')}
   function ending(outcome){state.rally=true;state.crowd=outcome;advance(5,6);const care=outcome==='care';open('CHAPTER COMPLETE · YOUR TOWN CHANGES',care?'The bus route has a future':'Good trouble knows when to regroup',
     `${art('🌇','bus')}<p>The bus has not magically been saved overnight. But your neighbors have an organized group, a plan for public comment, a shared message, and a safer way forward.</p><div class="ledger-grid"><div class="ledger-stat"><small>NEW ALLIES</small><strong>+7</strong></div><div class="ledger-stat"><small>COMMUNITY VOICE</small><strong>Growing</strong></div></div><p class="dialogue-line">Jax: “It turns out we can be loud without being reckless. Incredible concept.”</p><p class="small-note">Your actions influence relationships and future chapters. The town remembers that you chose safety.</p><div class="choices">${button('journal','SEE YOUR TOWN LEDGER','primary')}${button('close','EXPLORE THE TOWN','secondary')}</div>`, 'ending')}
   function ledger(){const lines=[
@@ -503,7 +511,7 @@ window.MischiefTune=(()=>{
     open('TOWN LEDGER · STORY RESTORED','Your story is back',`${art('🗂️')}<p>The backup is now the story saved in this browser. You are at chapter ${chapterOf(state)}.</p><div class="dialogue-line">Next: ${safeText(quests[state.step][0])}</div><div class="choices">${button('journal','SEE YOUR TOWN LEDGER','primary')}${button('close','BACK TO MISCHIEFVILLE','secondary')}</div>`,'restored');
   }
   function guide(){open('HOW TO PLAY · ACCESSIBILITY','Your town, your pace',
-    `${art('🧭')}<p>Explore anywhere. Follow the yellow marker for the main story. Workshops teach before the finale asks you to act.</p><div class="ledger-entry"><strong>Keyboard and mouse</strong><div>WASD or arrow keys: walk · Click the ground: walk there · Drag: rotate view · Q / R: rotate · Scroll: zoom · E: interact</div></div><div class="ledger-entry"><strong>Phone / tablet</strong><div>Tap the ground to walk there, or use the arrows. Curved arrows turn the view, and so does dragging. Tap a person or sign nearby, or press ACT, to talk or look.</div></div><div class="ledger-entry"><strong>Comfort</strong><div>No countdowns, combat, punishment for mistakes, or required sound. You can close any panel and come back.</div></div><div class="choices">${button('close','GOT IT','primary')}</div>`, 'guide')}
+    `${art('🧭')}<p>Explore anywhere. Follow the yellow marker for the main story. Workshops teach before the finale asks you to act.</p><div class="ledger-entry"><strong>Keyboard and mouse</strong><div>WASD or arrow keys: walk · Click the ground: walk there · Drag: rotate view · Q / R: rotate · Scroll: zoom · E: interact</div></div><div class="ledger-entry"><strong>Phone / tablet</strong><div>Tap the ground to walk there, or use the arrows. Curved arrows turn the view, and so does dragging. Tap a person or sign nearby, or press ACT, to talk or look.</div></div><div class="ledger-entry"><strong>Comfort</strong><div>No countdowns, combat, punishment for mistakes, or required sound. You can close any panel and come back.</div></div><div class="ledger-entry"><strong>Gentler presentation: ${gentle?'on':'off'}</strong><div>A heads-up before real history, softer music, and calmer motion. The history itself is never changed.</div></div><div class="choices">${button('gentle',gentle?'TURN GENTLER PRESENTATION OFF':'TURN GENTLER PRESENTATION ON')}${button('close','GOT IT','primary')}</div>`, 'guide')}
   // What people and places say as the story moves on. Each entry starts at a chapter and lasts until the next.
   // DRAFT lines added in improvement-plan step 5 are marked in PROJECT-COORDINATION.md for Jason's review.
   const TALK={
@@ -669,6 +677,7 @@ window.MischiefTune=(()=>{
   $('interact').addEventListener('click',()=>world.tryInteract());$('mobileAction').addEventListener('click',()=>world.tryInteract());
   $('startButton').addEventListener('click',()=>{hasStarted=true;world.started=true;world.paused=false;$('introModal').classList.remove('visible');$('introModal').classList.add('hidden');$('world').focus();update();setNotice(state.step===0?(world.touch?'Welcome to Mischiefville. Tap the ground near Jax to walk there, then tap Jax.':'Welcome to Mischiefville. Walk to Jax, then press E or ACT.'):`Welcome back to Mischiefville. Next: ${quests[state.step][0]}.`,4600);if(saveHold)saveHelp()});
   $('closePanel').addEventListener('click',close);
+  if(document.body)document.body.classList.toggle('gentle',gentle);
   $('helpButton').addEventListener('click',guide);$('journalButton').addEventListener('click',ledger);
   // The button always shows whether sound is on. Sound starts off.
   const syncSound=()=>{const b=$('soundToggle');b.textContent=world.mute?'♪':'♫';b.setAttribute('aria-label',world.mute?'Enable sound':'Mute sound');b.setAttribute('title',world.mute?'Sound is off':'Sound is on');b.setAttribute('aria-pressed',String(!world.mute));b.classList[world.mute?'add':'remove']('is-muted')};
@@ -681,7 +690,7 @@ window.MischiefTune=(()=>{
   const hz=note=>440*Math.pow(2,(note-69)/12);
   const bandMode=()=>!hasStarted?'quiet':sceneMode==='chant'&&songPieces.length===2?'groove':sceneMode==='chant-finished'?'show':'town';
   // Jo's pulse and the sing-along are the main event; the town's tune sits lower, and lower still behind a panel.
-  const volume=()=>bandMode()!=='town'?.3:world.paused?.1:.2;
+  const volume=()=>(gentle?.6:1)*(bandMode()!=='town'?.3:world.paused?.1:.2);
   function soundReady(){
     if(band.ctx)return true;
     const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return false;
@@ -718,7 +727,7 @@ window.MischiefTune=(()=>{
     if(band.next*Tune.BEAT<now)band.next=Math.ceil(now/Tune.BEAT);
     while(band.next*Tune.BEAT-now<.3){
       const start=band.next*Tune.BEAT+shift;
-      for(const e of Tune.beatEvents(band.next,bandMode(),state.step,landed))VOICES[e.voice](start+e.at*Tune.BEAT,e.note,e.beats*Tune.BEAT);
+      for(const e of Tune.beatEvents(band.next,bandMode(),state.step,landed))if(!(gentle&&e.voice==='shaker'))VOICES[e.voice](start+e.at*Tune.BEAT,e.note,e.beats*Tune.BEAT);
       band.next++;
     }
   }
@@ -745,6 +754,8 @@ window.MischiefTune=(()=>{
     const b=e.target.closest('[data-act]');if(!b)return;
     const act=b.dataset.act;
     if(act==='close'){close();return}
+    if(act==='mural-go'){if(pendingMural)showMural(...pendingMural);pendingMural=null;return}
+    if(act==='gentle'){setGentle(!gentle);tuneVolume();guide();setNotice(gentle?'Gentler presentation on':'Gentler presentation off');return}
     if(act==='join'){advance(0,1);close();return}
     if(act==='read:frri'){history();return}
     if(act==='read:mgm'){if(state.step>=8)boycott();return}

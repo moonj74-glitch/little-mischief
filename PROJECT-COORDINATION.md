@@ -141,3 +141,14 @@ Six places can now be walked into: the door goes in, a dollhouse-style room, and
 - LaNada Means, John Trudell and the "$24 in glass beads" proclamation are left out: none of them is in these pages.
 
 **Scene registry (P3.6):** the story's scenes are one table, `BEATS` in `dist/game.js`: places, step, scene. A new chapter adds rows there and goals in `townGoal()` in `dist/world.js`; `tests/town.cjs` fails if any step's goal does not open a scene.
+
+## Gentler presentation (P2.6), added 2026-11-26
+
+An optional setting in the controls panel (the **?** button), off by default. It changes how things are shown, never what history says.
+
+- **Before real history:** every mural and binder (Freedom Riders, Montgomery, the 504 Sit-in, Alcatraz) opens with a heads-up. The player can read it now or come back later. After that comes the same panel, word for word. `tests/town.cjs` checks that the panel matches the normal one exactly.
+- **Sound and motion:** the music is softer and drops the crowd shaker; panel animations are off.
+- **Chapter 1 finale:** a calm note before the choice ("Take your time. Your crew is safe for now…"). This is fiction, not history.
+- **Storage:** its own key, `little-mischief-gentle`, apart from the save. The save format is unchanged.
+- **Drafts for Jason:** the heads-up text, the finale note and the setting's name and description.
+- **Default taken:** the painted history stops on the plaza show their card with no heads-up, because they are short and the player walks onto them on purpose.

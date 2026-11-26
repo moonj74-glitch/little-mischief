@@ -71,7 +71,7 @@ Save: the same twelve fields and key. The step range widens to 0–21. Backups p
 | P2.3 | Characters with schedules and small daily side activities | **built** (draft lines): neighbors move by chapter; after chapter 1 Pip, Ari and Em keep a schedule (six minutes of play on the square, three on errands at The Stacks, the café and Radio Mischief; whoever the story needs stays put); one side activity (water the eight planters). Session only, no save change | unheld |
 | P2.4 | Deeper songwriting, printmaking, public records/journalism, organizing, rehearsal | partly built (chant, poster, ride board, public comment, rehearsal); Chapter 3 (draft) adds the chart, radio, records and letter | unheld |
 | P2.5 | History experiences: Freedom Riders (built), Montgomery (draft), Alcatraz occupation, Wounded Knee, 504 Sit-in, labor and global nonviolent movements | 1 built, 3 drafts (Montgomery; the **504 Sit-in** and the **occupation of Alcatraz**, binders on The Stacks' shelf after Chapter 2, 2026-11-25). Wounded Knee, labor and global movements not built | each one is history: drafts only, approval held. Wounded Knee's armed conflict must never be shown as nonviolent |
-| P2.6 | Optional reduced-intensity presentation for younger players that never sanitizes history | not built | unheld for the setting itself; any history wording it changes is approval held |
+| P2.6 | Optional reduced-intensity presentation for younger players that never sanitizes history | **built** (draft wording): "Gentler presentation" in the controls panel. A heads-up before every real-history mural and binder (read now or come back later), then the same history word for word; softer music without the crowd shaker; no animations; a calm note before the Chapter 1 finale choice. Stored apart from the save | unheld; its new wording awaits Jason. It changes no history wording |
 
 ## Phase 3: complete campaign and expansions (README plan)
 
@@ -95,4 +95,4 @@ Save: the same twelve fields and key. The step range widens to 0–21. Backups p
 
 1. ~~Chapter 3, in two slices~~: built as a draft on 2026-11-23. The game now has a finale.
 2. ~~P2.2 interiors~~: all six built (2026-11-23 to 25). ~~P3.3 replayable workshops~~ and ~~P3.6 the scene registry~~: built.
-3. ~~P2.3 schedules and a side activity~~: built (2026-11-25). The 504 Sit-in and Alcatraz binders are drafted (P2.5). Next: P2.6 (needs Jason's wording decisions), then the history portals as marked drafts.
+3. ~~P2.3 schedules and a side activity~~: built (2026-11-25). The 504 Sit-in and Alcatraz binders are drafted (P2.5). ~~P2.6~~: built (2026-11-26) without changing any history wording, so it needed no wording decision. Next: the remaining history portals need Jason's choice of movements.
