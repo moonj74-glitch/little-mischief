@@ -66,7 +66,9 @@
       {id:'printshop',name:'Ink & Trouble',x:-12.6,z:-8.8,icon:'✎',door:true},
       {id:'stacks',name:'The Stacks',x:-17,z:23.2,icon:'✷',door:true},
       {id:'nest',name:'The Nest',x:20,z:-9.6,icon:'✦',door:true},
-      {id:'cityhall',name:'City Hall offices',x:7.5,z:-31.4,icon:'⚖',door:true}
+      {id:'cityhall',name:'City Hall offices',x:7.5,z:-31.4,icon:'⚖',door:true},
+      // P2.1: Route 7 to Hillside, once it runs every evening.
+      {id:'route7',name:'Route 7 to Hillside',x:11,z:1.6,icon:'🚌',door:true,from:21}
     ]
   };
   // Interiors (Phase 2). A room is drawn on its own, like a dollhouse with the near walls cut low, in its own
@@ -111,7 +113,19 @@
       props:[{x:3,z:-2.9,w:3.4,d:1.4,h:1,top:'#6d4b3a',side:'#563a2d',label:'THE MAYOR’S DESK',labelColor:'#ffce76'},
         {x:-4.2,z:-3.4,w:2.4,d:.9,h:2,top:'#8c9ba0',side:'#6f7d82',label:'PUBLIC RECORDS',labelColor:'#f6f1e2'}],
       people:[{id:'clerk',name:'The clerk',x:-2,z:-1.9,color:'#45656e',hair:'#6b4a35',skin:'#e0b38f'}],
-      spots:[{id:'agenda',name:'Council agenda',x:-.2,z:-2.4,icon:'▤'},{id:'mayordesk',name:'The mayor’s desk',x:3,z:-1.5,icon:'!'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]}
+      spots:[{id:'agenda',name:'Council agenda',x:-.2,z:-2.4,icon:'▤'},{id:'mayordesk',name:'The mayor’s desk',x:3,z:-1.5,icon:'!'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]},
+    // P2.1 (draft): the first neighborhood past the square, at the end of Route 7. Open air: low fences, no roof.
+    // Keyed by its door, like every room: enterRoom() looks rooms up by the door spot's id.
+    route7:{name:'Hillside',caption:'Hillside · end of Route 7',door:'route7',goal:'clinic',open:true,sky:'#e7b08c',w:22,d:16,h:.35,floor:'#a9c98f',wall:'#b98f62',trim:'#caa173',
+      entry:{x:0,z:5.6},outside:{x:11,z:1.6},
+      props:[{x:-6,z:-5,w:6,d:3,h:2.6,top:'#e8e2d4',side:'#c9c0ad',label:'EVENING CLINIC',labelColor:'#2e7d57'},
+        {x:5.5,z:-5.5,w:3.4,d:2.6,h:2,top:'#d98e6f',side:'#b8735a'},
+        {x:7.5,z:1,w:.9,d:.9,h:3.2,top:'#5f8a55',side:'#4b6e43'},
+        {x:3.5,z:-2.2,w:2,d:.6,h:.5,top:'#8a6b52',side:'#6d5240'},
+        {x:-4,z:6.4,w:3,d:.8,h:1.6,top:'#2e7d57',side:'#256447',label:'ROUTE 7',labelColor:'#ffce76'}],
+      people:[{id:'nurse',name:'Nurse Bea',x:-2.6,z:-2.2,color:'#7fb2c9',hair:'#2f2622',skin:'#a86f52'}],
+      spots:[{id:'clinic',name:'Evening clinic',x:-6,z:-2.6,icon:'✚'},{id:'owl',name:'The owl',x:7.5,z:2.4,icon:'🦉'},{id:'lookout',name:'Lookout bench',x:3.5,z:-1.2,icon:'☀'},
+        {id:'exit',name:'Route 7 back to the square',x:0,z:7,icon:'🚌'}]}
   };
   class TownWorld{
     constructor(canvas){
@@ -169,7 +183,7 @@
     // The sky moves toward evening through chapter 2, and it is dusk when the pilot bus runs.
     skyTop(){return this.step>=14?'#e9a27f':this.step>=7?'#b9d3cf':'#9ed5d4'}
     ground(){
-      if(this.room){const c=this.ctx;c.fillStyle='#3b4f52';c.fillRect(0,0,this.w,this.h);return}
+      if(this.room){const c=this.ctx;c.fillStyle=this.room.sky||'#3b4f52';c.fillRect(0,0,this.w,this.h);return}
       const c=this.ctx,g=c.createLinearGradient(0,0,0,this.h);g.addColorStop(0,this.skyTop());g.addColorStop(.5,this.step>=14?'#ecd3b4':'#d8e2c2');g.addColorStop(1,'#d0c5a0');c.fillStyle=g;c.fillRect(0,0,this.w,this.h);
       this.rect(-150,-150,150,150,'#a3bc91');
       // Roads, civic plaza, walkable market street, and quiet residential blocks.
@@ -395,7 +409,7 @@
       this.rect(-1.1,hd-1.1,1.1,hd,'#b56e69',.02);
       if(r.door==='nest')this.rect(-.6,-.8,3,1.6,'#7e9b79',.02); // the practice mats
       for(const [x1,z1,x2,z2,nx,nz] of [[-hw,-hd,hw,-hd,0,-1],[hw,-hd,hw,hd,1,0],[hw,hd,-hw,hd,0,1],[-hw,hd,-hw,-hd,-1,0]]){
-        const mx=(x1+x2)/2,mz=(z1+z2)/2,near=(c.x-mx)*nx+(c.z-mz)*nz>0,h=near?.35:r.h;
+        const mx=(x1+x2)/2,mz=(z1+z2)/2,near=(c.x-mx)*nx+(c.z-mz)*nz>0,h=near||r.open?.35:r.h;
         objects.push({d:this.depth(mx,h/2,mz)+(near?-50:50),draw:()=>{this.poly([[x1,0,z1],[x2,0,z2],[x2,h,z2],[x1,h,z1]],near?r.trim:r.wall,'#305057',1.5);if(!near)this.line([[x1,h*.62,z1],[x2,h*.62,z2]],'#ffffff55',3)}});
       }
       for(const b of r.props)objects.push({d:this.depth(b.x,b.h/2,b.z),draw:()=>this.furniture(b)});
@@ -413,7 +427,7 @@
       if(nearby){const proj=this.project(nearby.x,3.6,nearby.z);if(proj){c.fillStyle='#fff5d9';c.strokeStyle='#305057';c.lineWidth=2;c.beginPath();c.font=`900 14px ${FONT}`;const label=this.promptText(nearby),wide=Math.max(76,((c.measureText(label)||{}).width||50)+26);c.beginPath();c.roundRect(proj.x-wide/2,proj.y-17,wide,31,14);c.fill();c.stroke();c.fillStyle='#234349';c.textAlign='center';c.fillText(label,proj.x,proj.y+3)}}
     }
     // People are talked to; places and signs are looked at or read. Touch screens tap instead of pressing E.
-    promptText(p){return `${this.touch?'TAP':'E'}  •  ${p.door?'GO IN':p.id==='exit'?'GO OUT':p.name==='Planter'?'WATER':p.icon?(p.id==='billboard'?'READ':'LOOK'):'TALK'}`}
+    promptText(p){return `${this.touch?'TAP':'E'}  •  ${p.icon==='🚌'?'RIDE':p.door?'GO IN':p.id==='exit'?'GO OUT':p.name==='Planter'?'WATER':p.icon?(p.id==='billboard'?'READ':'LOOK'):'TALK'}`}
     // Screen area kept clear of the title, quest card, buttons, interaction prompt and touch pad, so the pointer never hides under them.
     clearArea(){const narrow=this.w<720;return {left:46,right:46,top:narrow?172:92,bottom:this.touch||narrow?246:162,card:narrow?null:{w:404,h:208}}}
     // Where the next stop is, for the pointer at the screen edge. Null when there is no next stop,
@@ -438,7 +452,7 @@
     // The next stop for each step. Chapter 2 sends you back to Jax, then to the new places and three neighbors in turn.
     goalId(){const t=this.townGoal();return !this.room||!t?t:t===this.room.door?this.room.goal:'exit'}
     townGoal(){return ['jax','history','rehearsal','chant','poster','rally','jax','history2','rides','elder','kid','shopkeeper','council','rally','jax','rides','radio','records','cafe','council','rally',null][this.step]??null}
-    targets(){return this.room?[...this.room.people,...this.room.spots]:[...scene.people.slice(1),...scene.spots,...scene.planters.map(([x,z],i)=>({id:'planter'+i,name:'Planter',x,z,icon:'✿'}))]}
+    targets(){return this.room?[...this.room.people,...this.room.spots]:[...scene.people.slice(1),...scene.spots.filter(s=>!s.from||this.step>=s.from),...scene.planters.map(([x,z],i)=>({id:'planter'+i,name:'Planter',x,z,icon:'✿'}))]}
     getNearby(){this.placePeople();const pl=scene.people[0],reach=this.room?2.2:5.5;const nearby=this.targets().map(s=>({...s,dist:Math.hypot(pl.x-s.x,pl.z-s.z)})).filter(s=>s.dist<reach).sort((a,b)=>a.dist-b.dist);return nearby.find(s=>s.id===this.goalId())||nearby[0]||null}
     tryInteract(canvasClick=false,sx=0,sy=0){const p=this.getNearby();if(!p)return false;if(canvasClick){const proj=this.project(p.x,2,p.z);if(!proj||Math.hypot(sx-proj.x,sy-proj.y)>140)return false}this.onInteract(p.id,p);return true}
     // Tap or click: talk to whoever is nearby and under the finger; otherwise walk to the spot on the ground.

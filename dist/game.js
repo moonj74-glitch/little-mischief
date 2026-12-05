@@ -631,7 +631,13 @@ window.MischiefTune=(()=>{
     records:[[0,'The records desk at City Hall.','Anyone can ask to see the town’s public records.'],[18,'The transit binder is back on its shelf.','The clerk has put a bookmark at the evening service reserve.']],
     cafe:[[0,'Sunny Side Café. It smells like toast.','Rosa, who runs it, knows everyone, and everyone’s order.'],[19,'Sunny Side Café. The letter is framed by the till.','Five names, one ask, and a toast crumb.']],
     council:[[0,'City Hall. The chamber doors are closed.','Public comment happens at council meetings.'],[13,'The council chamber is empty now.','Somebody left a note on the podium: “Good speech.”'],
-      [19,'The council chamber. Tonight is the final vote.','The ninety days are up.'],[20,'The council chamber is empty again.','Five to nothing. The note on the podium now says “Good report.”']]
+      [19,'The council chamber. Tonight is the final vote.','The ninety days are up.'],[20,'The council chamber is empty again.','Five to nothing. The note on the podium now says “Good report.”']],
+    // Hillside (P2.1, draft lines): what Route 7 changed at the other end of the line.
+    route7:[[0,'Route 7, every evening.','It goes up to Hillside and back.']],
+    nurse:[[0,'“Our evening shift used to be me, a kettle and a very long wait. Now the bus brings the patients and the volunteers.”','Nurse Bea runs the evening clinic.']],
+    clinic:[[0,'The evening clinic. The lights are on and the waiting room is full of people who did not have to walk.','A sign on the door: “Open until the last bus. The last bus is late now.”']],
+    owl:[[0,'The owl looks at the bus. The owl looks at you. The owl does not approve of any of this.','Em’s owl. It used to have the whole road to itself.']],
+    lookout:[[0,'From the bench you can see the whole square, the lit-up bus stop and City Hall’s one bright window.','Somebody has carved “R7 ♥” into the armrest. Probably Jax.']]
   };
   // Where the neighbors are on their errands (P2.3, draft lines).
   const ERRANDS={kid:[0,'“Homework club! Ines lets me use the good markers if I finish my fractions first.”','Pip is on the way into The Stacks.'],
@@ -649,12 +655,12 @@ window.MischiefTune=(()=>{
     watered.add(id);setNotice(watered.size<all?`Watered. ${watered.size} of ${all} planters on the square.`:'Every planter on the square is watered. The bees have filed a thank-you note.',3200)}
   function interact(id,p){const s=state.step;
     if(p&&p.name==='Planter'){water(id);return}
-    if(p&&p.door&&world.enterRoom(id)){update();setNotice(`Inside ${world.room.name}.${world.touch?' Tap the door':' Walk to the door'} to go back out.`,3500);return}
+    if(p&&p.door&&world.enterRoom(id)){update();setNotice(world.room.open?`Route 7 drops you at ${world.room.name}. ${world.touch?'Tap':'Walk to'} the bus shelter to ride back.`:`Inside ${world.room.name}.${world.touch?' Tap the door':' Walk to the door'} to go back out.`,3500);return}
     if(id==='shelf'){if(s>=2)readingRoom();else ambient(id,p);return}
     if(id==='mats'){if(s>=3)rehearsal();else ambient(id,p);return}
     if(id==='wall'){ledger();return}
     if(id==='press'){if(s>=5)poster(true);else ambient(id,p);return}
-    if(id==='exit'){const was=world.room;world.leaveRoom();update();if(was)setNotice(`Back outside ${was.name}.`,2500);return}
+    if(id==='exit'){const was=world.room;world.leaveRoom();update();if(was)setNotice(was.open?'Route 7 brings you back to the square.':`Back outside ${was.name}.`,2500);return}
     const beat=BEATS.find(b=>b[1]===s&&b[0].includes(id));if(beat){beat[2]();return}
     if(id==='chant'&&s>=3){chant();return} // after the first chant, the forge is a workshop you can come back to
     ambient(id,id==='jax'?{name:'Jax'}:p)}

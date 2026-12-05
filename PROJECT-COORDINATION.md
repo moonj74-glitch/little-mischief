@@ -160,3 +160,13 @@ An optional setting in the controls panel (the **?** button), off by default. It
 - **Storage:** its own key, `little-mischief-gentle`, apart from the save. The save format is unchanged.
 - **Drafts for Jason:** the heads-up text, the finale note and the setting's name and description.
 - **Default taken:** the painted history stops on the plaza show their card with no heads-up, because they are short and the player walks onto them on purpose.
+
+## Hillside (P2.1), added 2026-12-04
+
+The first neighborhood past the square, at the other end of Route 7.
+
+- **Getting there:** after the Chapter 3 finale (step 21), a Route 7 stop appears beside the bus at the bus stop (`E • RIDE`).
+- **What it is:** an open-air area built from the room system: low fences, an evening sky. It holds the evening clinic, Nurse Bea, Em's owl from her Chapter 2 story, a lookout bench, and the Route 7 shelter, which rides back to the square.
+- **Story and save:** it adds no story step and no save field. While there, the save holds the stop on the square, so a reload starts on the square.
+- **Drafts for Jason:** the lines for Route 7, Nurse Bea, the clinic, the owl and the bench, and the furnishings.
+- **Checks:** `tests/town.cjs` (Hillside check) and `tests/hillside-journey.cjs`.

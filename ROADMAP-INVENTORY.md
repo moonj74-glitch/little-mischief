@@ -66,7 +66,7 @@ Save: the same twelve fields and key. The step range widens to 0–21. Backups p
 
 | # | Item | Status | Hold |
 |---|---|---|---|
-| P2.1 | More walkable neighborhoods without rebuilding the interface | not built | unheld |
+| P2.1 | More walkable neighborhoods without rebuilding the interface | **built** (draft lines, 2026-12-04): Hillside, at the end of Route 7. The Route 7 stop appears at the bus stop after the Chapter 3 finale (step 21); riding it goes to an open-air area made with the room system (the evening clinic, Nurse Bea, Em's owl, a lookout bench), and the bus shelter rides back. No story step and no save change; the save holds the stop on the square | unheld; lines await Jason |
 | P2.2 | Interiors: Print Shop, The Nest, café, library, newsroom, council offices | **built** (draft lines and furnishings): Radio Mischief (the newsroom role), Sunny Side Café, Ink & Trouble's press room, The Stacks' reading room, The Nest, City Hall's council offices | unheld; lines await Jason |
 | P2.3 | Characters with schedules and small daily side activities | **built** (draft lines): neighbors move by chapter; after chapter 1 Pip, Ari and Em keep a schedule (six minutes of play on the square, three on errands at The Stacks, the café and Radio Mischief; whoever the story needs stays put); one side activity (water the eight planters). Session only, no save change | unheld |
 | P2.4 | Deeper songwriting, printmaking, public records/journalism, organizing, rehearsal | partly built (chant, poster, ride board, public comment, rehearsal); Chapter 3 (draft) adds the chart, radio, records and letter | unheld |

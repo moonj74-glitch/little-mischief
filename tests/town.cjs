@@ -368,6 +368,23 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   pass('the 504 Sit-in, Alcatraz and Delano grape strike binders (drafts) are on The Stacks’ shelf after Chapter 2, with their NPS sources, and never move the story');
 }
 
+// 19. Hillside (P2.1, draft): Route 7 is only there after the Chapter 3 finale; it rides to Hillside and back, and nothing is lost.
+{
+  const before=boot({...stage(6),step:20,x:11,z:1.6});before.start();
+  assert.ok(!before.world.targets().some(t=>t.id==='route7'),'no Route 7 stop before the finale');
+  const g=boot({...stage(6),step:21,x:11,z:1.6});g.start();const start=JSON.parse(g.store.value);
+  g.standAt(11,2.4);assert.equal(g.world.getNearby().id,'route7');assert.match(g.world.promptText(g.world.getNearby()),/RIDE/);
+  g.world.tryInteract();assert.equal(g.$('worldCaption').textContent,'Hillside · end of Route 7');
+  assert.deepEqual({...JSON.parse(g.store.value)},{...start,x:11,z:1.6},'the save holds the stop on the square while on Hillside');
+  for(const [id,x,z,say] of [['nurse',-2.6,-1.2,/evening shift/],['clinic',-6,-2.2,/did not have to walk/],['owl',7.5,3,/does not approve/],['lookout',3.5,-.8,/whole square/]]){
+    assert.ok(g.world.canStand(x,z),`${id} is reachable`);g.standAt(x,z);assert.equal(g.world.getNearby().id,id);g.world.tryInteract();assert.match(g.line(),say,id);g.act('close')}
+  g.standAt(0,6.4);assert.equal(g.world.getNearby().id,'exit');g.world.tryInteract();
+  assert.equal(g.world.room,null);assert.equal(g.$('worldCaption').textContent,'Mischiefville · Civic Square');
+  const p=g.world.getPlayer();assert.deepEqual([p.x,p.z],[11,1.6],'back at the Route 7 stop');
+  const end=JSON.parse(g.store.value);for(const k of Object.keys(start))if(k!=='x'&&k!=='z')assert.deepEqual(end[k],start[k],k);
+  pass('Route 7 appears after the Chapter 3 finale, rides to a walkable Hillside, and back to the square with the story untouched');
+}
+
 // 18. Gentler presentation (P2.6): a heads-up before real history, then the same history, word for word. Kept out of the save.
 {
   const plain=boot(stage(1));plain.start();plain.world.onInteract('history',{id:'history',name:'History mural'});
