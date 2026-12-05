@@ -231,3 +231,22 @@ A new spot by the PUBLIC RECORDS cabinet in City Hall's offices, open after the 
 - **Drafts for Jason:** the questions, the records and the clerk's lines.
 - **Checks:** `tests/town.cjs` (records cabinet check) and `tests/cabinet-journey.cjs`.
 - **Not built:** deeper rehearsal (P2.4), because the rehearsal content is held for Jason.
+
+## Town reactions (P3.5), added 2026-12-05
+
+After Chapter 1 (step 6 on), four neighbors add a short note when you talk to them. Each note reacts to a choice the save already holds:
+
+- **Ms. Dot:** your poster's slogan and ink.
+- **Jo:** hums the first line of your chant.
+- **Ari:** wears a pin with your slogan.
+- **Jax:** remembers how the crew handled the Chapter 1 finale (care or regroup).
+
+**Story and save:** nothing new is saved and the story doesn't move. Saved text is escaped.
+
+**Drafts for Jason:** all six notes.
+
+**Pronouns:** the game never says which pronouns Jo or Ari use, so the notes avoid pronouns for them.
+
+**Not built:** relationships that grow from what you do would need a new save field. That is Jason's decision.
+
+**Check:** `tests/town.cjs` (town reactions check).

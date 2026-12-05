@@ -81,7 +81,7 @@ Save: the same twelve fields and key. The step range widens to 0–21. Backups p
 | P3.2 | Seasonal chapters | not built | unheld; storyline choices are Jason's |
 | P3.3 | Replayable workshops | **built**: reprint the poster (press room), remake the chant (Chant Forge), practice the rehearsal (The Nest), re-read the murals already reached (The Stacks). None moves the story or adds a save field | unheld |
 | P3.4 | More protest-history portals with licensed or public-domain materials and source notes | not built | history: drafts only, approval held; rights review needed |
-| P3.5 | Deeper humor, NPC relationships, music and town reactions | partly built (lines by chapter, tune grows by chapter) | lines held for Jason's review |
+| P3.5 | Deeper humor, NPC relationships, music and town reactions | partly built (lines by chapter, tune grows by chapter). **2026-12-05:** town reactions (draft): after Chapter 1, Ms. Dot, Jo, Ari and Jax notice the slogan, ink, chant and finale choice already in the save. Lasting NPC relationships would need a new save field: Jason's decision | lines held for Jason's review |
 | P3.6 | Modular scene registry, so modules are added without breaking others | **built**: `BEATS` in `dist/game.js`, one row per story step; `town.cjs` checks every step's pointer goal opens its scene | unheld |
 
 ## Held, whatever else is built

@@ -749,9 +749,17 @@ window.MischiefTune=(()=>{
     elder:[0,'“Lou lets me read the weather on the afternoon show. I make it very dramatic.”','Em is waiting outside Radio Mischief.']};
   world.onErrands=away=>setNotice(away?'Errand time. Pip heads to The Stacks, Ari to the café, Em to Radio Mischief.':'The neighbors wander back to the square.',3200);
   const talkFor=id=>{if(world.away(id)&&ERRANDS[id])return ERRANDS[id];const list=TALK[id];if(!list)return null;let line=list[0];for(const l of list)if(state.step>=l[0])line=l;return line};
+  // P3.5 (draft lines): after Chapter 1, a few neighbors notice the choices the save already holds. Nothing new is saved.
+  const INK_TALK={sunshine:'Sunshine yellow. The bees keep landing on it.',mint:'Garden mint. Calm, classy, faintly refreshing.',coral:'Maximum coral. The mayor’s office asked if it could be “less coral.” It cannot.'};
+  const reaction=id=>{if(state.step<6||world.away(id))return '';const first=(state.chant||'').split(' / ')[0];
+    if(id==='shopkeeper'&&state.poster)return `Ms. Dot taps your poster: “${safeText(state.slogan)}.” ${INK_TALK[state.palette]||''}`;
+    if(id==='jo'&&first)return `Jo is humming “${safeText(first)}” and swears it is a coincidence.`;
+    if(id==='neighbor'&&state.slogan)return `Ari is wearing a pin with your slogan on it: ${safeText(state.slogan)}.`;
+    if(id==='jax'&&state.crowd)return state.crowd==='care'?'Jax still tells people how the crew helped neighbors get clear at the bus stop.':'Jax has stuck a “regroup spot” sign on the planning wall. Just in case.';
+    return ''};
   function ambient(id,p){
-    const l=talkFor(id)||[0,'“Hello from Mischiefville!”','Every place has a story.'];
-    open('MISCHIEFVILLE · EXPLORATION',p.name||'Around town',`<div class="dialogue-line">${l[1]}</div><p>${l[2]}</p><div class="choices">${button('close','KEEP WALKING','primary')}</div>`, 'ambient')}
+    const l=talkFor(id)||[0,'“Hello from Mischiefville!”','Every place has a story.'],r=reaction(id);
+    open('MISCHIEFVILLE · EXPLORATION',p.name||'Around town',`<div class="dialogue-line">${l[1]}</div><p>${l[2]}</p>${r?`<p class="small-note">${r}</p>`:''}<div class="choices">${button('close','KEEP WALKING','primary')}</div>`, 'ambient')}
   // A small side activity (P2.3, draft): water the square's planters. Session only; it adds no save field.
   const watered=new Set();
   function water(id){const all=world.targets().filter(t=>t.name==='Planter').length;

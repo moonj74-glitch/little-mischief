@@ -471,6 +471,21 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   pass('the records cabinet asks four questions about the town, explains every wrong record, and saves nothing');
 }
 
+// 25. Town reactions (P3.5, draft lines): after Chapter 1, neighbors notice the slogan, ink, chant and finale the save already holds.
+{
+  const note=(save,id)=>{const g=boot(save);g.start();g.world.onInteract(id,{id,name:id});return /<p class="small-note">([^<]*)<\/p>/.exec(g.$('panelContent').innerHTML)?.[1]||''};
+  const seven={...stage(6),step:7};
+  assert.match(note(seven,'shopkeeper'),/OUR TOWN, OUR RIDE.*Garden mint/);
+  assert.match(note({...seven,palette:'coral'},'shopkeeper'),/less coral/);
+  assert.match(note(seven,'jo'),/humming “A bus for everybody!”/);
+  assert.match(note(seven,'neighbor'),/pin with your slogan on it: OUR TOWN, OUR RIDE/);
+  assert.match(note(seven,'jax'),/get clear at the bus stop/);
+  assert.match(note({...seven,crowd:'regroup'},'jax'),/regroup spot/);
+  assert.equal(note({...stage(5),step:5},'jo'),'','nothing before Chapter 1 is over');
+  assert.match(note({...seven,slogan:'<b>'},'neighbor'),/&lt;b&gt;/,'saved text is escaped');
+  pass('after Chapter 1, Ms. Dot, Jo, Ari and Jax react to the slogan, ink, chant and finale already in the save');
+}
+
 // 18. Gentler presentation (P2.6): a heads-up before real history, then the same history, word for word. Kept out of the save.
 {
   const plain=boot(stage(1));plain.start();plain.world.onInteract('history',{id:'history',name:'History mural'});
