@@ -194,3 +194,17 @@ Once the chant exists (step 4 on), the forge's first page offers **Practice call
 - **Story and save:** it never changes the chant, the story or the save.
 - **Drafts for Jason:** the feedback lines and Jo's three closing lines.
 - **Checks:** `tests/town.cjs` (call-and-response check) and `tests/arrange-journey.cjs`.
+
+## The proof table in the press room (P2.4 printmaking), added 2026-12-04
+
+A new spot in Ink & Trouble's press room, open once the first poster is up (step 5 on). Before that it only explains itself.
+
+- **How it plays:** Sol asks for a flyer for Tuesday's council meeting. The player picks its three parts one at a time:
+  - the headline, where the poster's own slogan is the right one;
+  - the details: the day, the time and the place;
+  - who made it.
+- **Feedback:** each weak choice says why it is weak: instructions instead of a message, vague words, "soon", "everyone must attend", or pretending to be the mayor or leaving the flyer unsigned.
+- **The proof:** it comes out in the poster's ink, and the player can pull another.
+- **Story and save:** nothing is saved, and the poster and story are unchanged.
+- **Drafts for Jason:** the options, the reasons and Sol's lines.
+- **Checks:** `tests/town.cjs` (proof table check) and `tests/proof-journey.cjs`.

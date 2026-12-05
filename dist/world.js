@@ -95,7 +95,7 @@
         {x:4.2,z:-3.4,w:2.4,d:.9,h:2,top:'#f3e7cc',side:'#c9b79a',label:'PAPER',labelColor:'#f6f1e2'},
         {x:3.6,z:1.4,w:2.6,d:1.2,h:.9,top:'#c99161',side:'#a9774f'}],
       people:[{id:'printer',name:'Sol',x:.9,z:-2.5,color:'#8aa35f',hair:'#1f2428',skin:'#6e4433'}],
-      spots:[{id:'press',name:'The big press',x:-2.8,z:-1.2,icon:'✎'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]},
+      spots:[{id:'press',name:'The big press',x:-2.8,z:-1.2,icon:'✎'},{id:'proofs',name:'Proof table',x:3.6,z:-.3,icon:'▦'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]},
     stacks:{name:'The Stacks',caption:'The Stacks · reading room',door:'stacks',goal:'shelf',w:12,d:9,h:2.8,floor:'#e6d3b5',wall:'#ca9c85',trim:'#f7ddb8',
       entry:{x:0,z:2.6},outside:{x:-17,z:23.2},
       props:[{x:-3.4,z:-3.5,w:3.6,d:.8,h:2.3,top:'#7a5a44',side:'#5f4535',label:'HISTORY',labelColor:'#ffce76'},

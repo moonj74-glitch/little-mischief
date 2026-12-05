@@ -67,6 +67,7 @@ The Node checks need only Node. The browser checks use Playwright with Chromium;
 | `node tests/town-journey.cjs` | The mural stops and the crowd at the bus stop, with real controls. |
 | `node tests/chapter2-journey.cjs` | Chapter 2 · Public Comment, from Jax's news to the first pilot bus, with real panels and one wrong answer per puzzle. |
 | `node tests/chapter3-journey.cjs` | Chapter 3 · Ninety Days (draft), from Jax's news to Route 7, with real panels and the wrong answers; a format 3 backup. |
+| `node tests/proof-journey.cjs` | The proof table in the press room: a meeting flyer laid out with a reason for a weak choice, proofed in the poster's slogan and ink; nothing saved. |
 | `node tests/arrange-journey.cjs` | Call-and-response practice at the Chant Forge with sound on: four bars, feedback on a wrong bar, sung bar by bar; nothing saved. |
 | `node tests/callin-journey.cjs` | The call-in phones at Radio Mischief: three listener claims checked against Ari's tally, another round offered; nothing saved. |
 | `node tests/hillside-journey.cjs` | After the Chapter 3 finale: ride Route 7 to Hillside, talk to the owl, ride back; the story and a reload are unchanged. |

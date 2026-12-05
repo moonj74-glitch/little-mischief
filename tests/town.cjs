@@ -423,6 +423,22 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   pass('the Chant Forge practises call and response with the player’s own chant: four bars, clear feedback, sung bar by bar, nothing saved');
 }
 
+// 22. The proof table in the press room (P2.4 printmaking, draft): lay out a meeting flyer with reasons for weak choices; nothing saved.
+{
+  const early=boot(stage(4));early.start();early.world.enterRoom('printshop');early.standAt(3.6,-.3);
+  assert.equal(early.world.getNearby().id,'proofs');early.world.tryInteract();assert.match(early.line(),/proof table/i,'before the first poster it only explains itself');
+  const g=boot(stage(6));g.start();g.world.enterRoom('printshop');const before=g.store.value,html=()=>g.$('panelContent').innerHTML;
+  assert.ok(g.world.canStand(3.6,-.3));g.standAt(3.6,-.3);assert.equal(g.world.getNearby().id,'proofs');g.world.tryInteract();
+  assert.equal(g.title(),'Lay out a meeting flyer');assert.match(html(),/OUR TOWN, OUR RIDE/,'the headline offers the poster’s own slogan');
+  g.act('flyer:0');assert.match(html(),/instructions, not a message/);g.act('flyer:1');assert.match(html(),/1\/3 parts/);
+  g.act('flyer:0');assert.match(html(),/show up to “soon/);g.act('flyer:2');
+  g.act('flyer:1');assert.match(html(),/says honestly who made it/);g.act('flyer:0');
+  assert.equal(g.title(),'A clean proof');for(const t of ['OUR TOWN, OUR RIDE','Tuesday, 7 pm','From your neighbors at The Nest','#b4dac0'])assert.ok(html().includes(t),t);
+  g.act('proofs');assert.equal(g.title(),'Lay out a meeting flyer');assert.match(html(),/0\/3 parts/);
+  assert.equal(g.store.value,before,'the proof table never changes the poster, the story or the save');
+  pass('the proof table lays out a meeting flyer with reasons for weak choices, proofs it in the poster’s own slogan and ink, and saves nothing');
+}
+
 // 18. Gentler presentation (P2.6): a heads-up before real history, then the same history, word for word. Kept out of the save.
 {
   const plain=boot(stage(1));plain.start();plain.world.onInteract('history',{id:'history',name:'History mural'});

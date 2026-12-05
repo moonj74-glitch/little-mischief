@@ -433,6 +433,29 @@ window.MischiefTune=(()=>{
   function arrangeVerdict(){const order=bars.filter(b=>b[0]==='c').map(b=>b[1]).join('');
     return order==='01'?'Jo: “The classic. That’s how I taught it.”':order==='10'?'Jo: “Second line first. Same words, a whole new shape.”':'Jo: “One line, twice. Easy to learn and impossible to forget.”'}
   const slogans=['LET THE BUS ROLL','OUR TOWN, OUR RIDE','NEIGHBORS OVER NONSENSE'];
+  // P2.4 (draft): the proof table in the press room, once the first poster is up. Lay out a meeting flyer, one part at a
+  // time; each weak choice says why. Sol then pulls a proof in the poster's own slogan and ink. Replayable; saves nothing.
+  const FLYER=[['The headline','what people read from across the street',[
+      ['PLEASE READ THIS ENTIRE FLYER VERY CAREFULLY','That is instructions, not a message. The headline is the part people read from across the street: lead with what you want.'],
+      [null,''],
+      ['bus stuff (details inside)','Small and vague. Nobody crosses the street for “stuff.” Lead with the message.']]],
+    ['The details','what someone needs to show up',[
+      ['Soon! Somewhere downtown!','Nobody can show up to “soon.” Say the day, the time and the place.'],
+      ['Everyone must attend!','Nobody has to come, and saying so puts people off. Give the day, the time and the place, and let them choose.'],
+      ['Council meeting · Tuesday, 7 pm · City Hall','']]],
+    ['Who made it','how people know who to ask',[
+      ['From your neighbors at The Nest',''],
+      ['From the Office of the Mayor','The mayor did not make this. A flyer says honestly who made it, so people know who to ask.'],
+      ['(leave it blank)','A flyer with no name on it looks like it has something to hide. Say who made it.']]]];
+  let flyer=[];
+  const flyerText=(part,i)=>FLYER[part][2][i][0]??(state.slogan||slogans[0]);
+  function proofs(){flyer=[];proofPanel('')}
+  function proofPanel(hint){const part=flyer.length;
+    if(part===FLYER.length){const ink=inks[state.palette]||inks.sunshine;
+      open('INK & TROUBLE · THE PROOF TABLE','A clean proof',`<div class="poster-preview" style="background:${ink[0]};color:${ink[1]}"><strong>${safeText(flyerText(0,flyer[0]))}</strong><div>${flyerText(1,flyer[1])}</div><div>${flyerText(2,flyer[2])}</div></div><div class="dialogue-line">Sol: “Readable from the bus stop, says when and where, and says who made it. That is the whole job.”</div><div class="choices">${button('proofs','PULL ANOTHER PROOF','secondary')}${button('close','BACK TO THE PRESS ROOM','primary')}</div>`,'proofs');return}
+    const [name,what,opts]=FLYER[part];
+    open('INK & TROUBLE · THE PROOF TABLE','Lay out a meeting flyer',
+      `<p>Sol: “Tuesday’s council meeting needs a flyer. One part at a time.” <strong>${name}</strong>: ${what}.</p><div class="choices">${opts.map((o,i)=>button(`flyer:${i}`,safeText(flyerText(part,i)))).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint}</p><div class="count-pill">${part}/${FLYER.length} parts</div>`,'proofs')}
   const inks={sunshine:['#ffce76','#193e49'],mint:['#b4dac0','#244b53'],coral:['#e78f80','#fffbe4']};
   // again: the replayable workshop in the press room, which starts from the poster already up.
   function poster(again){open(again?'INK & TROUBLE · THE PRESS ROOM':'INK & TROUBLE · PRINT SHOP',again?'Print a fresh run':'Design a tiny revolution',
@@ -632,6 +655,7 @@ window.MischiefTune=(()=>{
     lou:[[0,'“Radio Mischief, 96.1. Polka, weather, and whatever the town needs to hear. Mostly polka.”','Lou has run the station for thirty years, mostly alone, mostly cheerfully.'],
       [17,'“Your segment got more calls than the polka hour. Do not tell the polka hour.”','Lou is filing your three facts under KEEP.'],
       [21,'“I play the Route 7 chant every evening at 7:14. One minute before the bus. Tradition.”','Lou has a new jingle, and it is yours.']],
+    proofs:[[0,'The proof table. Test prints are pinned up to dry.','Sol checks every flyer here before a big run.']],
     phones:[[0,'The call-in phones are quiet.','Lou only opens the lines after a segment airs.']],
     mic:[[0,'The microphone is off. A sticky note says: “Check your facts. Then check them again. — Lou”','The ON AIR sign is dark.'],[17,'The microphone is off. Your segment is still on the playlist.','The ON AIR sign is dark, for now.']],
     rosa:[[0,'“Toast? Coffee? Gossip? Only two of those are free.”','Rosa runs Sunny Side Café and knows everyone’s order.'],
@@ -697,6 +721,7 @@ window.MischiefTune=(()=>{
     if(id==='mats'){if(s>=3)rehearsal();else ambient(id,p);return}
     if(id==='wall'){ledger();return}
     if(id==='press'){if(s>=5)poster(true);else ambient(id,p);return}
+    if(id==='proofs'){if(s>=5)proofs();else ambient(id,p);return}
     if(id==='phones'){if(s>=17)phones();else ambient(id,p);return}
     if(id==='exit'){const was=world.room;world.leaveRoom();update();if(was)setNotice(was.open?'Route 7 brings you back to the square.':`Back outside ${was.name}.`,2500);return}
     const beat=BEATS.find(b=>b[1]===s&&b[0].includes(id));if(beat){beat[2]();return}
@@ -850,6 +875,9 @@ window.MischiefTune=(()=>{
     if(act.startsWith('train:')){const i=+act.split(':')[1],t=training[trainingRound];if(i!==t.best){const o=t.options[i];document.querySelector('.training-note')?.remove();$('crewRow').outerHTML=crewRow(o[2]);const note=document.createElement('p');note.className='training-note';note.textContent=`${o[3]} Try another response.`;b.closest('.choices').after(note);note.scrollIntoView?.({block:'nearest'});announce(note.textContent);b.disabled=true;b.closest('.choices').querySelector('button:not(:disabled)')?.focus();return}trainingResponses.push(i);if(trainingRound<2){trainingRound++;trainingPanel();setNotice(t.reply,3000)}else{state.training=3;advance(2,3);open('NONVIOLENCE ACADEMY · SKILL EARNED','Keep your crew safe',`${art('🛡️')}<p>Three rehearsals completed. You practiced staying grounded, refusing invitations to violence, and choosing a safe exit when necessary.</p><p><strong>Remember:</strong> recognize actions and risk, not supposed “infiltrator” identities.</p><div class="choices">${button('close',state.step>3?'BACK TO THE NEST':'FIND JO AT THE CHANT FORGE','primary')}</div>`,'trained')}return}
     if(act.startsWith('lyric:')){songPieces.push(chantSets[songPieces.length][+act.split(':')[1]]);chantPage();return}
     if(act==='chant-reset'){chant();return}
+    if(act==='proofs'){if(state.step>=5)proofs();return}
+    if(act.startsWith('flyer:')){const part=FLYER[flyer.length],o=part&&part[2][+act.split(':')[1]];if(!o)return;if(o[1]){proofPanel(o[1]+' Pick another.');settle();return}
+      flyer.push(+act.split(':')[1]);proofPanel('');settle();return}
     if(act==='arrange'){if(state.step>=4&&state.chant)arrange();return}
     if(act.startsWith('arr:')){const bar=[act[4],+act[5]];if(bars.length>=4||!chantLines()[bar[1]])return;const why=arrangeWhy(bars,bar);if(why){arrangePanel(why);settle();return}
       bars.push(bar);playNow(bar[0]==='c'?'lead':'crowd',Tune.CALL[bars.length-1]-(bar[0]==='c'?0:12),.5);arrangePanel('');settle();return}
