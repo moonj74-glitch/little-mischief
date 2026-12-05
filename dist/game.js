@@ -316,6 +316,22 @@ window.MischiefTune=(()=>{
   function radio(){radioPicks=[];radioPanel('')}
   function radioPanel(hint){open('RADIO MISCHIEF · 96.1 FM','Three facts, on the air',
     `<div class="dialogue-line">Lou, the host: “You get ninety seconds after the weather. Three facts. Make them ones anybody could check.”</div><div class="choices">${FACTS.map((f,i)=>radioPicks.includes(i)?`<button class="choice picked" disabled>✓ ${f[0]}</button>`:button('fact:'+i,f[0])).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint}</p><div class="count-pill">${radioPicks.length}/3 facts</div>`,'radio')}
+  // P2.4 (draft): the call-in phones at Radio Mischief, after the segment. Check listeners' claims against Ari's tally and the
+  // same source rules as the script: counted rides, and riders who said they could be quoted. Replayable; no save field.
+  const CALLS=[
+    ['“The bus gave 212 rides in its first four weeks.”','yes','38 + 49 + 57 + 68 is 212. It checks out.'],
+    ['“Week 4 had twice as many riders as week 1.”','no','Twice 38 would be 76, and week 4 had 68. Close, but not twice. Say the two numbers instead.'],
+    ['“Em told the station she rides it most evenings, and said we could share that.”','yes','Em said it herself, and said it could be shared. A named person, with permission: it checks out.'],
+    ['“The busiest week was the third one.”','no','Week 3 had 57 rides. Week 4 had 68, so week 4 was the busiest.'],
+    ['“My neighbor says the bus will be free forever.”','unknown','Nothing in the tally says that. It might be a hope, but you cannot check it, so it stays off the air.'],
+    ['“Rides went up every single week.”','yes','38, then 49, then 57, then 68: up every week. It checks out.'],
+    ['“Nobody rides it after eight o’clock.”','unknown','Ari’s tally counts rides by the week, not by the hour. It cannot tell you that either way.']];
+  const VERDICTS=[['yes','IT CHECKS OUT'],['no','THE TALLY SAYS OTHERWISE'],['unknown','WE CAN’T CHECK THAT']];
+  let callRound=0,callAt=0,callRight=0,callMiss=false;
+  const callNow=()=>CALLS[(callRound*3+callAt)%CALLS.length];
+  function phones(){callAt=0;callRight=0;callMiss=false;callPanel('','')}
+  function callPanel(hint,checked){open('RADIO MISCHIEF · CALL-IN HOUR',`Caller ${callAt+1} of 3`,
+    `${checked?`<p class="small-note">✓ ${checked}</p>`:''}<div class="dialogue-line">${callNow()[0]}</div><div class="ledger-entry"><strong>What you can check it against</strong><div>Ari’s tally: ${RIDES.join(', ')} rides, week by week (${RIDES.reduce((a,b)=>a+b)} in all). Riders who said the station could quote them.</div></div><div class="choices">${VERDICTS.map(([k,l])=>button('verdict:'+k,l)).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint}</p>`,'callin')}
   // Public records: ask for the one record that answers the question. DRAFT content; the budget is fictional.
   const RECORDS=[['The mayor’s stationery receipts','They are public, and they are funny: four hundred dollars of gold-edged envelopes. But they do not tell you whether the town can afford a bus.'],
     ['Every email the mayor has ever sent','That is thousands of pages and a fishing trip. A records request works best when it asks for one specific thing.'],
@@ -596,6 +612,7 @@ window.MischiefTune=(()=>{
     lou:[[0,'“Radio Mischief, 96.1. Polka, weather, and whatever the town needs to hear. Mostly polka.”','Lou has run the station for thirty years, mostly alone, mostly cheerfully.'],
       [17,'“Your segment got more calls than the polka hour. Do not tell the polka hour.”','Lou is filing your three facts under KEEP.'],
       [21,'“I play the Route 7 chant every evening at 7:14. One minute before the bus. Tradition.”','Lou has a new jingle, and it is yours.']],
+    phones:[[0,'The call-in phones are quiet.','Lou only opens the lines after a segment airs.']],
     mic:[[0,'The microphone is off. A sticky note says: “Check your facts. Then check them again. — Lou”','The ON AIR sign is dark.'],[17,'The microphone is off. Your segment is still on the playlist.','The ON AIR sign is dark, for now.']],
     rosa:[[0,'“Toast? Coffee? Gossip? Only two of those are free.”','Rosa runs Sunny Side Café and knows everyone’s order.'],
       [19,'“The letter is framed by the till. Customers read it while they wait. Some of them sign the frame.”','Rosa is buttering toast with great purpose.'],
@@ -660,6 +677,7 @@ window.MischiefTune=(()=>{
     if(id==='mats'){if(s>=3)rehearsal();else ambient(id,p);return}
     if(id==='wall'){ledger();return}
     if(id==='press'){if(s>=5)poster(true);else ambient(id,p);return}
+    if(id==='phones'){if(s>=17)phones();else ambient(id,p);return}
     if(id==='exit'){const was=world.room;world.leaveRoom();update();if(was)setNotice(was.open?'Route 7 brings you back to the square.':`Back outside ${was.name}.`,2500);return}
     const beat=BEATS.find(b=>b[1]===s&&b[0].includes(id));if(beat){beat[2]();return}
     if(id==='chant'&&s>=3){chant();return} // after the first chant, the forge is a workshop you can come back to
@@ -784,6 +802,10 @@ window.MischiefTune=(()=>{
     if(act==='chapter-three'){advance(14,15);close();return}
     if(act.startsWith('chart:')){const c=CHARTS[+act.split(':')[1]];if(!c)return;if(c[2]){chart(c[2]+' Pick another chart.');settle();return}
       advance(15,16);open('RIDE-SHARE BOARD · THE HONEST CHART','Honest numbers are louder',`${art('📊')}<p>The chart goes up on the board, bars starting from zero. Four weeks, 212 rides, more every week.</p><div class="dialogue-line">Ari: “No tricks needed. It just goes up. I love it when numbers behave.”</div><div class="choices">${button('close','TAKE THE NUMBERS TO RADIO MISCHIEF','primary')}</div>`,'charted');return}
+    if(act.startsWith('verdict:')){const c=callNow();if(act.slice(8)!==c[1]){callMiss=true;callPanel('Not quite. '+c[2]+' Pick again.','');settle();return}
+      if(!callMiss)callRight++;callMiss=false;callAt++;if(callAt<3){callPanel('',c[2]);settle();return}
+      open('RADIO MISCHIEF · CALL-IN HOUR','Every call checked',`${art('☎')}<p class="small-note">✓ ${c[2]}</p><p>${callRight} of 3 called right the first time.</p><div class="dialogue-line">Lou: “Not one rumor got past this desk. Same time next week?”</div><div class="choices">${button('callin-again','TAKE THE NEXT THREE CALLS','primary')}${button('close','HANG UP','secondary')}</div>`,'callin');return}
+    if(act==='callin-again'){callRound++;phones();return}
     if(act.startsWith('fact:')){const i=+act.split(':')[1],f=FACTS[i];if(!f||radioPicks.includes(i))return;if(f[1]){radioPanel(f[1]+' Pick a different fact.');settle();return}
       radioPicks.push(i);if(radioPicks.length<3){radioPanel('');settle();return}
       advance(16,17);open('RADIO MISCHIEF · ON THE AIR','The phone lines light up',`${art('📻')}<p>Lou reads your three facts right after the weather, which was “cloudy, with a chance of buses.” Then the phones start ringing.</p><div class="dialogue-line">A caller: “I didn’t know there was an evening bus. I’m riding it tomorrow.”</div><div class="dialogue-line">Another caller: “This is the mayor’s office. The mayor would like everyone to know he has always supported buses. Always.”</div><p>Then the question everyone asks: can the town afford to keep it? That answer is in the public records.</p><div class="choices">${button('close','GO TO THE RECORDS DESK AT CITY HALL','primary')}</div>`,'on-air');return}

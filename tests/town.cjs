@@ -385,6 +385,25 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   pass('Route 7 appears after the Chapter 3 finale, rides to a walkable Hillside, and back to the square with the story untouched');
 }
 
+// 20. The call-in phones at Radio Mischief (P2.4, draft): check listeners' claims against Ari's tally. Replayable, and saves nothing.
+{
+  const early=boot({...stage(6),step:16});early.start();early.world.enterRoom('radio');early.standAt(4.2,-1.4);
+  assert.equal(early.world.getNearby().id,'phones');early.world.tryInteract();assert.match(early.line(),/phones are quiet/,'not before the segment airs');
+  const g=boot({...stage(6),step:17});g.start();g.world.enterRoom('radio');const before=g.store.value;
+  assert.ok(g.world.canStand(4.2,-1.4));g.standAt(4.2,-1.4);assert.equal(g.world.getNearby().id,'phones');g.world.tryInteract();
+  const html=()=>g.$('panelContent').innerHTML;
+  assert.equal(g.title(),'Caller 1 of 3');assert.match(html(),/212 rides/);assert.match(html(),/38, 49, 57, 68/);
+  g.act('verdict:no');assert.equal(g.title(),'Caller 1 of 3','a wrong call explains and stays');assert.match(html(),/Not quite\. 38 \+ 49 \+ 57 \+ 68 is 212/);
+  g.act('verdict:yes');assert.equal(g.title(),'Caller 2 of 3');assert.match(html(),/✓ 38 \+ 49/);
+  g.act('verdict:no');assert.equal(g.title(),'Caller 3 of 3');g.act('verdict:yes');
+  assert.equal(g.title(),'Every call checked');assert.match(html(),/2 of 3 called right the first time/);
+  g.act('callin-again');assert.equal(g.title(),'Caller 1 of 3');assert.match(html(),/busiest week was the third/,'the next round brings new calls');
+  g.act('verdict:yes');assert.match(html(),/Week 4 had 68/);g.act('verdict:no');g.act('verdict:unknown');g.act('verdict:yes');
+  assert.match(html(),/2 of 3 called right/);assert.equal(g.title(),'Every call checked');
+  assert.equal(g.store.value,before,'the call-in hour saves nothing and never moves the story');
+  pass('the call-in phones check listeners’ claims against Ari’s tally after the segment airs, round after round, without saving anything');
+}
+
 // 18. Gentler presentation (P2.6): a heads-up before real history, then the same history, word for word. Kept out of the save.
 {
   const plain=boot(stage(1));plain.start();plain.world.onInteract('history',{id:'history',name:'History mural'});

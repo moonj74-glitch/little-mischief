@@ -170,3 +170,13 @@ The first neighborhood past the square, at the other end of Route 7.
 - **Story and save:** it adds no story step and no save field. While there, the save holds the stop on the square, so a reload starts on the square.
 - **Drafts for Jason:** the lines for Route 7, Nurse Bea, the clinic, the owl and the bench, and the furnishings.
 - **Checks:** `tests/town.cjs` (Hillside check) and `tests/hillside-journey.cjs`.
+
+## Call-in phones at Radio Mischief (P2.4), added 2026-12-04
+
+A replayable evidence check, opened after the radio segment airs (step 17). The phones are a new spot in the studio, so the mic's existing lines stay as they are.
+
+- **How it plays:** Lou takes three listener calls a round. The player checks each claim against Ari's existing tally (38, 49, 57, 68; 212 in all) and the script's source rules: it checks out, the tally says otherwise, or it can't be checked.
+- **Mistakes:** a wrong pick explains why and lets the player choose again. The round ends with a first-try count and an offer of the next three calls (seven in all, in rotation).
+- **Story and save:** it adds no story step and no save field.
+- **Drafts for Jason:** the seven calls and their explanations, Lou's closing line, and the phones' quiet-time line.
+- **Checks:** `tests/town.cjs` (call-in check) and `tests/callin-journey.cjs`.
