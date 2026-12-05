@@ -404,6 +404,25 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   pass('the call-in phones check listeners’ claims against Ari’s tally after the segment airs, round after round, without saving anything');
 }
 
+// 21. Call-and-response practice at the Chant Forge (P2.4, draft): four bars from the player's chant, clear feedback, nothing saved.
+{
+  const three=boot(stage(3));three.start();three.world.onInteract('chant',{id:'chant',name:'Chant Forge'});
+  assert.doesNotMatch(three.$('panelContent').innerHTML,/data-act="arrange"/,'not before the chant is made');three.act('arrange');assert.equal(three.title(),'Make some useful noise');
+  const g=boot(stage(6));g.start();const before=g.store.value,html=()=>g.$('panelContent').innerHTML;
+  g.world.onInteract('chant',{id:'chant',name:'Chant Forge'});assert.match(html(),/data-act="arrange"/);g.act('arrange');
+  assert.equal(g.title(),'Call and response');assert.match(html(),/A bus for everybody!/);assert.match(html(),/No more last-bus blues!/);
+  g.act('arr:a0');assert.match(html(),/Start with Jo/);
+  g.act('arr:c0');g.act('arr:c1');assert.match(html(),/Jo called twice/);
+  g.act('arr:a1');assert.match(html(),/the line Jo just called/);
+  g.act('arr:a0');assert.match(html(),/Bar 3 of 4/);g.act('arr:c1');g.act('arr:a0');assert.match(html(),/the line Jo just called/);g.act('arr:a1');
+  for(let i=1;i<=4;i++){assert.match(html(),new RegExp(`SING BAR ${i}`));g.act('arr-sing')}
+  assert.match(html(),/The classic/);assert.match(html(),/SING IT AGAIN/);
+  g.act('arrange');for(const b of ['c1','a1','c0','a0'])g.act('arr:'+b);for(let i=0;i<4;i++)g.act('arr-sing');assert.match(html(),/Second line first/);
+  g.act('arrange');for(const b of ['c0','a0','c0','a0'])g.act('arr:'+b);for(let i=0;i<4;i++)g.act('arr-sing');assert.match(html(),/One line, twice/);
+  assert.equal(g.store.value,before,'practice never changes the chant, the story or the save');
+  pass('the Chant Forge practises call and response with the player’s own chant: four bars, clear feedback, sung bar by bar, nothing saved');
+}
+
 // 18. Gentler presentation (P2.6): a heads-up before real history, then the same history, word for word. Kept out of the save.
 {
   const plain=boot(stage(1));plain.start();plain.world.onInteract('history',{id:'history',name:'History mural'});

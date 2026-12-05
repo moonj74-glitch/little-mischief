@@ -378,7 +378,7 @@ window.MischiefTune=(()=>{
   function chant(){songPieces=[];beatCount=0;landed=[false,false,false,false];chantPage()}
   function chantPage(){let step=songPieces.length;const piece=step<2?`<p>Build your own chant. Choose <strong>line ${step+1}</strong>; then perform it by tapping the four beat pads.</p><div class="mini-grid">${chantSets[step].map((s,i)=>`<button class="tile" data-act="lyric:${i}">${safeText(s)}</button>`).join('')}</div>`:`<div class="chant-preview">“${safeText(songPieces[0])}”<br>“${safeText(songPieces[1])}”</div><p>Jo keeps a steady pulse going. Tap along with it. Every beat you land brings another neighbor in.</p><div class="rhythm-row">${[1,2,3,4].map(i=>`<button class="beat" id="beatPad${i}" data-act="beat:${i}" aria-label="Beat ${i}">${i}</button>`).join('')}</div><button class="primary tap-along" id="tapAlong" data-act="tap">TAP ALONG${world.touch?'':' <small>or press Space</small>'}</button><div class="count-pill" id="beatCount">${beatCount}/4 beats</div><p class="beat-hint" id="beatHint" role="status" aria-live="polite">The pulse keeps going for as long as you like. Nothing can go wrong.</p>${world.mute?`<div class="choices">${button('sound-on','TURN SOUND ON FOR JO’S BEAT','secondary')}</div>`:''}<p class="small-note">Prefer no timing? Press the numbered pads 1 to 4 in order instead. Sound is optional.</p>`;
     open('JO’S CHANT FORGE · ORIGINAL MUSIC','Make some useful noise',
-      `${step<2?art('🎶'):''}${piece}<div class="choices">${button('chant-reset','START AGAIN','secondary')}</div>`, 'chant');if(step===2){$('tapAlong').focus();runStage()}}
+      `${step<2?art('🎶'):''}${piece}<div class="choices">${step===0&&state.step>=4&&state.chant?button('arrange','PRACTICE CALL AND RESPONSE','secondary'):''}${button('chant-reset','START AGAIN','secondary')}</div>`, 'chant');if(step===2){$('tapAlong').focus();runStage()}}
   // A timed tap: it lights whichever pad is pulsing. Off the beat, or on a pad already lit, nothing is lost.
   function tapAlong(){
     const beat=Tune.beatAt(performance.now()/1000),k=beat.inBar;
@@ -412,6 +412,26 @@ window.MischiefTune=(()=>{
     }
     requestAnimationFrame(stageFrame);
   }
+  // P2.4 (draft): call-and-response practice at the Chant Forge, with the player's own chant. Build four bars, then tap
+  // through them to hear Jo call and the neighbors answer. Replayable; it never changes the chant or the save.
+  let bars=[],sung=0;
+  const chantLines=()=>(state.chant||'').split(' / ');
+  // Why the next bar can't go there, or '' if it can. A bar is [who, line]: 'c' Jo calls, 'a' the neighbors answer.
+  const arrangeWhy=(list,[who,line])=>{const last=list[list.length-1];
+    if(who==='a'&&!last)return 'Start with Jo. The neighbors can’t answer a call they haven’t heard.';
+    if(who==='a'&&last[0]==='a')return 'The neighbors already answered. Jo calls next.';
+    if(who==='a'&&last[1]!==line)return 'The neighbors answer with the line Jo just called. That echo is what makes it call and response.';
+    if(who==='c'&&last&&last[0]==='c')return 'Jo called twice and nobody answered. A call needs its answer next.';
+    return ''};
+  const barRow=([who,line],i)=>`<div class="sing-row${i<sung?' singing':''}" id="arrRow${i}"><small>${who==='c'?'JO CALLS':'THE NEIGHBORS ANSWER'}</small><strong>${safeText(chantLines()[line])}</strong></div>`;
+  function arrange(){bars=[];sung=0;arrangePanel('')}
+  function arrangePanel(hint){const lines=chantLines(),done=bars.length===4;
+    open('JO’S CHANT FORGE · ARRANGING','Call and response',
+      `<p>${done?'Your arrangement. Tap through it, one bar at a time, and listen to Jo call and the neighbors answer.':`Build four bars from your chant. Jo calls a line; the neighbors answer it. <strong>Bar ${bars.length+1} of 4.</strong>`}</p><div class="singalong">${bars.map(barRow).join('')}</div>`+
+      (done?`<button class="primary tap-along" data-act="arr-sing">${sung<4?`SING BAR ${sung+1}`:'SING IT AGAIN'}</button><p class="beat-hint" role="status" aria-live="polite">${sung<4?`${sung}/4 bars sung`:arrangeVerdict()}</p><div class="choices">${button('arrange','ARRANGE IT ANOTHER WAY','secondary')}${button('close','BACK TO THE TOWN','secondary')}</div>`
+      :`<div class="choices">${[0,1].flatMap(l=>[['c',l],['a',l]]).map(([w,l])=>button(`arr:${w}${l}`,`${w==='c'?'JO CALLS':'NEIGHBORS ANSWER'}: “${safeText(lines[l])}”`)).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint}</p><div class="choices">${bars.length?button('arrange','CLEAR THE BARS','secondary'):''}</div>`),'arrange')}
+  function arrangeVerdict(){const order=bars.filter(b=>b[0]==='c').map(b=>b[1]).join('');
+    return order==='01'?'Jo: “The classic. That’s how I taught it.”':order==='10'?'Jo: “Second line first. Same words, a whole new shape.”':'Jo: “One line, twice. Easy to learn and impossible to forget.”'}
   const slogans=['LET THE BUS ROLL','OUR TOWN, OUR RIDE','NEIGHBORS OVER NONSENSE'];
   const inks={sunshine:['#ffce76','#193e49'],mint:['#b4dac0','#244b53'],coral:['#e78f80','#fffbe4']};
   // again: the replayable workshop in the press room, which starts from the poster already up.
@@ -830,6 +850,10 @@ window.MischiefTune=(()=>{
     if(act.startsWith('train:')){const i=+act.split(':')[1],t=training[trainingRound];if(i!==t.best){const o=t.options[i];document.querySelector('.training-note')?.remove();$('crewRow').outerHTML=crewRow(o[2]);const note=document.createElement('p');note.className='training-note';note.textContent=`${o[3]} Try another response.`;b.closest('.choices').after(note);note.scrollIntoView?.({block:'nearest'});announce(note.textContent);b.disabled=true;b.closest('.choices').querySelector('button:not(:disabled)')?.focus();return}trainingResponses.push(i);if(trainingRound<2){trainingRound++;trainingPanel();setNotice(t.reply,3000)}else{state.training=3;advance(2,3);open('NONVIOLENCE ACADEMY · SKILL EARNED','Keep your crew safe',`${art('🛡️')}<p>Three rehearsals completed. You practiced staying grounded, refusing invitations to violence, and choosing a safe exit when necessary.</p><p><strong>Remember:</strong> recognize actions and risk, not supposed “infiltrator” identities.</p><div class="choices">${button('close',state.step>3?'BACK TO THE NEST':'FIND JO AT THE CHANT FORGE','primary')}</div>`,'trained')}return}
     if(act.startsWith('lyric:')){songPieces.push(chantSets[songPieces.length][+act.split(':')[1]]);chantPage();return}
     if(act==='chant-reset'){chant();return}
+    if(act==='arrange'){if(state.step>=4&&state.chant)arrange();return}
+    if(act.startsWith('arr:')){const bar=[act[4],+act[5]];if(bars.length>=4||!chantLines()[bar[1]])return;const why=arrangeWhy(bars,bar);if(why){arrangePanel(why);settle();return}
+      bars.push(bar);playNow(bar[0]==='c'?'lead':'crowd',Tune.CALL[bars.length-1]-(bar[0]==='c'?0:12),.5);arrangePanel('');settle();return}
+    if(act==='arr-sing'){if(bars.length<4)return;if(sung>=4)sung=0;const [who]=bars[sung];playNow(who==='c'?'lead':'crowd',Tune.CALL[sung]-(who==='c'?0:12),.6);sung++;arrangePanel('');settle();return}
     if(act.startsWith('beat:')){const i=+act.split(':')[1];if(i!==landed.indexOf(false)+1){setNotice('Follow the beat: 1, 2, 3, 4.');return}landBeat(i-1);return} // untimed: the pads in order, at any pace
     if(act==='tap'){if(performance.now()-tapGuard>350)tapAlong();return} // a click that follows a press already counted is ignored
     if(act==='sound-on'){setSound(true);b.disabled=true;b.textContent=world.mute?'SOUND IS NOT AVAILABLE HERE':'SOUND IS ON';if(tapping())$('tapAlong').focus();return} // focus goes back so Space taps straight away

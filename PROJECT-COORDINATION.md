@@ -180,3 +180,17 @@ A replayable evidence check, opened after the radio segment airs (step 17). The 
 - **Story and save:** it adds no story step and no save field.
 - **Drafts for Jason:** the seven calls and their explanations, Lou's closing line, and the phones' quiet-time line.
 - **Checks:** `tests/town.cjs` (call-in check) and `tests/callin-journey.cjs`.
+
+## Call-and-response practice at the Chant Forge (P2.4 songwriting), added 2026-12-04
+
+Once the chant exists (step 4 on), the forge's first page offers **Practice call and response**, beside the existing remake.
+
+- **Building the arrangement:** the player builds four bars from their own two chant lines: Jo calls a line, and the neighbors answer it.
+- **Feedback for a bar that breaks call and response:**
+  - an answer with no call before it;
+  - two calls in a row;
+  - an answer that doesn't echo the line Jo called.
+- **Hearing it:** the player taps through the bars one at a time, using the existing lead and crowd voices on the tune's call notes. Jo then names the shape: the classic order, second line first, or one line twice.
+- **Story and save:** it never changes the chant, the story or the save.
+- **Drafts for Jason:** the feedback lines and Jo's three closing lines.
+- **Checks:** `tests/town.cjs` (call-and-response check) and `tests/arrange-journey.cjs`.
