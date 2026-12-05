@@ -115,7 +115,7 @@
       props:[{x:3,z:-2.9,w:3.4,d:1.4,h:1,top:'#6d4b3a',side:'#563a2d',label:'THE MAYOR’S DESK',labelColor:'#ffce76'},
         {x:-4.2,z:-3.4,w:2.4,d:.9,h:2,top:'#8c9ba0',side:'#6f7d82',label:'PUBLIC RECORDS',labelColor:'#f6f1e2'}],
       people:[{id:'clerk',name:'The clerk',x:-2,z:-1.9,color:'#45656e',hair:'#6b4a35',skin:'#e0b38f'}],
-      spots:[{id:'agenda',name:'Council agenda',x:-.2,z:-2.4,icon:'▤'},{id:'mayordesk',name:'The mayor’s desk',x:3,z:-1.5,icon:'!'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]},
+      spots:[{id:'agenda',name:'Council agenda',x:-.2,z:-2.4,icon:'▤'},{id:'cabinet',name:'Records cabinet',x:-4.2,z:-2.2,icon:'🗂'},{id:'mayordesk',name:'The mayor’s desk',x:3,z:-1.5,icon:'!'},{id:'exit',name:'Back outside',x:0,z:3.8,icon:'🚪'}]},
     // P2.1 (draft): the first neighborhood past the square, at the end of Route 7. Open air: low fences, no roof.
     // Keyed by its door, like every room: enterRoom() looks rooms up by the door spot's id.
     route7:{name:'Hillside',caption:'Hillside · end of Route 7',door:'route7',goal:'clinic',open:true,sky:'#e7b08c',w:22,d:16,h:.35,floor:'#a9c98f',wall:'#b98f62',trim:'#caa173',

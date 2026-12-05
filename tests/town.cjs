@@ -455,6 +455,22 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   pass('the volunteer roster in The Nest refuses every wrong pick with a reason, fills four jobs from what neighbors said, and saves nothing');
 }
 
+// 24. The records cabinet in City Hall's offices (P2.4 public records, draft): pick the one record that answers each question; nothing saved.
+{
+  const early=boot({...stage(6),step:17});early.start();early.world.enterRoom('cityhall');early.standAt(-4.2,-2.2);
+  assert.equal(early.world.getNearby().id,'cabinet');early.world.tryInteract();assert.match(early.line(),/Every drawer is labeled/,'not before the records desk scene');
+  const g=boot({...stage(6),step:18});g.start();g.world.enterRoom('cityhall');const before=g.store.value,html=()=>g.$('panelContent').innerHTML;
+  assert.ok(g.world.canStand(-4.2,-2.2));g.standAt(-4.2,-2.2);assert.equal(g.world.getNearby().id,'cabinet');g.world.tryInteract();
+  assert.equal(g.title(),'Question 1 of 4');g.act('cabinet:1');assert.match(html(),/say nothing about who rode/);assert.equal(g.title(),'Question 1 of 4');
+  g.act('cabinet:0');assert.equal(g.title(),'Question 2 of 4');assert.match(html(),/✓ The pilot bus ridership report/);
+  g.act('cabinet:0');assert.match(html(),/not who voted/);g.act('cabinet:2');assert.match(html(),/rumor, not a record/);g.act('cabinet:1');
+  g.act('cabinet:1');assert.match(html(),/sets its own agenda/);g.act('cabinet:2');
+  g.act('cabinet:0');assert.equal(g.title(),'Four questions, four records');
+  g.act('cabinet');assert.equal(g.title(),'Question 1 of 4');
+  assert.equal(g.store.value,before,'the cabinet never changes the story or the save');
+  pass('the records cabinet asks four questions about the town, explains every wrong record, and saves nothing');
+}
+
 // 18. Gentler presentation (P2.6): a heads-up before real history, then the same history, word for word. Kept out of the save.
 {
   const plain=boot(stage(1));plain.start();plain.world.onInteract('history',{id:'history',name:'History mural'});

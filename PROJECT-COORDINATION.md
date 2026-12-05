@@ -219,3 +219,15 @@ A new spot in The Nest, beside a roster board. It opens once Chapter 1 is over (
 - **Story and save:** it saves nothing and moves no story.
 - **Drafts for Jason:** the four neighbors' lines, the jobs and Jax's closing line.
 - **Checks:** `tests/town.cjs` (roster check) and `tests/roster-journey.cjs`.
+
+## The records cabinet in City Hall's offices (P2.4 public records), added 2026-12-04
+
+A new spot by the PUBLIC RECORDS cabinet in City Hall's offices, open after the records desk scene (step 18 on). Before that, it only explains itself.
+
+- **How it plays:** four questions about the fictional town (riders, who voted for the cut, the fountain, the grant). For each, the player picks the one record that answers it.
+- **Feedback:** each wrong record says why: the wrong record, far too broad, or a rumor rather than a record.
+- **Replay:** it can be started again with "Ask four more".
+- **Story and save:** it saves nothing, adds no history, and leaves the story where it was.
+- **Drafts for Jason:** the questions, the records and the clerk's lines.
+- **Checks:** `tests/town.cjs` (records cabinet check) and `tests/cabinet-journey.cjs`.
+- **Not built:** deeper rehearsal (P2.4), because the rehearsal content is held for Jason.

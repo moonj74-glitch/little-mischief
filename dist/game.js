@@ -338,6 +338,31 @@ window.MischiefTune=(()=>{
     ['This year’s transit budget, line by line']];
   function records(hint){open('CITY HALL · RECORDS DESK','Can the town afford it?',
     `${art('🗂️')}<div class="dialogue-line">The clerk: “Public records are public. That’s the whole idea. What would you like to see?”</div><p>Your question: <strong>can Mischiefville afford to keep the evening bus?</strong></p><div class="choices">${RECORDS.map((r,i)=>button('record:'+i,r[0])).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint||''}</p>`,'records')}
+  // P2.4 (draft): the records cabinet in City Hall's offices, after the records desk scene. Four questions about the
+  // fictional town; pick the one record that answers each. Replayable; saves nothing.
+  const QUESTIONS=[['How many people rode the pilot bus?',[
+      ['The pilot bus ridership report',''],
+      ['The mayor’s stationery receipts','Gold-edged envelopes, again. Funny, but they say nothing about who rode the bus.'],
+      ['Every email about buses, ever','Thousands of pages to find one number. Ask for the one record that has it.']]],
+    ['Who voted to cancel the evening bus in the first place?',[
+      ['The bus timetable','It shows when the buses run, not who voted to stop them.'],
+      ['The minutes of the meeting where the cut was voted',''],
+      ['What someone said at the café','That is a rumor, not a record. You cannot check it.']]],
+    ['When does the council take up the fountain again?',[
+      ['The fountain’s repair invoice','That tells you what it cost, not when they vote.'],
+      ['The mayor’s calendar for the whole decade','Far too much, and the council sets its own agenda.'],
+      ['The council’s next meeting agenda','']]],
+    ['Is the regional transit grant still open?',[
+      ['The grant notice, with its deadline',''],
+      ['Last year’s parade budget','A different year, and a different thing.'],
+      ['Every email the mayor has ever sent','That is thousands of pages and a fishing trip. Ask for one specific thing.']]]];
+  let asked=0;
+  function cabinet(){asked=0;cabinetPanel('','')}
+  function cabinetPanel(hint,found){
+    if(asked===QUESTIONS.length){open('CITY HALL · RECORDS CABINET','Four questions, four records',`${art('🗂️')}${found?`<p class="small-note">✓ ${found}</p>`:''}<div class="dialogue-line">The clerk: “You asked for exactly what you needed, every time. Do you know how rare that is?”</div><div class="choices">${button('cabinet','ASK FOUR MORE','secondary')}${button('close','BACK TO THE OFFICES','primary')}</div>`,'cabinet');return}
+    const [q,recs]=QUESTIONS[asked];
+    open('CITY HALL · RECORDS CABINET',`Question ${asked+1} of ${QUESTIONS.length}`,
+      `${found?`<p class="small-note">✓ ${found}</p>`:''}<div class="dialogue-line">The clerk: “Which record do you want to see?”</div><p>Your question: <strong>${q}</strong></p><div class="choices">${recs.map((r,i)=>button('cabinet:'+i,r[0])).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint}</p>`,'cabinet')}
   // The café: write the one ask that partners can sign. DRAFT content.
   const ASKS=[['Fire the mayor.','The council cannot vote on that tonight, and it turns a letter about a bus into a fight about one person. Half your co-signers would leave.'],
     ['Keep Route 7 running every evening, paid from the evening service reserve, and apply for the regional transit grant.'],
@@ -672,6 +697,7 @@ window.MischiefTune=(()=>{
       [17,'“Your segment got more calls than the polka hour. Do not tell the polka hour.”','Lou is filing your three facts under KEEP.'],
       [21,'“I play the Route 7 chant every evening at 7:14. One minute before the bus. Tradition.”','Lou has a new jingle, and it is yours.']],
     roster:[[0,'A blank roster on a clipboard.','The crew has not planned a meeting yet.']],
+    cabinet:[[0,'The public records cabinet. Every drawer is labeled.','The clerk can help you ask for the right one.']],
     proofs:[[0,'The proof table. Test prints are pinned up to dry.','Sol checks every flyer here before a big run.']],
     phones:[[0,'The call-in phones are quiet.','Lou only opens the lines after a segment airs.']],
     mic:[[0,'The microphone is off. A sticky note says: “Check your facts. Then check them again. — Lou”','The ON AIR sign is dark.'],[17,'The microphone is off. Your segment is still on the playlist.','The ON AIR sign is dark, for now.']],
@@ -739,6 +765,7 @@ window.MischiefTune=(()=>{
     if(id==='wall'){ledger();return}
     if(id==='press'){if(s>=5)poster(true);else ambient(id,p);return}
     if(id==='proofs'){if(s>=5)proofs();else ambient(id,p);return}
+    if(id==='cabinet'){if(s>=18)cabinet();else ambient(id,p);return}
     if(id==='roster'){if(s>=6)rosterStart();else ambient(id,p);return}
     if(id==='phones'){if(s>=17)phones();else ambient(id,p);return}
     if(id==='exit'){const was=world.room;world.leaveRoom();update();if(was)setNotice(was.open?'Route 7 brings you back to the square.':`Back outside ${was.name}.`,2500);return}
@@ -894,6 +921,9 @@ window.MischiefTune=(()=>{
     if(act.startsWith('lyric:')){songPieces.push(chantSets[songPieces.length][+act.split(':')[1]]);chantPage();return}
     if(act==='chant-reset'){chant();return}
     if(act==='proofs'){if(state.step>=5)proofs();return}
+    if(act==='cabinet'){if(state.step>=18)cabinet();return}
+    if(act.startsWith('cabinet:')){const q=QUESTIONS[asked],r=q&&q[1][+act.split(':')[1]];if(!r)return;if(r[1]){cabinetPanel(r[1]+' Pick another record.','');settle();return}
+      asked++;cabinetPanel('',`${r[0]}: that answers it.`);settle();return}
     if(act==='roster'){if(state.step>=6)rosterStart();return}
     if(act.startsWith('helper:')){const i=+act.split(':')[1],job=JOBS[roster.length];if(!job||!HELPERS[i]||roster.includes(i))return;
       if(i!==job[2]){rosterPanel(`${HELPERS[i][0]} said: ${HELPERS[i][1]} “${job[0]}” needs ${job[1]}. Pick someone else.`);settle();return}
