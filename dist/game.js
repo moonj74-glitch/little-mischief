@@ -433,6 +433,22 @@ window.MischiefTune=(()=>{
   function arrangeVerdict(){const order=bars.filter(b=>b[0]==='c').map(b=>b[1]).join('');
     return order==='01'?'Jo: “The classic. That’s how I taught it.”':order==='10'?'Jo: “Second line first. Same words, a whole new shape.”':'Jo: “One line, twice. Easy to learn and impossible to forget.”'}
   const slogans=['LET THE BUS ROLL','OUR TOWN, OUR RIDE','NEIGHBORS OVER NONSENSE'];
+  // P2.4 (draft): the volunteer roster in The Nest, from Chapter 2 on. Fill four jobs for a meeting from what each
+  // neighbor said they can do; each job's need fits exactly one of them. Replayable; saves nothing.
+  const HELPERS=[['Jax','“I can be there from six and lift anything. I am terrible with names.”'],
+    ['Em','“I’ll come on the quarter-to-seven bus, and I’m happy to sit all evening. I never forget a name.”'],
+    ['Ari','“I’ve got the ride-share van until the meeting starts.”'],
+    ['Pip','“Everybody from homework club knows me. I can’t lift the big chairs, though.”']];
+  const JOBS=[['Set out the chairs at six','someone there by six who can lift the big chairs',0],
+    ['Bring neighbors who can’t walk there','someone with the ride-share van',2],
+    ['Sign people in at the door','someone who knows everyone’s name',1],
+    ['Run the kids’ corner','someone the kids already know from homework club',3]];
+  let roster=[];
+  function rosterStart(){roster=[];rosterPanel('')}
+  function rosterPanel(hint){const job=JOBS[roster.length],people=HELPERS.map((h,i)=>`<div class="ledger-entry"><strong>${h[0]}${roster.includes(i)?` · ${JOBS[roster.indexOf(i)][0]}`:''}</strong><div>${h[1]}</div></div>`).join('');
+    if(!job){open('THE NEST · VOLUNTEER ROSTER','The roster is up',`${art('☑')}${people}<div class="dialogue-line">Jax: “Four jobs, four people, nobody stuck doing the one thing they said they can’t. That is organizing.”</div><div class="choices">${button('roster','START A FRESH ROSTER','secondary')}${button('close','BACK TO THE NEST','primary')}</div>`,'roster');return}
+    open('THE NEST · VOLUNTEER ROSTER','Who does what?',
+      `<p>Tuesday’s meeting needs four jobs done. Read what each neighbor said, then pick who fits. <strong>${job[0]}</strong> needs ${job[1]}.</p>${people}<div class="choices">${HELPERS.map((h,i)=>roster.includes(i)?'':button(`helper:${i}`,h[0])).join('')}</div><p class="training-note"${hint?'':' hidden'}>${hint}</p><div class="count-pill">${roster.length}/${JOBS.length} jobs</div>`,'roster')}
   // P2.4 (draft): the proof table in the press room, once the first poster is up. Lay out a meeting flyer, one part at a
   // time; each weak choice says why. Sol then pulls a proof in the poster's own slogan and ink. Replayable; saves nothing.
   const FLYER=[['The headline','what people read from across the street',[
@@ -655,6 +671,7 @@ window.MischiefTune=(()=>{
     lou:[[0,'“Radio Mischief, 96.1. Polka, weather, and whatever the town needs to hear. Mostly polka.”','Lou has run the station for thirty years, mostly alone, mostly cheerfully.'],
       [17,'“Your segment got more calls than the polka hour. Do not tell the polka hour.”','Lou is filing your three facts under KEEP.'],
       [21,'“I play the Route 7 chant every evening at 7:14. One minute before the bus. Tradition.”','Lou has a new jingle, and it is yours.']],
+    roster:[[0,'A blank roster on a clipboard.','The crew has not planned a meeting yet.']],
     proofs:[[0,'The proof table. Test prints are pinned up to dry.','Sol checks every flyer here before a big run.']],
     phones:[[0,'The call-in phones are quiet.','Lou only opens the lines after a segment airs.']],
     mic:[[0,'The microphone is off. A sticky note says: “Check your facts. Then check them again. — Lou”','The ON AIR sign is dark.'],[17,'The microphone is off. Your segment is still on the playlist.','The ON AIR sign is dark, for now.']],
@@ -722,6 +739,7 @@ window.MischiefTune=(()=>{
     if(id==='wall'){ledger();return}
     if(id==='press'){if(s>=5)poster(true);else ambient(id,p);return}
     if(id==='proofs'){if(s>=5)proofs();else ambient(id,p);return}
+    if(id==='roster'){if(s>=6)rosterStart();else ambient(id,p);return}
     if(id==='phones'){if(s>=17)phones();else ambient(id,p);return}
     if(id==='exit'){const was=world.room;world.leaveRoom();update();if(was)setNotice(was.open?'Route 7 brings you back to the square.':`Back outside ${was.name}.`,2500);return}
     const beat=BEATS.find(b=>b[1]===s&&b[0].includes(id));if(beat){beat[2]();return}
@@ -876,6 +894,10 @@ window.MischiefTune=(()=>{
     if(act.startsWith('lyric:')){songPieces.push(chantSets[songPieces.length][+act.split(':')[1]]);chantPage();return}
     if(act==='chant-reset'){chant();return}
     if(act==='proofs'){if(state.step>=5)proofs();return}
+    if(act==='roster'){if(state.step>=6)rosterStart();return}
+    if(act.startsWith('helper:')){const i=+act.split(':')[1],job=JOBS[roster.length];if(!job||!HELPERS[i]||roster.includes(i))return;
+      if(i!==job[2]){rosterPanel(`${HELPERS[i][0]} said: ${HELPERS[i][1]} “${job[0]}” needs ${job[1]}. Pick someone else.`);settle();return}
+      roster.push(i);rosterPanel('');settle();return}
     if(act.startsWith('flyer:')){const part=FLYER[flyer.length],o=part&&part[2][+act.split(':')[1]];if(!o)return;if(o[1]){proofPanel(o[1]+' Pick another.');settle();return}
       flyer.push(+act.split(':')[1]);proofPanel('');settle();return}
     if(act==='arrange'){if(state.step>=4&&state.chant)arrange();return}

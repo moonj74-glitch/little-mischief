@@ -208,3 +208,14 @@ A new spot in Ink & Trouble's press room, open once the first poster is up (step
 - **Story and save:** nothing is saved, and the poster and story are unchanged.
 - **Drafts for Jason:** the options, the reasons and Sol's lines.
 - **Checks:** `tests/town.cjs` (proof table check) and `tests/proof-journey.cjs`.
+
+## The volunteer roster in The Nest (P2.4 organizing), added 2026-12-04
+
+A new spot in The Nest, beside a roster board. It opens once Chapter 1 is over (step 6 on); before that it is a blank clipboard.
+
+- **How it plays:** four meeting jobs (chairs at six, rides, sign-in, the kids' corner) and four neighbors (Jax, Em, Ari, Pip), each saying what they can and can't do. Each job states its need, and the need fits exactly one of them.
+- **Feedback:** a wrong pick quotes the neighbor and names the job's need.
+- **Replay:** the finished roster can be started fresh.
+- **Story and save:** it saves nothing and moves no story.
+- **Drafts for Jason:** the four neighbors' lines, the jobs and Jax's closing line.
+- **Checks:** `tests/town.cjs` (roster check) and `tests/roster-journey.cjs`.

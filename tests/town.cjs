@@ -439,6 +439,22 @@ pass('at every step 0–20 the place the pointer leads to opens its scene (the r
   pass('the proof table lays out a meeting flyer with reasons for weak choices, proofs it in the poster’s own slogan and ink, and saves nothing');
 }
 
+// 23. The volunteer roster in The Nest (P2.4 organizing, draft): every wrong pick is refused with a reason, the right one fits; nothing saved.
+{
+  const early=boot(stage(5));early.start();early.world.enterRoom('nest');early.standAt(4.1,1.5);
+  assert.equal(early.world.getNearby().id,'roster');early.world.tryInteract();assert.match(early.line(),/blank roster/,'not before Chapter 1 is over');
+  const g=boot(stage(6));g.start();g.world.enterRoom('nest');const before=g.store.value,html=()=>g.$('panelContent').innerHTML;
+  assert.ok(g.world.canStand(4.1,1.5));g.standAt(4.1,1.5);assert.equal(g.world.getNearby().id,'roster');g.world.tryInteract();
+  const right=[0,2,1,3],used=[];
+  for(const [k,fit] of right.entries()){
+    for(const i of [0,1,2,3])if(i!==fit&&!used.includes(i)){g.act('helper:'+i);assert.equal(g.title(),'Who does what?');assert.match(html(),/Pick someone else/,`job ${k}, helper ${i}`);assert.match(html(),new RegExp(`${k}/4 jobs`))}
+    g.act('helper:'+fit);used.push(fit)}
+  assert.equal(g.title(),'The roster is up');assert.match(html(),/Jax · Set out the chairs at six/);assert.match(html(),/Pip · Run the kids’ corner/);
+  g.act('roster');assert.equal(g.title(),'Who does what?');assert.match(html(),/0\/4 jobs/);
+  assert.equal(g.store.value,before,'the roster never changes the story or the save');
+  pass('the volunteer roster in The Nest refuses every wrong pick with a reason, fills four jobs from what neighbors said, and saves nothing');
+}
+
 // 18. Gentler presentation (P2.6): a heads-up before real history, then the same history, word for word. Kept out of the save.
 {
   const plain=boot(stage(1));plain.start();plain.world.onInteract('history',{id:'history',name:'History mural'});
