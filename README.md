@@ -2,7 +2,7 @@
 
 Original, independent Phase 1 playable game, based on Jason's approved Mischiefville design: irreverent, funny, visually exploratory, never a combat game. It is a **vertical slice of the game**, not the full promised content. The Rosebud experiment was **not** imported or overwritten, because its source has not been provided.
 
-This README describes the current private candidate on branch `repair/lmi-cloudv22-mural-noticeboard`. The accepted foundation it grew from is FOUNDATIONv11 (`main` at `17bcbd87cdea9e040eebc6bb6987e1a122c36527`); `SOURCE-CHECKPOINT.json` records that accepted archive's file hashes and is deliberately left unchanged. Nothing has been merged into `main`, deployed or published. `PROJECT-COORDINATION.md` is the record of current work, the improvement plan and its status.
+This README describes the current private candidate on branch `claude/little-mischief-beta-dec8` (earlier: `repair/lmi-cloudv22-mural-noticeboard`). The accepted foundation it grew from is FOUNDATIONv11 (`main` at `17bcbd87cdea9e040eebc6bb6987e1a122c36527`); `SOURCE-CHECKPOINT.json` records that accepted archive's file hashes and is deliberately left unchanged. Nothing has been merged into `main`, deployed or published. `PROJECT-COORDINATION.md` is the record of current work, the improvement plan and its status.
 
 ## Run locally
 
@@ -20,6 +20,10 @@ Sound is off until the player turns it on, from the note button at the top right
 - A pointer at the screen edge leads to the next stop. The Poster Press, Jo's chant corner and the Nonviolence Academy exist in the town.
 - The chant is a tap-along to Jo's pulse, with no fail state and no time limit; the numbered pads still work in order. An original tune gains a part with each chapter.
 - Neighbors gather as the story moves on and wait at the bus stop with banner and signs; the timetable shows the last bus is still cancelled. Neighbors' lines and the mayor's billboard change by chapter (the new lines are drafts for Jason's review).
+
+## Public beta candidate (LMI BETA1, 2026-12-08)
+
+`dist/` is the full development build, Chapter 2 and all drafts included. `node tools/build-beta.cjs` writes `build/little-mischief-beta/`, the same files with `tools/beta-content.js` as `content.js`: Chapter 1 as approved in FOUNDATIONv11, plus the town, wayfinding, chant, tap-to-walk, backup and accessibility work, and none of the unapproved Chapter 2, draft lines or draft rehearsal. Nothing is removed from the source; each part is switched on by one flag after Jason approves it. The beta never saves over a story that reaches Chapter 2. Escape now closes panels. See `REVIEW-FOR-GPT.md` and `test-evidence/LMI-BETA1/`.
 
 Each change and its test evidence is listed in `PROJECT-COORDINATION.md` and `test-evidence/`.
 
@@ -58,6 +62,8 @@ The Node checks need only Node. The browser checks use Playwright with Chromium;
 | `node tests/ink.cjs` | The chosen ink on the notice board (fixtures). |
 | `node tests/wayfinding.cjs` | The pointer, town objects, prompts, sound button (fixtures). |
 | `node tests/chant.cjs` | The tap-along chant and the tune, with a simulated clock and audio (fixtures). |
+| `node tests/campaign.cjs` | Both chapters from a fresh story to step 14, wrong answers, backup round trip, replay; with and without the content file (fixtures). |
+| `node tests/beta.cjs` | The beta content switch, the end-of-test panel, and Chapter 2 stories kept safe (fixtures). |
 | `node tests/town.cjs` | Neighbors by chapter, posters, banner, billboard, mural cards, chapter lines (fixtures). |
 | `SLOGAN=0\|1\|2 node tests/journey.cjs` | The whole story with real controls, then reload and restart. |
 | `node tests/backup-journey.cjs` | A real downloaded backup restored through the file picker in a fresh profile. |

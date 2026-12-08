@@ -5,6 +5,9 @@
 (function(){
   'use strict';
   const TAU=Math.PI*2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  // Which story content this build includes (dist/content.js). With no file, everything is included, as before.
+  const CONTENT=window.MischiefContent||{chapter2:true,draftLines:true,draftRehearsal:true};
+  const CHAPTER2_PLACES=['history2','rides','council'];
   // Canvas lettering uses the same font list as the page, so it never falls back to a serif face.
   const FONT='"Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif';
   // The history mural is painted on the plaza as one road with three stops, matching the three history cards.
@@ -261,7 +264,8 @@
     billboard(){const x=16,z=-26;this.line([[x-3,0,z],[x-3,8,z]],'#515c60',9);this.line([[x+3,0,z],[x+3,8,z]],'#515c60',9);this.poly([[x-5,7,z],[x+5,7,z],[x+5,13,z],[x-5,13,z]],'#e9c777','#374e50');const p=this.project(x,10.5,z);if(!p)return;const c=this.ctx,r=clamp(p.scale*2.1,10,75);
       c.save();c.fillStyle='#e78458';c.beginPath();c.ellipse(p.x,p.y-r*.06,r*.95,r*.9,0,0,TAU);c.fill();c.fillStyle='#eec26d';c.beginPath();c.ellipse(p.x,p.y-r*.75,r*1.05,r*.32,-.18,0,TAU);c.fill();c.fillStyle='#21353c';for(const dx of [-.35,.35]){c.beginPath();c.arc(p.x+dx*r,p.y-r*.07,r*.075,0,TAU);c.fill()}c.lineWidth=Math.max(2,r*.09);c.strokeStyle='#8b4739';c.beginPath();c.arc(p.x,p.y+r*.12,r*.36,.05,3.05);c.stroke();c.restore();
       const s=this.project(x,6.4,z);if(s)this.drawScreenText(s.x,s.y,this.billboardText(),clamp(s.scale*.29,10,19),'#f5db91')}
-    billboardText(){return this.step>=13?'I ♥ BUSES (ALWAYS)!':this.step>=7?'MEETINGS ARE OVERRATED!':this.rally?'UNAUTHORIZED FUN!':['ORDER IS GREAT!','ORDER IS GREAT!','BUSES ARE A FAD!','BUSES ARE A FAD!','CHANTING IS NOISE!','POSTERS ARE CLUTTER!'][Math.min(this.step,5)]}
+    // Without the draft lines the billboard keeps its FOUNDATIONv11 slogans.
+    billboardText(){if(!CONTENT.draftLines)return this.rally?'UNAUTHORIZED FUN!':'ORDER IS GREAT!';return this.step>=13?'I ♥ BUSES (ALWAYS)!':this.step>=7?'MEETINGS ARE OVERRATED!':this.rally?'UNAUTHORIZED FUN!':['ORDER IS GREAT!','ORDER IS GREAT!','BUSES ARE A FAD!','BUSES ARE A FAD!','CHANTING IS NOISE!','POSTERS ARE CLUTTER!'][Math.min(this.step,5)]}
     // A printed poster: a sheet in the chosen ink with a bus and lines of lettering. Drawn flat on a wall or post.
     posterSheet(x1,x2,y1,y2,z){const ink=this.ink||'#ffce76';this.poly([[x1,y1,z],[x2,y1,z],[x2,y2,z],[x1,y2,z]],ink,'#253f44',1.5);
       const w=x2-x1,h=y2-y1;this.poly([[x1+w*.3,y1+h*.62,z+.005],[x2-w*.3,y1+h*.62,z+.005],[x2-w*.3,y1+h*.85,z+.005],[x1+w*.3,y1+h*.85,z+.005]],'#2f5560');
@@ -281,7 +285,7 @@
       for(let i=0;i<cards;i++){const cx=x-1.15+(i%4)*.72,cy=i<4?2.05:1.5;this.poly([[cx,cy,z+.01],[cx+.5,cy,z+.01],[cx+.5,cy+.4,z+.01],[cx,cy+.4,z+.01]],cols[i%4])}
       const p=this.project(x,2.95,z);if(p)this.drawScreenText(p.x,p.y,'RIDE BOARD',clamp(p.scale*.24,8,14),'#fdf4d7')}
     // A standing sign outside City Hall for the council meeting, and the result after the vote.
-    councilSign(){if(this.step<6)return;const x=5,z=-31.6;for(const dx of [-1.3,1.3])this.line([[x+dx,0,z],[x+dx,1.9,z]],'#6d5d4b',4);
+    councilSign(){if(this.step<6||!CONTENT.chapter2)return;const x=5,z=-31.6;for(const dx of [-1.3,1.3])this.line([[x+dx,0,z],[x+dx,1.9,z]],'#6d5d4b',4);
       this.poly([[x-1.5,.75,z],[x+1.5,.75,z],[x+1.5,2,z],[x-1.5,2,z]],'#fff5d9','#305057',2);
       const p=this.project(x,1.38,z+.02);if(p){const s=clamp(p.scale*.22,8,13),done=this.step>=13;this.drawScreenText(p.x,p.y-s*.62,done?'PILOT BUS':'PUBLIC',s,done?'#2e7d57':'#bc594f');this.drawScreenText(p.x,p.y+s*.62,done?'APPROVED':'COMMENT',s,done?'#2e7d57':'#bc594f')}}
     // The pilot evening bus waiting at the stop once it runs.
@@ -353,8 +357,10 @@
     }
     // The next stop for each step. Chapter 2 sends you back to Jax, then to the new places and three neighbors in turn.
     goalId(){return ['jax','history','rehearsal','chant','poster','rally','jax','history2','rides','elder','kid','shopkeeper','council','rally',null][this.step]??null}
-    targets(){return [...scene.people.slice(1),...scene.spots]}
-    getNearby(){this.placePeople();const pl=scene.people[0],spots=[...scene.people.slice(1),...scene.spots];const nearby=spots.map(s=>({...s,dist:Math.hypot(pl.x-s.x,pl.z-s.z)})).filter(s=>s.dist<5.5).sort((a,b)=>a.dist-b.dist);return nearby.find(s=>s.id===this.goalId())||nearby[0]||null}
+    targets(){return [...scene.people.slice(1),...this.places()]}
+    // Chapter 2's places exist only in a build that includes Chapter 2.
+    places(){return CONTENT.chapter2?scene.spots:scene.spots.filter(s=>!CHAPTER2_PLACES.includes(s.id))}
+    getNearby(){this.placePeople();const pl=scene.people[0],spots=[...scene.people.slice(1),...this.places()];const nearby=spots.map(s=>({...s,dist:Math.hypot(pl.x-s.x,pl.z-s.z)})).filter(s=>s.dist<5.5).sort((a,b)=>a.dist-b.dist);return nearby.find(s=>s.id===this.goalId())||nearby[0]||null}
     tryInteract(canvasClick=false,sx=0,sy=0){const p=this.getNearby();if(!p)return false;if(canvasClick){const proj=this.project(p.x,2,p.z);if(!proj||Math.hypot(sx-proj.x,sy-proj.y)>140)return false}this.onInteract(p.id,p);return true}
     // Tap or click: talk to whoever is nearby and under the finger; otherwise walk to the spot on the ground.
     tapAt(sx,sy){if(this.tryInteract(true,sx,sy))return;const g=this.groundAt(sx,sy);this.walkTarget=g?{x:g.x,z:g.z,stuck:0}:null}
