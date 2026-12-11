@@ -14,34 +14,35 @@ const SAVE='little-mischief-foundation-v11';
 const BASE={step:1,poster:false,rally:false,chant:'',slogan:'',palette:'sunshine',training:0,history:0,crowd:'',x:1,z:5,started:true};
 let checks=0;const pass=msg=>{checks++;console.log('PASS '+msg)};
 
-function boot(save,{reduce=false,raw}={}){
+function boot(save,{reduce=false,raw,beta=false}={}){
   const store={value:raw!==undefined?raw:save===undefined?null:JSON.stringify(save),writes:0};
-  const elements=new Map(),canvasListeners={},windowListeners={},docListeners={},drawn=[];
+  const elements=new Map(),card={scrollTop:0},focus={id:null},canvasListeners={},windowListeners={},docListeners={},drawn=[];
   // Every drawing call is recorded with its arguments, so two frames can be compared.
   const context2d=new Proxy({createLinearGradient:()=>({addColorStop:()=>{}}),getImageData:()=>({data:[255,0,0,255]}),measureText:()=>({width:50})},
     {get(t,p){return p in t?t[p]:(...a)=>{drawn.push(p+'('+a.map(v=>typeof v==='number'?v.toFixed(4):String(v)).join(',')+')')}},set(t,p,v){t[p]=v;return true}});
-  const makeElement=id=>{const classes=new Set(id==='panelModal'||id==='interact'?['hidden']:[]),attrs={};
+  const makeElement=id=>{const classes=new Set(id==='panelModal'||id==='interact'?['hidden']:id==='introModal'?['visible']:[]),attrs={};
     const el={id,style:{},dataset:{},value:'',innerHTML:'',textContent:'',listeners:{},files:[],attrs,
       classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c)},classes,
-      addEventListener(name,fn){(id==='world'?canvasListeners:this.listeners)[name]=fn},focus(){},setAttribute(k,v){attrs[k]=String(v)},click(){},setPointerCapture(){},
-      querySelector(){return null},querySelectorAll(){return []},
+      addEventListener(name,fn){(id==='world'?canvasListeners:this.listeners)[name]=fn},focus(){focus.id=id},setAttribute(k,v){attrs[k]=String(v)},click(){},setPointerCapture(){},
+      querySelector(sel){return id==='panelModal'&&sel==='.modal-card'?card:null},querySelectorAll(){return []},
       getBoundingClientRect(){return {width:1280,height:800}},getContext(){return context2d},closest(){return null}};return el};
   const $=id=>{if(!elements.has(id))elements.set(id,makeElement(id));return elements.get(id)};
   const media={reduce,listeners:[]};
   const matchMedia=q=>q.includes('reduced-motion')?{get matches(){return media.reduce},addEventListener(n,fn){media.listeners.push(fn)}}:{matches:false,addEventListener(){}};
   const window={addEventListener(name,fn){(windowListeners[name]=windowListeners[name]||[]).push(fn)},devicePixelRatio:1,matchMedia};
-  const document={getElementById:$,querySelectorAll:()=>[],hidden:false,addEventListener(name,fn){(docListeners[name]=docListeners[name]||[]).push(fn)}};
+  const document={getElementById:$,querySelectorAll:()=>[],querySelector:()=>null,createElement:t=>({tag:t,className:'',textContent:'',remove(){}}),hidden:false,addEventListener(name,fn){(docListeners[name]=docListeners[name]||[]).push(fn)}};
   let frame=null;
   const ctx=vm.createContext({window,document,
     localStorage:{getItem:k=>k===SAVE?store.value:null,setItem(k,v){store.writes++;store.value=String(v)}},
     performance:{now:()=>0},devicePixelRatio:1,requestAnimationFrame(fn){frame=fn},setTimeout(fn){if(typeof fn==='function')fn()},clearTimeout(){},setInterval(){},clearInterval(){},console});
+  if(beta)vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../tools/beta-content.js'),'utf8'),ctx);
   vm.runInContext(fs.readFileSync(path.join(dist,'world.js'),'utf8'),ctx);
   const World=window.MischiefWorld;
   window.MischiefWorld=class extends World{constructor(c){super(c);ctx.world=this}};
   vm.runInContext(fs.readFileSync(path.join(dist,'game.js'),'utf8'),ctx);
   const world=ctx.world;let now=0;
   const fire=(list,e)=>{for(const fn of list||[])fn(e)};
-  return {world,$,store,media,drawn,document,
+  return {world,$,store,media,drawn,document,card,focus,
     start(){$('startButton').listeners.click()},
     frames(n=1){for(let i=0;i<n;i++){now+=16;frame(now)}return world.frames},
     key(k,target={closest:()=>null}){fire(windowListeners.keydown,{key:k,repeat:false,target,preventDefault(){}})},
@@ -173,6 +174,46 @@ function boot(save,{reduce=false,raw}={}){
   const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
   assert.match(html,/viewport-fit=cover/,'the page uses the whole screen, so the safe areas matter');
   pass('phone layout: notch and home-bar safe areas, no text selection on pads, readable small print, short landscape layout, title art unchanged');
+}
+
+// 7. The title screen holds keyboard focus on its button; a new panel starts at its top.
+{
+  const g=boot({...BASE,step:0});
+  assert.equal(g.focus.id,'startButton','keyboard focus starts on the title screen’s button');
+  g.focus.id=null;let stopped=false;
+  g.$('introModal').listeners.keydown({key:'Tab',shiftKey:false,preventDefault(){stopped=true}});
+  assert.ok(stopped&&g.focus.id==='startButton','Tab stays on the title screen’s button instead of reaching the buttons behind it');
+  g.start();stopped=false;
+  g.$('introModal').listeners.keydown({key:'Tab',preventDefault(){stopped=true}});
+  assert.equal(stopped,false,'after starting, Tab is left alone');
+  g.$('journalButton').listeners.click();g.card.scrollTop=420;
+  g.$('panelContent').listeners.click({target:{closest:s=>s==='[data-act]'?{dataset:{act:'reset-confirm'}}:null}});
+  assert.match(g.title(),/Start from the beginning\?/);
+  assert.equal(g.card.scrollTop,0,'a different panel opens at its top');
+  g.card.scrollTop=300;g.$('closePanel').listeners.click();
+  g.$('helpButton').listeners.click();assert.equal(g.card.scrollTop,0,'and so does a panel opened after one was closed');
+  const h=boot({...BASE,step:3,x:-2,z:15.5});h.start();h.frames(1);h.world.tryInteract();
+  assert.match(h.$('panelContent').innerHTML,/line 1/,'the chant panel is open at line 1');
+  h.card.scrollTop=250;
+  h.$('panelContent').listeners.click({target:{closest:s=>s==='[data-act]'?{dataset:{act:'lyric:1'}}:null}});
+  assert.match(h.$('panelContent').innerHTML,/line 2/);
+  assert.equal(h.card.scrollTop,250,'picking line 1 redraws the same chant panel and keeps its place, so line 2 is where the thumb is');
+  pass('keyboard focus starts on the title screen’s button and stays there; each new panel opens at its top, a redrawn puzzle keeps its place');
+}
+
+// 8. The beta candidate (Chapter 1 only): the same polish, and a Chapter 2 story it holds is never saved over.
+{
+  const ch2={...BASE,step:9,poster:true,rally:true,chant:'A bus for everybody! / Keep our neighbors moving!',slogan:'NEIGHBORS OVER NONSENSE',palette:'coral',training:3,history:1,crowd:'regroup',x:-4,z:3.5};
+  const raw=JSON.stringify(ch2);
+  const g=boot(undefined,{raw,beta:true});g.start();g.frames(2);
+  g.world.getPlayer().x=7;g.hide();g.show();g.hide();
+  assert.equal(g.store.value,raw,'hiding the page never writes over a Chapter 2 story the beta is holding');
+  assert.equal(g.store.writes,0);
+  const b=boot({...BASE,step:1},{beta:true});b.start();b.frames(1);b.world.getPlayer().x=2.5;b.hide();
+  assert.equal(JSON.parse(b.store.value).x,2.5,'a Chapter 1 story in the beta is saved when hidden');
+  b.$('journalButton').listeners.click();const at=b.world.frames;b.frames(6);
+  assert.equal(b.world.frames,at+1,'the beta also holds the town still behind a panel');
+  pass('beta candidate: saved on hide, never over a held Chapter 2 story, and the town holds still behind panels');
 }
 
 console.log(`\n${checks} polish checks passed`);

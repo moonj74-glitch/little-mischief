@@ -180,7 +180,9 @@ window.MischiefTune=(()=>{
   let spokenQuest=-1;
   const update=()=>{const q=quests[state.step];if(hasStarted&&spokenQuest!==state.step){if(spokenQuest>=0)announce(`Next: ${q[0]}. ${q[1]}`);spokenQuest=state.step}else if(!hasStarted)spokenQuest=-1;$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;$('phaseLabel').textContent=state.step>6?'CHAPTER 2 · PUBLIC COMMENT':'PHASE 1 · THE LAST BUS';save()};
   const advance=(from,to)=>{if(state.step===from){state.step=to;update();chime();setNotice(to===6?'Mischiefville noticed. The story continues.':to===Save.LAST_STEP?'The pilot bus runs. Mischiefville changed for real.':'New chapter unlocked. Follow the golden pointer.')}};
-  const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.walkTarget=null;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus();tuneVolume()};
+  // A different panel starts at its top, so on a phone its title is not left scrolled out of view. The same
+  // puzzle redrawing keeps its place, so the next choice stays under the player's thumb.
+  const open=(eyebrow,title,html,mode)=>{const card=$('panelModal').querySelector?.('.modal-card');if(card&&(!$('panelModal').classList.contains('visible')||(mode||'')!==sceneMode))card.scrollTop=0;sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.walkTarget=null;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus();tuneVolume()};
   // After a puzzle panel redraws: keyboard focus goes to the next choice, and a retry note (which can land below
   // the fold on a phone) is scrolled into view. The Node test DOM has no querySelector or scrollIntoView.
   const settle=()=>{const c=$('panelContent');c.querySelector?.('button:not(:disabled)')?.focus({preventScroll:true});const n=c.querySelector?.('.training-note:not([hidden])');if(n){n.scrollIntoView?.({block:'nearest'});announce(n.textContent)}};
@@ -535,6 +537,10 @@ window.MischiefTune=(()=>{
   $('interact').addEventListener('keydown',e=>{if(e.repeat||(e.key!=='Enter'&&e.key!==' '&&e.key!=='Spacebar'))return;e.preventDefault();e.stopPropagation?.();world.tryInteract()});$('mobileAction').addEventListener('click',()=>world.tryInteract());
   $('startButton').addEventListener('click',()=>{hasStarted=true;world.started=true;world.paused=false;$('introModal').classList.remove('visible');$('introModal').classList.add('hidden');$('world').focus();update();setNotice(state.step===0?(world.touch?'Welcome to Mischiefville. Tap the ground near Jax to walk there, then tap Jax.':'Welcome to Mischiefville. Walk to Jax, then press E or ACT.'):`Welcome back to Mischiefville. Next: ${quests[state.step][0]}.`,4600);if(saveHold)saveHelp()});
   $('closePanel').addEventListener('click',close);
+  // The title screen is a dialog: keyboard focus starts on its one button and Tab stays there, because the
+  // top-bar buttons behind it cannot be clicked until the game starts either.
+  $('introModal').addEventListener('keydown',e=>{if(e.key==='Tab'&&$('introModal').classList.contains('visible')){e.preventDefault();$('startButton').focus()}});
+  if($('introModal').classList.contains('visible'))$('startButton').focus({preventScroll:true});
   // Escape closes an open panel, like the × button. Tab and Shift+Tab stay inside the open panel.
   $('panelModal').addEventListener('keydown',e=>{
     if(e.key==='Escape'||e.key==='Esc'){e.preventDefault();close();return}
