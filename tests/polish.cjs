@@ -171,6 +171,12 @@ function boot(save,{reduce=false,raw,beta=false}={}){
   assert.match(tail,/\.brand small\{font-size:9px\}/,'the 7px chapter label on phones is raised to 9px');
   assert.match(tail,/\.circle-button\{min-width:40px;height:40px\}/,'the top buttons on phones are 40px, up from 35px');
   assert.doesNotMatch(tail,/town-concept|intro-art\{[^}]*background/,'the title art itself is untouched');
+  // Small print reaches WCAG AA contrast (4.5:1) on the cream it sits on.
+  const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+  const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  const colorOf=sel=>{const m=new RegExp(sel.replace(/[.#()]/g,'\\$&')+'\\{color:(#[0-9a-f]{6})').exec(tail);assert.ok(m,'a colour is set for '+sel);return m[1]};
+  for(const [sel,bg] of [['.quest-wrap #questHint','#fffaf0'],['#interact small','#fff9e7'],['.brand small','#fff9eb'],['.small-note','#fffdf6'],['.quest-label,.panel-eyebrow','#fffdf6'],['.ride-row small','#f6ecd9']])
+    assert.ok(ratio(colorOf(sel),bg)>=4.5,`${sel} reaches 4.5:1 (${ratio(colorOf(sel),bg).toFixed(2)})`);
   const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
   assert.match(html,/viewport-fit=cover/,'the page uses the whole screen, so the safe areas matter');
   pass('phone layout: notch and home-bar safe areas, no text selection on pads, readable small print, short landscape layout, title art unchanged');

@@ -37,6 +37,8 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
    (notch and home bar), touch pads that never select text or open a long-press menu, and short landscape phones. */
 .brand small{font-size:10px}.quest-label,.panel-eyebrow{font-size:11px}.world-caption{font-size:11px}#interact small{font-size:11px}
 #interact:focus-visible{outline:3px solid #ffc956;outline-offset:3px}
+/* Small grey and coral print darkened just enough to reach 4.5:1 contrast (WCAG AA) on its cream background. */
+.quest-wrap #questHint{color:#4f676a}#interact small{color:#4f676a}.brand small{color:#4f676a}.small-note{color:#4f676a!important}.quest-label,.panel-eyebrow{color:#a04c3a}.ride-row small{color:#4a6063}
 .mobile-pad,.mobile-pad button,#interact,.tap-along,.beat{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media(pointer:coarse),(max-width:720px){.brand small{font-size:9px}.quest-wrap #questHint{font-size:11px}.circle-button{min-width:40px;height:40px}}
 @supports(padding:max(0px)){
