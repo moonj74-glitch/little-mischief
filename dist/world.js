@@ -71,24 +71,32 @@
       this.step=0;this.poster=false;this.slogan='';this.ink='';this.rally=false;this.started=false;this.paused=false;this.mute=true;
       this.onInteract=()=>{};this.onNearby=()=>{};this.onGoal=()=>{};this.onFrame=()=>{};
       this.touch=typeof window.matchMedia==='function'&&!!window.matchMedia('(pointer:coarse)').matches;
+      // A player who asks their device for less motion gets still neighbors: no walking bob, no cheering bounce.
+      // The setting is followed live if it changes while the game is open.
+      this.reduceMotion=false;if(typeof window.matchMedia==='function'){const rm=window.matchMedia('(prefers-reduced-motion: reduce)');if(rm){this.reduceMotion=!!rm.matches;const follow=e=>{this.reduceMotion=!!e.matches;this.redraw=true};if(rm.addEventListener)rm.addEventListener('change',follow);else if(rm.addListener)rm.addListener(follow)}}
+      // While a panel or the title screen covers the town, it is drawn once and then left still (see anim).
+      this.redraw=true;this.stillKey='';
       this.last=performance.now();this.clock=0;
       this.initEvents();this.resize();this.anim=this.anim.bind(this);requestAnimationFrame(this.anim);
     }
-    resize(){const r=this.canvas.getBoundingClientRect();this.w=r.width||1024;this.h=r.height||720;this.dpr=Math.min(devicePixelRatio||1,2);this.canvas.width=Math.round(this.w*this.dpr);this.canvas.height=Math.round(this.h*this.dpr);this.ctx.setTransform(this.dpr,0,0,this.dpr,0,0)}
+    resize(){const r=this.canvas.getBoundingClientRect();this.w=r.width||1024;this.h=r.height||720;this.dpr=Math.min(devicePixelRatio||1,2);this.canvas.width=Math.round(this.w*this.dpr);this.canvas.height=Math.round(this.h*this.dpr);this.ctx.setTransform(this.dpr,0,0,this.dpr,0,0);this.redraw=true}
     initEvents(){
       window.addEventListener('resize',()=>this.resize());
       // Walking keys work even when a top-bar button still has focus from a click. Space and Enter are left
       // alone there so they press the button, and nothing is handled inside panels or form fields.
-      window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(this.paused||!this.started||e.target.closest?.('input,select,textarea,.modal'))return;if(e.target.closest?.('button')&&(key===' '||key==='enter'))return;if(['arrowup','arrowdown','arrowleft','arrowright',' ','q','r','e'].includes(e.key.toLowerCase()))e.preventDefault();this.keys.add(e.key.toLowerCase());if(e.key.toLowerCase()==='e'&&!e.repeat)this.tryInteract()});
+      window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(this.paused||!this.started||e.target.closest?.('input,select,textarea,.modal'))return;if(e.target.closest?.('button')&&(key===' '||key==='enter'))return;if(['arrowup','arrowdown','arrowleft','arrowright',' ','q','r','e'].includes(e.key.toLowerCase()))e.preventDefault();this.keys.add(e.key.toLowerCase());if(e.key.toLowerCase()==='e'&&!e.repeat)this.tryInteract();if(e.key==='+'||e.key==='=')this.zoom(-1);if(e.key==='-'||e.key==='_')this.zoom(1)});
       window.addEventListener('keyup',e=>this.keys.delete(e.key.toLowerCase()));
       window.addEventListener('blur',()=>{this.keys.clear();this.mobileMove=null;this.mobileRotate=0;this.walkTarget=null});
       this.canvas.addEventListener('pointerdown',e=>{this.pointer={down:true,x:e.clientX,y:e.clientY,moved:false,travel:0,id:e.pointerId};this.canvas.setPointerCapture(e.pointerId)});
       this.canvas.addEventListener('pointermove',e=>{if(!this.pointer.down)return;const dx=e.clientX-this.pointer.x,dy=e.clientY-this.pointer.y;this.pointer.travel+=Math.abs(dx)+Math.abs(dy);if(this.pointer.travel>9)this.pointer.moved=true;this.yaw-=dx*.006;this.pitch=clamp(this.pitch+dy*.004,.26,1.14);this.pointer.x=e.clientX;this.pointer.y=e.clientY});
       this.canvas.addEventListener('pointerup',e=>{if(this.pointer.down&&!this.pointer.moved&&this.started&&!this.paused)this.tapAt(e.clientX,e.clientY);this.pointer.down=false});
       this.canvas.addEventListener('pointercancel',()=>{this.pointer.down=false});
-      this.canvas.addEventListener('wheel',e=>{e.preventDefault();this.distance=clamp(this.distance+Math.sign(e.deltaY)*2,11,37)},{passive:false});
+      this.canvas.addEventListener('wheel',e=>{e.preventDefault();this.zoom(Math.sign(e.deltaY))},{passive:false});
     }
-    setState(data){this.walkTarget=null;this.step=data.step||0;this.poster=!!data.poster;this.rally=!!data.rally;const p=scene.people[0];p.x=Number.isFinite(data.x)?data.x:1;p.z=Number.isFinite(data.z)?data.z:5;this.focus={x:p.x,z:p.z}}
+    // Zoom in (-1) or out (+1) one notch: the mouse wheel, or + and - on the keyboard.
+    zoom(dir){this.distance=clamp(this.distance+dir*2,11,37)
+    }
+    setState(data){this.redraw=true;this.walkTarget=null;this.step=data.step||0;this.poster=!!data.poster;this.rally=!!data.rally;const p=scene.people[0];p.x=Number.isFinite(data.x)?data.x:1;p.z=Number.isFinite(data.z)?data.z:5;this.focus={x:p.x,z:p.z}}
     setStep(step){this.step=step}
     getPlayer(){return scene.people[0]}
     // Pip, Ari and Em are at home until the chant is made, then with Jo, then at the bus stop from the poster on.
@@ -302,7 +310,7 @@
       const p=this.project(8.1,2.8,z+.02);if(p)this.drawScreenText(p.x,p.y,this.slogan||'LET THE BUS ROLL',clamp(p.scale*.3,9,18),this.ink||'#bc594f')}
     // A small hand-held sign in the chosen ink, for the neighbors who carry one.
     handSign(p){if(!this.poster||!p.sign)return;const x=p.x+.5,z=p.z+.05;this.line([[x,.9,z],[x,2.95,z]],'#6d5d4b',3);this.posterSheet(x-.45,x+.45,2.35,3.15,z)}
-    person(p,dt){const foot=this.project(p.x,0,p.z);if(!foot)return;const c=this.ctx,s=clamp(foot.scale,7,60),bob=p.player?Math.sin(this.clock*7+(p.id.length||0))*s*.022*(this.moving?1:0):(this.rally&&(p.places||p.id.startsWith('crowd')))?-Math.abs(Math.sin(this.clock*4.8+p.x))*s*.09:0,fx=foot.x,fy=foot.y+bob;
+    person(p,dt){const foot=this.project(p.x,0,p.z);if(!foot)return;const c=this.ctx,s=clamp(foot.scale,7,60),bob=this.reduceMotion?0:p.player?Math.sin(this.clock*7+(p.id.length||0))*s*.022*(this.moving?1:0):(this.rally&&(p.places||p.id.startsWith('crowd')))?-Math.abs(Math.sin(this.clock*4.8+p.x))*s*.09:0,fx=foot.x,fy=foot.y+bob;
       // Character shadow anchors model to the world.
       c.fillStyle='#304a4741';c.beginPath();c.ellipse(fx,fy,s*.45,s*.15,0,0,TAU);c.fill();
       c.strokeStyle='#344650';c.lineWidth=Math.max(2,s*.11);c.lineCap='round';c.beginPath();c.moveTo(fx-s*.15,fy-s*.55);c.lineTo(fx-s*.22,fy-s*.12);c.moveTo(fx+s*.15,fy-s*.55);c.lineTo(fx+s*.22,fy-s*.12);c.stroke();
@@ -370,7 +378,14 @@
       return {x:clamp(c.x+d.x*t,-78,78),z:clamp(c.z+d.z*t,-70,68)}}
     walk(dt){const p=scene.people[0];let fx=0,fz=0;const steering=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].some(k=>this.keys.has(k))||this.mobileMove;if(steering)this.walkTarget=null;if(this.keys.has('w')||this.keys.has('arrowup')||this.mobileMove==='up'){fx-=Math.sin(this.yaw);fz-=Math.cos(this.yaw)}if(this.keys.has('s')||this.keys.has('arrowdown')||this.mobileMove==='down'){fx+=Math.sin(this.yaw);fz+=Math.cos(this.yaw)}if(this.keys.has('a')||this.keys.has('arrowleft')||this.mobileMove==='left'){fx-=Math.cos(this.yaw);fz+=Math.sin(this.yaw)}if(this.keys.has('d')||this.keys.has('arrowright')||this.mobileMove==='right'){fx+=Math.cos(this.yaw);fz-=Math.sin(this.yaw)}const goal=this.walkTarget;if(goal&&!steering){const gx=goal.x-p.x,gz=goal.z-p.z,left=Math.hypot(gx,gz);if(left<.3)this.walkTarget=null;else{fx=gx;fz=gz}}const before={x:p.x,z:p.z};const l=Math.hypot(fx,fz);this.moving=l>.01;if(l){fx/=l;fz/=l;const speed=dt*10,tryMove=(x,z)=>this.canStand(x,z);const x=p.x+fx*speed,z=p.z+fz*speed;if(tryMove(x,z)){p.x=x;p.z=z}else if(tryMove(x,p.z))p.x=x;else if(tryMove(p.x,z))p.z=z}if(goal&&this.walkTarget===goal){goal.stuck=Math.hypot(p.x-before.x,p.z-before.z)<dt*2?goal.stuck+dt:0;if(goal.stuck>.35)this.walkTarget=null}if(this.keys.has('q'))this.yaw-=dt*1.8;if(this.keys.has('r'))this.yaw+=dt*1.8;if(this.mobileRotate)this.yaw+=this.mobileRotate*dt*1.8;
       this.focus.x+=(p.x-this.focus.x)*Math.min(1,dt*5);this.focus.z+=(p.z-this.focus.z)*Math.min(1,dt*5)}
-    anim(now){const dt=Math.min((now-this.last)/1000,.06);this.last=now;this.clock+=dt;if(this.started){this.placePeople();if(!this.paused)this.walk(dt);this.camera();this.ground();this.scenery();this.markers();if(!this.paused)this.onNearby(this.getNearby());this.onGoal(this.paused?null:this.goalPointer());if(!this.paused)this.onFrame()}else{const c=this.ctx;c.fillStyle='#b7d4c7';c.fillRect(0,0,this.w,this.h)}requestAnimationFrame(this.anim)}
+    anim(now){const dt=Math.min((now-this.last)/1000,.06);this.last=now;this.clock+=dt;
+      // Behind a panel or the title screen the town cannot be played, and redrawing it under the blurred cover
+      // every frame only costs battery on phones. So it is drawn once and left still until something it shows
+      // changes, the window is resized, or the panel closes.
+      const covered=!this.started||this.paused,key=covered?[this.started,this.step,this.poster,this.slogan,this.ink,this.rally,this.reduceMotion].join('|'):'';
+      if(covered&&!this.redraw&&key===this.stillKey){requestAnimationFrame(this.anim);return}
+      this.redraw=false;this.stillKey=key;this.frames=(this.frames||0)+1;
+      if(this.started){this.placePeople();if(!this.paused)this.walk(dt);this.camera();this.ground();this.scenery();this.markers();if(!this.paused)this.onNearby(this.getNearby());this.onGoal(this.paused?null:this.goalPointer());if(!this.paused)this.onFrame()}else{const c=this.ctx;c.fillStyle='#b7d4c7';c.fillRect(0,0,this.w,this.h)}requestAnimationFrame(this.anim)}
   }
   window.MischiefWorld=TownWorld;
 })();

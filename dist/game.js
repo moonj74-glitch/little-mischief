@@ -176,7 +176,9 @@ window.MischiefTune=(()=>{
     if(problem){if(!saveTrouble){saveTrouble=true;setNotice('This browser could not save your progress. Open the Town Ledger to download a backup.',7000)}return}
     saveTrouble=false;
   }
-  const update=()=>{const q=quests[state.step];$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;$('phaseLabel').textContent=state.step>6?'CHAPTER 2 · PUBLIC COMMENT':'PHASE 1 · THE LAST BUS';save()};
+  // A screen reader hears the new goal when it changes (the quest card itself is not a live region).
+  let spokenQuest=-1;
+  const update=()=>{const q=quests[state.step];if(hasStarted&&spokenQuest!==state.step){if(spokenQuest>=0)announce(`Next: ${q[0]}. ${q[1]}`);spokenQuest=state.step}else if(!hasStarted)spokenQuest=-1;$('questText').textContent=q[0];$('questHint').textContent=q[1];world.step=state.step;world.poster=state.poster;world.slogan=slogans.includes(state.slogan)?state.slogan:'';world.ink=Object.prototype.hasOwnProperty.call(inks,state.palette)?inks[state.palette][0]:'';world.rally=state.rally;$('phaseLabel').textContent=state.step>6?'CHAPTER 2 · PUBLIC COMMENT':'PHASE 1 · THE LAST BUS';save()};
   const advance=(from,to)=>{if(state.step===from){state.step=to;update();chime();setNotice(to===6?'Mischiefville noticed. The story continues.':to===Save.LAST_STEP?'The pilot bus runs. Mischiefville changed for real.':'New chapter unlocked. Follow the golden pointer.')}};
   const open=(eyebrow,title,html,mode)=>{sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.walkTarget=null;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus();tuneVolume()};
   // After a puzzle panel redraws: keyboard focus goes to the next choice, and a retry note (which can land below
@@ -431,7 +433,7 @@ window.MischiefTune=(()=>{
     open('TOWN LEDGER · STORY RESTORED','Your story is back',`${art('🗂️')}<p>The backup is now the story saved in this browser. You are at chapter ${chapterOf(state)}.</p><div class="dialogue-line">Next: ${safeText(quests[state.step][0])}</div><div class="choices">${button('journal','SEE YOUR TOWN LEDGER','primary')}${button('close','BACK TO MISCHIEFVILLE','secondary')}</div>`,'restored');
   }
   function guide(){open('HOW TO PLAY · ACCESSIBILITY','Your town, your pace',
-    `${art('🧭')}<p>Explore anywhere. Follow the yellow marker for the main story. Workshops teach before the finale asks you to act.</p><div class="ledger-entry"><strong>Keyboard and mouse</strong><div>WASD or arrow keys: walk · Click the ground: walk there · Drag: rotate view · Q / R: rotate · Scroll: zoom · E: interact</div></div><div class="ledger-entry"><strong>Phone / tablet</strong><div>Tap the ground to walk there, or use the arrows. Curved arrows turn the view, and so does dragging. Tap a person or sign nearby, or press ACT, to talk or look.</div></div><div class="ledger-entry"><strong>Comfort</strong><div>No countdowns, combat, punishment for mistakes, or required sound. You can close any panel and come back.</div></div><div class="choices">${button('close','GOT IT','primary')}</div>`, 'guide')}
+    `${art('🧭')}<p>Explore anywhere. Follow the yellow marker for the main story. Workshops teach before the finale asks you to act.</p><div class="ledger-entry"><strong>Keyboard and mouse</strong><div>WASD or arrow keys: walk · Click the ground: walk there · Drag: rotate view · Q / R: rotate · Scroll or + / −: zoom · E: interact · Esc: close a panel</div></div><div class="ledger-entry"><strong>Phone / tablet</strong><div>Tap the ground to walk there, or use the arrows. Curved arrows turn the view, and so does dragging. Tap a person or sign nearby, or press ACT, to talk or look.</div></div><div class="ledger-entry"><strong>Comfort</strong><div>No countdowns, combat, punishment for mistakes, or required sound. You can close any panel and come back. If your device is set to reduce motion, the neighbors stand still instead of bouncing.</div></div><div class="choices">${button('close','GOT IT','primary')}</div>`, 'guide')}
   // What people and places say as the story moves on. Each entry starts at a chapter and lasts until the next.
   // DRAFT lines added in improvement-plan step 5 are marked in PROJECT-COORDINATION.md for Jason's review.
   const TALK={
@@ -512,7 +514,7 @@ window.MischiefTune=(()=>{
     else if(id==='rally'&&state.step===5)rally();
     else ambient(id,p)}
   world.onInteract=interact;
-  let lastNearby='';world.onNearby=p=>{let el=$('interact');if(p){const name=p.name||p.id;el.classList.remove('hidden');$('interactLabel').textContent=p.id==='jax'?'Talk to Jax':name;if(lastNearby!==p.id){lastNearby=p.id;el.setAttribute('aria-label','Interact with '+name)}}else{lastNearby='';el.classList.add('hidden')}};
+  let lastNearby='';world.onNearby=p=>{let el=$('interact');if(p){const name=p.name||p.id;el.classList.remove('hidden');$('interactLabel').textContent=p.id==='jax'?'Talk to Jax':name;if(lastNearby!==p.id){lastNearby=p.id;el.setAttribute('aria-label','Interact with '+name);announce(`${name} is nearby. ${world.touch?'Press ACT':'Press E'} to interact.`)}}else{lastNearby='';el.classList.add('hidden')}};
   // The pointer at the screen edge shows which way the next stop is whenever its marker is out of view.
   let goalKey='';
   world.onGoal=g=>{
@@ -528,7 +530,9 @@ window.MischiefTune=(()=>{
   let onStop=-1;
   world.onFrame=()=>{const k=world.muralStopAt();if(k===onStop)return;onStop=k;if(k<0)return;const c=HISTORY_CARDS[k];setNotice(`${c[0]} · ${c[1]}. ${c[2]}`,7000)};
   if(world.touch){$('interactKey').textContent='TAP';$('interactSub').textContent='Tap here, or press ACT'}
-  $('interact').addEventListener('click',()=>world.tryInteract());$('mobileAction').addEventListener('click',()=>world.tryInteract());
+  $('interact').addEventListener('click',()=>world.tryInteract());
+  // The interact prompt is also a keyboard button: Tab to it, then Enter or Space.
+  $('interact').addEventListener('keydown',e=>{if(e.repeat||(e.key!=='Enter'&&e.key!==' '&&e.key!=='Spacebar'))return;e.preventDefault();e.stopPropagation?.();world.tryInteract()});$('mobileAction').addEventListener('click',()=>world.tryInteract());
   $('startButton').addEventListener('click',()=>{hasStarted=true;world.started=true;world.paused=false;$('introModal').classList.remove('visible');$('introModal').classList.add('hidden');$('world').focus();update();setNotice(state.step===0?(world.touch?'Welcome to Mischiefville. Tap the ground near Jax to walk there, then tap Jax.':'Welcome to Mischiefville. Walk to Jax, then press E or ACT.'):`Welcome back to Mischiefville. Next: ${quests[state.step][0]}.`,4600);if(saveHold)saveHelp()});
   $('closePanel').addEventListener('click',close);
   // Escape closes an open panel, like the × button. Tab and Shift+Tab stay inside the open panel.
@@ -602,8 +606,9 @@ window.MischiefTune=(()=>{
     if(on){if(band.ctx.resume)band.ctx.resume();band.out.gain.setTargetAtTime(volume(),band.ctx.currentTime,.05);band.next=0;if(!band.timer)band.timer=setInterval(scheduleBeats,50);scheduleBeats()}
     else if(band.ctx){band.out.gain.setTargetAtTime(0,band.ctx.currentTime,.03);clearInterval(band.timer);band.timer=null;setTimeout(()=>{if(world.mute&&band.ctx.suspend)band.ctx.suspend()},400)}
   }
-  // A hidden tab makes no sound.
-  if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(!band.ctx||world.mute)return;if(document.hidden){if(band.ctx.suspend)band.ctx.suspend()}else if(band.ctx.resume)band.ctx.resume()});
+  // A hidden tab makes no sound. It is also saved the moment it is hidden, because phones often switch apps or
+  // close a tab without ever sending pagehide. The usual save guards apply (a held or conflicting story is not written).
+  if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)save();if(!band.ctx||world.mute)return;if(document.hidden){if(band.ctx.suspend)band.ctx.suspend()}else if(band.ctx.resume)band.ctx.resume()});
   $('panelContent').addEventListener('change',e=>{if(e.target.matches('#slogan,#ink'))updatePoster()});
   // Tapping along feels right only if it counts the moment the finger or key goes down, not when it lifts.
   const tapping=()=>sceneMode==='chant'&&songPieces.length===2;
