@@ -182,7 +182,7 @@ window.MischiefTune=(()=>{
   const advance=(from,to)=>{if(state.step===from){state.step=to;update();chime();setNotice(to===6?'Mischiefville noticed. The story continues.':to===Save.LAST_STEP?'The pilot bus runs. Mischiefville changed for real.':'New chapter unlocked. Follow the golden pointer.')}};
   // A different panel starts at its top, so on a phone its title is not left scrolled out of view. The same
   // puzzle redrawing keeps its place, so the next choice stays under the player's thumb.
-  const open=(eyebrow,title,html,mode)=>{const card=$('panelModal').querySelector?.('.modal-card');if(card&&(!$('panelModal').classList.contains('visible')||(mode||'')!==sceneMode))card.scrollTop=0;sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.walkTarget=null;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus();tuneVolume()};
+  const open=(eyebrow,title,html,mode)=>{const card=$('panelModal').querySelector?.('.modal-card');if(card&&(!$('panelModal').classList.contains?.('visible')||(mode||'')!==sceneMode))card.scrollTop=0;sceneMode=mode||'';if(sceneMode!=='restore-preview')pendingImport=null;world.paused=true;world.walkTarget=null;world.keys.clear();world.mobileMove=null;world.mobileRotate=0;$('panelEyebrow').textContent=eyebrow;$('panelTitle').textContent=title;$('panelContent').innerHTML=html;$('panelModal').classList.remove('hidden');$('panelModal').classList.add('visible');$('closePanel').focus();tuneVolume()};
   // After a puzzle panel redraws: keyboard focus goes to the next choice, and a retry note (which can land below
   // the fold on a phone) is scrolled into view. The Node test DOM has no querySelector or scrollIntoView.
   const settle=()=>{const c=$('panelContent');c.querySelector?.('button:not(:disabled)')?.focus({preventScroll:true});const n=c.querySelector?.('.training-note:not([hidden])');if(n){n.scrollIntoView?.({block:'nearest'});announce(n.textContent)}};
@@ -539,8 +539,8 @@ window.MischiefTune=(()=>{
   $('closePanel').addEventListener('click',close);
   // The title screen is a dialog: keyboard focus starts on its one button and Tab stays there, because the
   // top-bar buttons behind it cannot be clicked until the game starts either.
-  $('introModal').addEventListener('keydown',e=>{if(e.key==='Tab'&&$('introModal').classList.contains('visible')){e.preventDefault();$('startButton').focus()}});
-  if($('introModal').classList.contains('visible'))$('startButton').focus({preventScroll:true});
+  $('introModal').addEventListener('keydown',e=>{if(e.key==='Tab'&&$('introModal').classList.contains?.('visible')){e.preventDefault();$('startButton').focus()}});
+  if($('introModal').classList.contains?.('visible'))$('startButton').focus({preventScroll:true});
   // Escape closes an open panel, like the × button. Tab and Shift+Tab stay inside the open panel.
   $('panelModal').addEventListener('keydown',e=>{
     if(e.key==='Escape'||e.key==='Esc'){e.preventDefault();close();return}
