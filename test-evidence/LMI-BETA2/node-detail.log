@@ -1,0 +1,110 @@
+== node tests/logic.cjs
+PASS character, renderer and first mission
+PASS interactive historical mural
+PASS three-step nonviolence rehearsal
+PASS original chant workshop and rhythm
+PASS interactive poster workshop
+PASS branching finale, safe exit, state persistence
+== node tests/regression.cjs
+PASS mural stops and BRING THE LESSON HOME work when the panel itself carries data-history
+PASS notice board shows whichever of the three slogans the player printed
+PASS older and unusual saves: saved slogan restored, missing or unknown slogan falls back, no poster stays blank
+PASS starting a new story returns the board to NOTICE BOARD
+== node tests/backup.cjs
+PASS validation accepts steps 0 to 14 (both chapters), keeps every durable field, defaults missing ones and copies only known fields
+PASS 57 refused files (malformed, wrong shape, wrong game, future version, bad types and ranges, oversize, unsafe properties, read failure) changed neither memory nor stored bytes
+PASS backups for steps 0 to 6 restore exactly: stored bytes, memory, quest, town flags and position; unknown properties are dropped
+PASS 6 legacy save shapes (fixtures) load, save, export and restore with defaults filled and the notice-board fallback kept
+PASS imported text is escaped in the preview and the ledger and never reaches the notice board unless it is a known slogan
+PASS download writes a small envelope (game, kind, format 1, date, story) with the LIVE position and changes nothing
+PASS cancelling at the confirmation, or closing the preview, keeps the current story and cancels the pending restore
+PASS choosing a new file invalidates the earlier preview and confirmation, including a slow earlier read
+PASS repeated imports each replace the story cleanly
+PASS restore persists first, then switches the live story; later autosave and pagehide save the restored story
+PASS a storage write failure during restore leaves stored bytes and the live story unchanged
+PASS 10 unreadable stored saves survive startup, play, autosave and pagehide byte for byte; only New Story or Restore replaces them
+PASS a storage read failure at startup blocks every write, keeps the stored story and still allows a backup download
+PASS an autosave write failure keeps the last good save, warns the player, and recovers when storage works again
+PASS loading and leaving without playing writes nothing
+PASS a second tab changing the story stops this tab’s autosave and pagehide save until reload or an explicit choice
+
+16 backup checks passed
+== node tests/ink.cjs
+PASS each of the three inks, with each of the three slogans, colours the notice board writing and keeps doing so on repaint
+PASS the chosen ink survives leaving and returning, a restart, and a backup restored into an empty browser; New Story clears it
+PASS the existing LMI CLOUDv26 downloaded backup file restores with its mint ink on the board
+PASS default and older saves: saved ink is used, a missing ink takes the default, an unknown slogan keeps its fallback, an empty board stays grey
+PASS 18 unknown or hostile ink values were refused as backups, kept untouched in storage, and never drawn
+
+5 ink checks passed
+== node tests/wayfinding.cjs
+PASS at the start the marker over Jax is in view, so no pointer is shown
+PASS from each stop the next one is off screen, a pointer appears, and a player pressing only what it suggests arrives by a near-direct route
+PASS from 370 standing positions across town the pointer never covers the quest card
+PASS with the camera turned, tilted and zoomed, and on a 390×844 touch screen, a player following the screen arrived on all 30 legs (24 of them started with the pointer)
+PASS the page pointer shows the stop name and direction, hides behind panels, on the title screen and when the story is finished
+PASS the mural, print yard, chant corner and academy sign are drawn; lettering has a sans-serif fallback; the new objects change no saved position
+PASS prompts say TALK, LOOK or READ, touch screens say TAP, the sound button shows its state, the welcome matches the story, and walking keys still work after clicking a top-bar button
+
+7 wayfinding checks passed
+== node tests/chant.cjs
+PASS the beat window, the visual pulse, and the tune: one more part per chapter, all in C major, Jo’s pulse and the call and answer
+PASS untimed: the numbered pads in order, however slowly, finish the chant exactly as before, in silence
+PASS timed: a tap lights the beat that is pulsing, early or late within reason, in any order; misses and repeats cost nothing
+PASS 300 off-beat taps and forty minutes of waiting change nothing; leaving and returning starts fresh; it still finishes
+PASS a tap counts on the press and only once; Space taps unless another button has focus; held keys and other panels are left alone
+PASS each pad glows on its own beat and fades before the next; the finished chant is shown as Jo’s call and the neighbors’ answer, bar by bar
+PASS no audio exists until the player turns it on; sounds are scheduled ahead and on the beat; panels duck it; mute and a hidden tab silence it
+PASS each chapter adds to what is heard in town; finishing a chapter chimes; a browser with no audio still plays the whole chant
+
+8 chant checks passed
+== node tests/town.cjs
+PASS Pip, Ari and Em are home, then with Jo after the chant, then at the bus stop with four more: the ending’s seven allies
+PASS after printing, three posters, the hand-held signs and the crew’s banner appear in the chosen ink; the timetable stays cancelled
+PASS the billboard escalates: ORDER IS GREAT!, BUSES ARE A FAD!, CHANTING IS NOISE!, POSTERS ARE CLUTTER!, UNAUTHORIZED FUN!
+PASS each painted stop shows its card once on stepping on, again after stepping off; not on the title screen or behind a panel
+PASS Jax, Jo, Ms. Dot, Pip, Ari, Em and the mayor each have lines that change with the story; story panels and the finale prompt are unchanged
+PASS at every step of both chapters, each neighbor and place opens a titled panel without an error
+PASS where neighbors stand and what they say comes from the chapter alone; the save format is unchanged
+
+7 town checks passed
+== node tests/tapwalk.cjs
+PASS a tap picks exactly the ground point drawn under it, for any camera angle and on a phone-sized screen; the sky picks nothing
+PASS tapping open ground walks the player there and stops; a few pixels of finger wobble still counts as a tap
+PASS dragging turns the camera without walking; tapping a person within reach talks to them; from far away it walks toward them
+PASS a walking key, the on-screen arrows, opening a panel, or reaching a wall each end a tap-walk
+PASS tap-to-walk keeps the save format: only the player’s position is recorded, as before
+
+5 tap-to-walk checks passed
+== node tests/campaign.cjs
+PASS full: Chapter 1 plays from a fresh story to its end, with a wrong rehearsal answer and the unsafe finale choice turned back
+PASS full: Chapter 2 plays to step 14 (mural, ride board, three stories, public comment with wrong answers turned back, pilot bus)
+PASS full: the finished story autosaves, backs up as format 2 and restores into a fresh profile
+PASS full: a finished story reloads unchanged, and starting over replays from Meet Jax
+PASS none: Chapter 1 plays from a fresh story to its end, with a wrong rehearsal answer and the unsafe finale choice turned back
+PASS none: Chapter 2 plays to step 14 (mural, ride board, three stories, public comment with wrong answers turned back, pilot bus)
+PASS none: the finished story autosaves, backs up as format 2 and restores into a fresh profile
+PASS none: a finished story reloads unchanged, and starting over replays from Meet Jax
+PASS a synthetic save at each of steps 0 to 14 reloads at the same step
+PASS Escape closes an open panel like the × button
+10 campaign checks passed
+== node tests/beta.cjs
+PASS beta: Chapter 1 plays end to end with the FOUNDATIONv11 rehearsal, original lines, billboard and the added King Institute citation
+PASS beta: the end of Chapter 1 says the test version ends here, Chapter 2 and its places are absent, and nobody uses a draft line
+PASS beta: a stored Chapter 2 story is held, never saved over, and can be downloaded whole as a backup
+PASS beta: restoring a Chapter 2 backup is refused with the reason; restoring a Chapter 1 backup replaces the held story only on confirm
+PASS beta: starting a new story over a held Chapter 2 story warns first and then starts at step 0
+PASS beta: a step 14 backup is refused and the current story stays byte-for-byte the same
+PASS full build: Chapter 2 saves load normally, Chapter 2 places exist and no test label shows
+7 beta checks passed
+== node tests/polish.cjs
+PASS the town is drawn once and then left still behind the title screen and panels, and redrawn when it changes or the window resizes
+PASS reduced motion: neighbors and the player stay still, the setting is followed live, and page animations stop instead of flickering
+PASS + and - zoom the camera from the keyboard, inside the wheel’s limits, and not behind a panel; both control lists say so
+PASS hiding the page saves the story (same twelve fields), but never over another tab’s story or an unreadable save
+PASS a new goal and what is nearby are announced to screen readers, once each; the interact prompt answers Enter and Space
+PASS phone layout: notch and home-bar safe areas, no text selection on pads, readable small print, short landscape layout, title art unchanged
+PASS keyboard focus starts on the title screen’s button and stays there; each new panel opens at its top, a redrawn puzzle keeps its place
+PASS beta candidate: saved on hide, never over a held Chapter 2 story, and the town holds still behind panels
+
+8 polish checks passed

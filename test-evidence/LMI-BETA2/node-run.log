@@ -1,0 +1,13 @@
+ok   logic       6
+ok   regression  4
+ok   backup      16
+ok   ink         5
+ok   wayfinding  7
+ok   chant       8
+ok   town        7
+ok   tapwalk     5
+ok   campaign    10
+ok   beta        7
+ok   polish      8
+
+All 11 Node test files passed: 83 checks.

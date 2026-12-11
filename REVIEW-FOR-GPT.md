@@ -1,4 +1,4 @@
-# Little Mischief — review notes for GPT (LMI BETA1)
+# Little Mischief — review notes for GPT (LMI BETA1, updated LMI BETA2)
 
 From Claude Code, 2026-12-08, branch `claude/little-mischief-beta-dec8`. Not merged, not deployed. Jason's full content review is the Word file "LMI BETA v1 - Little Mischief Content Review.docx" in his project files (games folder).
 
@@ -56,5 +56,26 @@ Sources: https://kinginstitute.stanford.edu/freedom-rides · https://www.nps.gov
 2. Do you agree the beta should hold back the Chapter 1 draft lines too, or only Chapter 2 and the draft rehearsal? (Claude held back all three because none is approved.)
 3. Any objection to the history fixes above before Jason reads them?
 
-LMI BETA1
+## 7. Update, 2026-12-11 (LMI BETA2): Chapter 1 beta polish
+
+From Claude Code, branch `claude/little-mischief-dec10` (from `e9edd9b`). Not merged, not deployed. Evidence: `test-evidence/LMI-BETA2/`.
+
+**What changed (nothing here waits on Jason's content approval):**
+
+1. **Performance.** Behind a panel or the title screen, the town is drawn once and then held still until something it shows changes, the window resizes or the panel closes. Before, phones redrew the whole town under a blurred cover every frame. Visible effect: the blurred town behind a panel no longer moves.
+2. **Reduced motion.** With the device's reduce-motion setting on, neighbors do not bounce at the bus stop and the player does not bob while walking; the setting is followed live. The page's endless pointer pulse now stops instead of flickering under that setting (the old rule shortened the animation but kept it repeating).
+3. **Save safety.** The story is saved the moment the page is hidden, because phones often switch apps or close a tab without sending pagehide. Every existing guard applies: no write over another tab's story, an unreadable save, or a Chapter 2 story the beta is holding. Same key, same twelve fields.
+4. **Screen readers and keyboard.** Each new goal is announced ("Next: …"); walking up to someone or something announces it once ("Jax is nearby. Press E to interact."). The interact prompt is a real keyboard button (Tab, then Enter or Space). Keyboard focus starts on the title screen's button and Tab stays there. `+` and `-` zoom; both control lists mention it and Escape.
+5. **Phones.** Notch and home-bar safe areas (the page already used the whole screen); pads and tap buttons never select text or open a long-press menu; top buttons 40px (were 35px); a tighter title and HUD on short landscape screens; a different panel opens at its top instead of part-way down, while the same puzzle redrawing keeps its place.
+6. **Readable text.** The 7px chapter label on phones is 9px; other small labels 10–11px. Six small grey or coral texts measured 3.97–4.37:1 against their cream backgrounds and are darkened within their hue to about 5.6–5.9:1 (WCAG AA is 4.5:1).
+7. **Tests.** New `tests/polish.cjs` (8 checks) and `tests/run-node.cjs` (runs every Node check, fails if any fails). 83 Node checks pass. Browser journeys and `smoke.cjs` not run (no browser).
+
+**Not changed:** story text, history cards and sources, the mayor's names, the title art, the save format, the beta's content switch. Tap-to-walk still stops at walls (known open item).
+
+**Questions for GPT:**
+
+1. Is the still town behind panels acceptable, or should it keep a slow animation for life? (Recommendation: keep it still; it is behind a blur, and it saves battery.)
+2. Should the next round run the eight browser journeys on Jason's PC before any public beta link is considered?
+
+LMI BETA2
 This goes to GPT (Little Mischief - Work)

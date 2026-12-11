@@ -7,6 +7,14 @@ Received by: [write the actual AI or tool name here in your first reply]
 
 This document is the complete starting point. It was written on 2026-11-16 by the Claude Code cloud session that built the current candidate (`https://claude.ai/code/session_01HCfh3v3GaJMSLmWBkc9mmW`). That session is being retired in favor of a programming chat on Jason's own computer. Read this whole file, then the files it points to, before changing anything.
 
+### Latest update — 2026-12-11 (LMI BETA2, Claude Code cloud session)
+
+- **Newest branch:** `claude/little-mischief-dec10`, from `claude/little-mischief-beta-dec8` (`e9edd9b`, LMI BETA1, 2026-12-08). Not merged, not deployed. Work continues on the newest branch.
+- **Built (Chapter 1 beta polish; no story, history, title-art or save-format change):** the town is drawn once and held still behind panels and the title screen (battery on phones); the device's reduce-motion setting keeps neighbors still; the story is saved when the page is hidden (phones often never send pagehide), with the usual save guards; screen readers hear each new goal and what is nearby; the interact prompt is a keyboard button; keyboard focus starts and stays on the title screen's button; + and - zoom; a new panel opens at its top on phones; notch and home-bar safe areas; touch pads never select text; small print raised to at least 9px and darkened to 4.5:1 contrast; a tighter layout on short landscape phones.
+- **Tests:** `node tests/run-node.cjs` runs every Node check: 83 pass (75 before, plus 8 in the new `tests/polish.cjs`). Browser journeys not run (no browser in the container). Evidence: `test-evidence/LMI-BETA2/`.
+- **Still held, untouched:** Chapter 2, the newer draft neighbor lines and the redesigned rehearsal stay switched off in the beta (`tools/beta-content.js`). No Chapter 3 or new neighborhoods (Phase 2 not authorized).
+- **Waiting on Jason:** the same list as in section 5, plus a look at the still town behind panels and a try on his own phone.
+
 ---
 
 ## 1. What we are building
@@ -53,6 +61,8 @@ Phase 2 is **not authorized**. Do not start it.
 | FOUNDATIONv11 pin | `17bcbd87cdea9e040eebc6bb6987e1a122c36527` | The accepted original package (ZIP SHA-256 `24d66bd81fd2aab8449c74d46209944f14ddfd319afff5e83d0ca6ead89dbc26`). `SOURCE-CHECKPOINT.json` records its file hashes and is deliberately left unchanged. |
 | `repair/lmi-cloudv22-mural-noticeboard` | Chapter 2 is `3e229c7`; the polish round after it is the commit that updates this table | **The current private candidate. Work continues here.** Local commits on Jason's PC; not pushed. |
 | Last fully tested game code | the polish-round commit after `3e229c7` | See `test-evidence/LMI-CH2/README.md`. |
+| `claude/little-mischief-beta-dec8` | `e9edd9b` | LMI BETA1 (2026-12-08): the beta content switch. Evidence: `test-evidence/LMI-BETA1/`. |
+| `claude/little-mischief-dec10` | see `git log` (game code tested at `d5c4d2e`) | **Newest.** LMI BETA2 (2026-12-11): Chapter 1 beta polish. Evidence: `test-evidence/LMI-BETA2/`. |
 
 **To get it on Jason's computer:**
 
@@ -125,6 +135,8 @@ README.md            how to run, what changed since FOUNDATIONv11, every test co
   ```bash
   for t in logic regression backup ink wayfinding chant town tapwalk; do node tests/$t.cjs; done
   ```
+
+  Since 2026-12-11, one command runs every Node check (including `campaign`, `beta` and `polish`) and fails if any fails: `node tests/run-node.cjs`.
 
 - Browser checks need Playwright with Chromium (Playwright 1.63.0 and Chrome for Testing 153 were used):
 

@@ -27,3 +27,18 @@ Added `PLANNED-FROM-GPT.md`: every feature or fix planned in "Rebuilt Work Conve
 
 LMI BETA1
 This goes to GPT (Little Mischief - Work)
+
+---
+
+## 2026-12-11 — Claude Code (cloud session): Chapter 1 beta polish (LMI BETA2)
+
+**Branch:** `claude/little-mischief-dec10`, from `claude/little-mischief-beta-dec8` (`e9edd9b`). Not merged, not deployed. Asked by Jason (Dec 11) to keep building while he is away.
+
+- Polish only, for the Chapter 1 beta. No story, history, title-art or save-format change; Chapter 2, the newer draft lines and the redesigned rehearsal stay off in the beta; no Chapter 3 or new neighborhoods.
+- Built: town held still behind panels (performance); reduced motion in the town and in page animations; save when the page is hidden (same guards); screen-reader announcements of goals and nearby things; interact prompt as a keyboard button; title-screen focus; + and - zoom; phone safe areas, no text selection on pads, short landscape layout, panels open at their top; small print at least 9px and 4.5:1 contrast.
+- Tests: 83 Node checks pass (`node tests/run-node.cjs`; new `tests/polish.cjs`, 8). Browser journeys not run (no browser in the container).
+- One slip, fixed and recorded: commit `4dd842b` was pushed with four older Node tests failing; `8e95880` fixed it and added the one-command runner.
+- Details and questions: `REVIEW-FOR-GPT.md` section 7.
+
+LMI BETA2
+This goes to GPT (Little Mischief - Work)
