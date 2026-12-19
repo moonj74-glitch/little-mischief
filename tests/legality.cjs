@@ -325,4 +325,197 @@ function bootGame(saveObj,withLegality){
   pass('full boot (hearing handler): missing/incomplete legality API is a no-op without throwing; present API opens the Town Hearing through the real game handler');
 }
 
+// ---------------------------------------------------------------- 6. directive J static: DRAFT markers on every new player-facing string
+{
+  const lines=legalitySrc.split('\n');
+  const L=loadPure();
+  const CONSTANTS=['JURIS_LABEL','LEVEL_BLURB','LAWS_EYEBROW','LAWS_TITLE','LAWS_INTRO','LAWS_FOOTER',
+    'WORKSHEET_EYEBROW','WORKSHEET_TITLE','WORKSHEET_INTRO','WORKSHEET_PICK_LABEL','WORKSHEET_PICK','WORKSHEET_STATE_NOTE','WORKSHEET_FOOTER','ESCALATION_HEADING',
+    'ARREST_EYEBROW','ARREST_TITLE','ARREST_INTRO','ARREST_CHOOSE','ARREST_CONFIRM_TITLE','ARREST_CONFIRM_BODY','COSTS_HEADING',
+    'PROBLEM_EYEBROW','PROBLEM_TITLE','PROBLEM_INTRO','PROBLEM_BUTTON'];
+  for(const name of CONSTANTS){
+    const i=lines.findIndex(l=>l.includes('const '+name+'='));
+    assert.ok(i>0,'wording constant not found: '+name);
+    assert.ok(lines[i-1].includes(MARKER),'wording constant lacks the DRAFT marker above it: '+name);
+  }
+  const rowLine=needle=>{const l=lines.find(x=>x.includes(needle));assert.ok(l,'row missing from source: '+needle);assert.ok(l.includes(MARKER),'row lacks the DRAFT marker: '+needle)};
+  for(const r of L.LAWS)rowLine(",'"+r[1].slice(0,20));
+  for(const s of L.STATES)rowLine("['"+s[0]+"','"+s[1]+"'");
+  for(const s of L.ARREST_STEPS)rowLine("['"+s[0]+"'");
+  for(const s of L.WORKSHEET_STEPS)rowLine("['"+s[0]+"'");
+  for(const l of L.ESCALATION_LINKS)rowLine("['"+l[0].slice(0,20));
+  for(const p of L.PROBLEM_BODY)rowLine("'"+p.slice(0,20));
+  rowLine("label:'Chosen cost");
+  // the new game.js entry buttons sit under a DRAFT marker comment
+  assert.ok(gameSrc.split('\n').some(l=>l.includes('DRAFT WORDING')&&l.includes('LAW LIBRARY')&&l.includes('ADVOCATE WORKSHEET')),
+    'game.js must mark the new ledger entry buttons as DRAFT wording');
+  pass(`static: all ${CONSTANTS.length} new wording constants carry the DRAFT marker above them; every new table row (${L.LAWS.length} laws, ${L.STATES.length} states, ${L.ARREST_STEPS.length} process steps, ${L.WORKSHEET_STEPS.length} worksheet steps, ${L.ESCALATION_LINKS.length} escalation links, ${L.PROBLEM_BODY.length} problem paragraphs, 1 cost note) carries it on its line; the new game.js buttons are marked DRAFT`);
+}
+
+// ---------------------------------------------------------------- 7. jurisdiction ledger (directive J item 3)
+{
+  const {L,storage}=bootPure();
+  for(const [id] of L.TABLE){
+    const j=L.jurisdictionOf(id);
+    assert.ok(L.JURIS_LEVELS.includes(j),'no jurisdiction level for '+id);
+  }
+  assert.equal(L.jurisdictionOf('no-such-action'),null);
+  assert.equal(L.jurisdictionOf('print'),'county','raw data-act values resolve too');
+  const rows=JSON.parse(JSON.stringify(L.ledger(['poster:print','workshop:record','finale:care','train:1:2','bogus'])));
+  assert.deepEqual(rows.map(r=>r.jurisdiction),['county','state','federal','state']);
+  assert.equal(rows.length,4,'unclassified ids are skipped');
+  const panel=L.hearingPanel(['poster:print','workshop:record','finale:care']);
+  assert.ok(panel.html.includes('poster:print · County'),'hearing rows carry the jurisdiction level');
+  assert.ok(panel.html.includes('workshop:record · State'));
+  assert.ok(panel.html.includes('finale:care · Federal'));
+  assert.equal(storage.reads,0);assert.equal(storage.writes,0);
+  pass(`jurisdiction ledger: all ${L.TABLE.length} table actions carry a federal/state/county level, raw acts resolve, unclassified ids skip, and the Town Hearing marks every row with its level`);
+}
+
+// ---------------------------------------------------------------- 8. law library (directive J item 1)
+{
+  const {L,storage}=bootPure();
+  const p=L.lawsPanel();
+  assert.equal(typeof p.eyebrow,'string');assert.equal(typeof p.title,'string');assert.equal(typeof p.html,'string');
+  assert.equal(p.sceneId,'laws');
+  for(const lv of L.JURIS_LEVELS)assert.ok(p.html.includes(L.JURIS_LABEL[lv]),'missing jurisdiction level '+lv);
+  for(const r of L.LAWS){
+    assert.ok(L.JURIS_LEVELS.includes(r[0]),'bad level in law row: '+r[1]);
+    assert.ok(/^https:\/\//.test(r[4]),'law source must be an https URL: '+r[4]);
+    assert.ok(p.html.includes(r[4]),'panel must link the official source '+r[4]);
+  }
+  assert.ok(p.html.includes('uscode.house.gov'));
+  assert.ok(p.html.includes('archives.gov'));
+  assert.ok(p.html.includes('never contacts any office'));
+  assert.ok(p.html.includes('not legal advice'));
+  assert.equal(storage.reads,0);assert.equal(storage.writes,0);
+  pass(`law library: ${L.LAWS.length} entries across federal/state/county with explicit jurisdiction distinctions, every entry linking an https official source, footer intact, storage untouched`);
+}
+
+// ---------------------------------------------------------------- 9. advocate worksheet (directive J item 2)
+{
+  const g=bootPure();
+  const {L,storage}=g;
+  const p=L.advocatePanel();
+  assert.equal(typeof p.eyebrow,'string');assert.equal(typeof p.title,'string');assert.equal(typeof p.html,'string');
+  assert.equal(p.sceneId,'advocate');
+  assert.ok(p.html.includes('<select id="advocate-state"'),'worksheet carries the state drop-down');
+  assert.equal(L.STATES.length,50,'the drop-down covers all 50 states');
+  assert.equal((p.html.match(/<option /g)||[]).length,L.STATES.length+1,'one option per state plus the empty choice');
+  for(const s of L.STATES)assert.ok(/^https:\/\//.test(s[2]),'state link must be https: '+s[2]);
+  // find the law, organizing, permits, and the clerk-pushback escalation: mayor, governor, then the FBI
+  for(const s of L.WORKSHEET_STEPS)assert.ok(p.html.includes(s[0]),'worksheet step missing: '+s[0]);
+  assert.ok(p.html.includes('mayor'));assert.ok(p.html.includes('governor'));assert.ok(p.html.includes('FBI'));
+  assert.ok(p.html.includes('justice.gov/crt'));assert.ok(p.html.includes('tips.fbi.gov'));
+  assert.ok(p.html.includes('never contacts any office'));
+  assert.ok(p.html.includes('not legal advice'));
+  // per-state official links and the fallback
+  assert.ok(L.advocateLinksHtml('ca').includes('leginfo.legislature.ca.gov'));
+  assert.ok(L.advocateLinksHtml('tx').includes('capitol.texas.gov'));
+  assert.ok(L.advocateLinksHtml('xx').includes('usa.gov/state-governments'),'unknown code falls back to the official directory');
+  assert.ok(L.advocatePanel('wy').html.includes('value="wy" selected'),'a given state is pre-selected');
+  // the drop-down rewrites the links region through the recorder's change listener
+  fire(g.$('panelContent'),'change',{target:{id:'advocate-state',value:'ca'}});
+  assert.ok(g.$('advocateLinks').innerHTML.includes('leginfo.legislature.ca.gov'),'changing the drop-down rewrites the official-links region');
+  assert.equal(storage.reads,0);assert.equal(storage.writes,0);
+  pass('advocate worksheet: find-the-law steps, organizing, permits, clerk-pushback escalation (mayor → governor → FBI for discrimination) with official links only, a 50-state drop-down whose change event rewrites the official-links region, storage untouched');
+}
+
+// ---------------------------------------------------------------- 10. arrest as a chosen cost (directive J item 4)
+{
+  const g=bootPure();
+  const {L,storage}=g;
+  const overview=L.arrestPanel(0);
+  assert.equal(typeof overview.eyebrow,'string');assert.equal(typeof overview.title,'string');assert.equal(typeof overview.html,'string');
+  assert.equal(overview.sceneId,'arrest-cost');
+  assert.equal(L.ARREST_STEPS.length,6,'the full fictional process has six steps');
+  for(const s of L.ARREST_STEPS)assert.ok(overview.html.includes(s[0]),'process step missing: '+s[0]);
+  assert.ok(overview.html.includes('data-act="cost:arrest"'),'overview carries the choice button');
+  assert.ok(overview.html.includes('never rewards violence'));
+  assert.ok(overview.html.includes('not legal advice'));
+  const confirm=L.arrestPanel(1);
+  assert.equal(confirm.title,L.ARREST_CONFIRM_TITLE);
+  assert.ok(confirm.html.includes('never scored'));
+  // choosing the cost records it in the chosen-costs log, never in the scored session
+  assert.equal(L.record('cost:arrest'),'cost:arrest');
+  assert.equal(L.record('cost:bogus'),null);
+  assert.deepEqual(JSON.parse(JSON.stringify(L.costs())),['arrest']);
+  assert.deepEqual(JSON.parse(JSON.stringify(L.session())),[],'the scored session log is untouched');
+  assert.equal(L.scoreSession(['train:1:2']).score,2,'scoring is unchanged by the cost mechanic');
+  const panel=L.hearingPanel();
+  assert.ok(panel.html.includes(L.COSTS_HEADING),'the Town Hearing shows the chosen-costs section');
+  assert.ok(panel.html.includes('Chosen cost: arrest'));
+  assert.ok(!panel.html.includes('data-act="problem"'),'score 0 stays below the warning threshold');
+  L.resetSession();
+  assert.deepEqual(JSON.parse(JSON.stringify(L.costs())),[],'reset clears the chosen-costs log too');
+  assert.equal(storage.reads,0);assert.equal(storage.writes,0);
+  pass('arrest-as-chosen-cost: six-step fictional process, the choice recorded only in a never-scored chosen-costs log shown by the Town Hearing, reset clears it, no violence rewarded, storage untouched');
+}
+{
+  // full boot: the choice flows through the real game handler and the recorder together
+  const g=bootGame({step:0,x:1,z:5},true);
+  const writesBefore=g.writes();
+  g.act('arrest-cost');
+  assert.equal(g.$('panelTitle').textContent,g.L().ARREST_TITLE,'the real handler opens the process overview');
+  g.act('cost:arrest');
+  assert.equal(g.$('panelTitle').textContent,g.L().ARREST_CONFIRM_TITLE,'the real handler opens the confirmation');
+  assert.deepEqual(JSON.parse(JSON.stringify(g.L().costs())),['arrest'],'the recorder captured the chosen cost in capture phase');
+  assert.deepEqual(g.session(),[],'the scored session is untouched');
+  assert.equal(g.writes(),writesBefore,'none of it writes the save');
+  pass('full boot (chosen cost): arrest-cost opens the process, cost:arrest opens the confirmation through the real handler while the recorder logs the cost, and nothing writes the save');
+}
+
+// ---------------------------------------------------------------- 11. the become-the-problem scenario (directive J item 5)
+{
+  const {L}=bootPure();
+  const p=L.problemPanel();
+  assert.equal(typeof p.eyebrow,'string');assert.equal(typeof p.title,'string');assert.equal(typeof p.html,'string');
+  assert.equal(p.sceneId,'problem');
+  assert.ok(p.html.includes(L.WARNING),'the scenario carries the hearing warning verbatim');
+  assert.ok(p.html.includes('not legal advice'));
+  assert.ok(!L.hearingPanel(['poster:print']).html.includes('data-act="problem"'),'below threshold: no scenario button');
+  assert.ok(L.hearingPanel(['train:0:1','train:1:2','poster:print']).html.includes('data-act="problem"'),'at the threshold: the scenario button appears');
+  pass('become-the-problem scenario: panel renders with the warning verbatim, and the Town Hearing offers it exactly at WARN_AT');
+}
+{
+  // full boot: the scenario opens through the real handler; every new act fails closed without the module
+  const g=bootGame({step:0,x:1,z:5},true);
+  g.act('problem');
+  assert.equal(g.$('panelTitle').textContent,g.L().PROBLEM_TITLE);
+  const missing=bootGame({step:0,x:1,z:5},false);
+  for(const a of ['problem','laws','advocate','arrest-cost','cost:arrest'])
+    assert.doesNotThrow(()=>missing.act(a),'missing legality API must not throw for '+a);
+  pass('full boot (problem scenario + fail-closed): the scenario opens through the real handler; all five new acts are no-ops without throwing when the module is absent');
+}
+
+// ---------------------------------------------------------------- 12. hearing-guard return-shape hardening (regression)
+{
+  const g=bootGame({step:0,x:1,z:5},false);
+  const malformed=[
+    ['null return',{hearingPanel:()=>null}],
+    ['empty object',{hearingPanel:()=>({})}],
+    ['non-string eyebrow',{hearingPanel:()=>({eyebrow:1,title:'t',html:'h'})}],
+    ['non-string title',{hearingPanel:()=>({eyebrow:'e',title:null,html:'h'})}],
+    ['non-string html',{hearingPanel:()=>({eyebrow:'e',title:'t',html:42})}]
+  ];
+  for(const [name,api] of malformed){
+    g.window.MischiefLegality=api;
+    g.$('panelTitle').textContent='sentinel';
+    assert.doesNotThrow(()=>g.act('hearing'),'malformed return must not throw: '+name);
+    assert.equal(g.$('panelTitle').textContent,'sentinel','malformed return must not open the panel: '+name);
+  }
+  g.window.MischiefLegality={hearingPanel:()=>({eyebrow:'e',title:'well-formed',html:'<p>h</p>',sceneId:'hearing'})};
+  g.act('hearing');
+  assert.equal(g.$('panelTitle').textContent,'well-formed','a well-formed return still opens the panel');
+  const real=bootGame({step:0,x:1,z:5},true);
+  real.act('hearing');
+  assert.equal(real.$('panelTitle').textContent,real.L().TITLE,'the present API still opens the Town Hearing');
+  // the same hardening guards the new handlers
+  const h=bootGame({step:0,x:1,z:5},false);
+  h.window.MischiefLegality={lawsPanel:()=>null,advocatePanel:()=>({}),arrestPanel:()=>({eyebrow:'e'}),problemPanel:()=>'nope'};
+  for(const a of ['laws','advocate','arrest-cost','problem'])
+    assert.doesNotThrow(()=>h.act(a),'malformed return must not throw for '+a);
+  pass('hearing-guard return-shape hardening: null/empty/mistyped returns no longer throw and no longer open the panel, well-formed and present-API routes still open it, and the new handlers fail closed the same way');
+}
+
 console.log(`\n${checks} legality checks passed`);

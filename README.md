@@ -29,6 +29,7 @@ Each change and its test evidence is listed in `PROJECT-COORDINATION.md` and `te
 - Interactive characters and stations: meet Jax; explore an interactive three-stop history mural about the 1961 Freedom Riders; practice de-escalation and safety in a three-scenario rehearsal; build a two-line original chant and tap its beat; design and print a poster; navigate the fictional Last Bus finale with a safe exit choice.
 - A community poster appearing in the town, NPC banter, progress ledger, local save and reset, desktop keyboard and touch buttons, visual rhythm cues, and no required audio or countdown.
 - Story and history are explicitly distinguished. The fictional bus-campaign characters and satirical mayor are not real people. No player violence, weapons, or arrest trophies. This is not legal advice.
+- A fictional, educational law library (federal, state, county) and advocate worksheet link to official pages only; the game never contacts any office, sends nothing, and none of it is legal advice. Arrest appears only as a chosen cost that is never scored or rewarded. All of this wording is DRAFT, held for Jason's audio review.
 
 ## Three-phase development plan
 
@@ -59,7 +60,7 @@ The Node checks need only Node. The browser checks use Playwright with Chromium;
 | `node tests/wayfinding.cjs` | The pointer, town objects, prompts, sound button (fixtures). |
 | `node tests/chant.cjs` | The tap-along chant and the tune, with a simulated clock and audio (fixtures). |
 | `node tests/town.cjs` | Neighbors by chapter, posters, banner, billboard, mural cards, chapter lines (fixtures). |
-| `node tests/legality.cjs` | Section J legality scoring: classification table, session score, warning threshold, Town Hearing scene, session-only guarantee (fixtures). All wording DRAFT, held for Jason's audio review. |
+| `node tests/legality.cjs` | Section J legality scoring: classification table, session score, warning threshold, Town Hearing scene, session-only guarantee (fixtures). All wording DRAFT, held for Jason's audio review. Expanded under directive J: federal/state/county law library with official sources, advocate worksheet with a 50-state drop-down, per-action jurisdiction ledger, arrest-as-chosen-cost process, become-the-problem scenario, and hearing-guard return-shape hardening (fixtures). |
 | `SLOGAN=0\|1\|2 node tests/journey.cjs` | The whole story with real controls, then reload and restart. |
 | `node tests/backup-journey.cjs` | A real downloaded backup restored through the file picker in a fresh profile. |
 | `node tests/ink-journey.cjs` | Each ink, chosen in the poster panel, on the board. |
