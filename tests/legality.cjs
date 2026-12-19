@@ -313,4 +313,16 @@ function bootGame(saveObj,withLegality){
   pass('full boot (mural + poster press): history stops record as mural:stop, the slogan select as poster:slogan, print as poster:print; the game still saves its own progress normally');
 }
 
+{
+  // (d) the real hearing handler fails closed when its optional module is absent or incomplete.
+  const missing=bootGame({step:0,x:1,z:5},false);
+  assert.doesNotThrow(()=>missing.act('hearing'),'missing legality.js must not throw from the real handler');
+  missing.window.MischiefLegality={};
+  assert.doesNotThrow(()=>missing.act('hearing'),'incomplete legality API must not throw from the real handler');
+  const g=bootGame({step:0,x:1,z:5},true);
+  g.act('hearing');
+  assert.equal(g.$('panelTitle').textContent,g.L().TITLE,'present API still opens the Town Hearing through the real handler');
+  pass('full boot (hearing handler): missing/incomplete legality API is a no-op without throwing; present API opens the Town Hearing through the real game handler');
+}
+
 console.log(`\n${checks} legality checks passed`);
