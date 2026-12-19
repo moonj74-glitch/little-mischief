@@ -253,18 +253,19 @@ window.MischiefLegality=(()=>{
 
   // --- The law library: federal, state and county (directive J item 1) --------------------
   // Rows are [level, topic, summary, official source name, official source URL]. Official
-  // sources only; each level’s entry points to the official compilation where ALL of that
-  // level’s laws are published, so no legal claim is invented. Summaries state only
-  // well-established general facts or say that rules vary and point to the official page.
+  // sources only; entries distinguish codified law, enacted laws and regulations, and
+  // link to official state/local portals. Specific legal requirements depend on jurisdiction.
   const LAWS=[
     [FEDERAL,'The U.S. Constitution and the Bill of Rights','Speech, assembly and petitioning the government are protected by the First Amendment. Read the official transcript at the National Archives.','National Archives — Bill of Rights transcript','https://www.archives.gov/founding-docs/bill-of-rights-transcript'], // DRAFT WORDING — awaiting Jason's audio review
-    [FEDERAL,'The U.S. Code — all federal statutes','The U.S. Code collects all federal statutes; many federal civil-rights statutes live in Title 42. The official text is published by the Office of the Law Revision Counsel.','Office of the Law Revision Counsel — U.S. Code','https://uscode.house.gov/'], // DRAFT WORDING — awaiting Jason's audio review
+    [FEDERAL,'The U.S. Code — codified federal statutes','The U.S. Code organizes the general and permanent federal laws by subject. Many civil-rights statutes are in Title 42. The Office of the Law Revision Counsel publishes the code.','Office of the Law Revision Counsel — U.S. Code','https://uscode.house.gov/'], // DRAFT WORDING — awaiting Jason's audio review
+    [FEDERAL,'United States Statutes at Large','The Statutes at Large records the laws and resolutions enacted by Congress during each session, including laws outside the U.S. Code.','GovInfo — United States Statutes at Large','https://www.govinfo.gov/app/collection/statute'], // DRAFT WORDING — awaiting Jason's audio review
     [FEDERAL,'The annotated Constitution','Congress.gov publishes the Constitution with notes on how courts have read each part.','Congress.gov — Constitution Annotated','https://constitution.congress.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     [FEDERAL,'Federal agency rules','Federal agencies publish proposed and final rules in the Federal Register.','Federal Register','https://www.federalregister.gov/'], // DRAFT WORDING — awaiting Jason's audio review
-    [STATE,'State constitutions and statutes — all state laws','Every state has its own constitution and publishes all of its statutes on its legislature’s official website. The advocate worksheet’s state drop-down links each one.','USA.gov — state governments directory','https://www.usa.gov/state-governments'], // DRAFT WORDING — awaiting Jason's audio review
-    [STATE,'State public-records and open-meetings laws','Every state has its own public-records law and its own open-meetings law; the official text lives on the state legislature’s website. What they cover varies by state.','USA.gov — state governments directory','https://www.usa.gov/state-governments'], // DRAFT WORDING — awaiting Jason's audio review
-    [COUNTY,'County and city codes — local laws','Sign rules, noise rules and permits for gatherings are typically set locally. Which rules exist and what they say varies by place; the official text lives in the county or city code on its own website.','USA.gov — state governments directory (drill down to your state, then your county)','https://www.usa.gov/state-governments'], // DRAFT WORDING — awaiting Jason's audio review
-    [COUNTY,'The county or city clerk','The clerk’s office is usually where local permits and records requests start. Find the clerk’s official page through your county or city’s official website.','USA.gov — state governments directory','https://www.usa.gov/state-governments'] // DRAFT WORDING — awaiting Jason's audio review
+    [FEDERAL,'Code of Federal Regulations','The annual Code of Federal Regulations organizes ongoing federal agency rules by subject. Check the Federal Register for later changes.','GovInfo — Code of Federal Regulations','https://www.govinfo.gov/app/collection/cfr'], // DRAFT WORDING — awaiting Jason's audio review
+    [STATE,'State constitutions and statutes','Use your state’s official legislature or statutes website to find its constitution and enacted laws. State agency regulations may be published separately. The advocate worksheet links official state resources.','USA.gov — state governments directory','https://www.usa.gov/state-governments'], // DRAFT WORDING — awaiting Jason's audio review
+    [STATE,'State public-records and open-meetings laws','Look up your state’s public-records and open-meetings laws using the official state law websites. Coverage and procedures vary by state.','USA.gov — state governments directory','https://www.usa.gov/state-governments'], // DRAFT WORDING — awaiting Jason's audio review
+    [COUNTY,'County and city codes — local laws','Sign rules, noise rules and permits for gatherings are typically set locally. Which rules exist and what they say varies by place; the official text lives in the county or city code on its own website.','USA.gov — local governments directory','https://www.usa.gov/local-governments'], // DRAFT WORDING — awaiting Jason's audio review
+    [COUNTY,'The county or city clerk','The clerk’s office is usually where local permits and records requests start. Find the clerk’s official page through your county or city’s official website.','USA.gov — local governments directory','https://www.usa.gov/local-governments'] // DRAFT WORDING — awaiting Jason's audio review
   ];
   // DRAFT WORDING — awaiting Jason's audio review (law library eyebrow)
   const LAWS_EYEBROW='THE LAW LIBRARY · FEDERAL · STATE · COUNTY';
@@ -289,17 +290,17 @@ window.MischiefLegality=(()=>{
   // state legislature sites as known at drafting time; every one is DRAFT held for Jason's
   // review and must be checked before any release. Links open official pages only.
   const STATES=[
-    ['al','Alabama','https://www.legislature.state.al.us/'], // DRAFT WORDING — awaiting Jason's audio review
-    ['ak','Alaska','https://www.akleg.gov/'], // DRAFT WORDING — awaiting Jason's audio review
+    ['al','Alabama','https://alaleg.gov/legislation-and-laws/laws'], // DRAFT WORDING — awaiting Jason's audio review
+    ['ak','Alaska','https://w3.akleg.gov/index.php'], // DRAFT WORDING — awaiting Jason's audio review
     ['az','Arizona','https://www.azleg.gov/'], // DRAFT WORDING — awaiting Jason's audio review
-    ['ar','Arkansas','https://www.arkleg.state.ar.us/'], // DRAFT WORDING — awaiting Jason's audio review
+    ['ar','Arkansas','https://arkleg.state.ar.us/'], // DRAFT WORDING — awaiting Jason's audio review
     ['ca','California','https://leginfo.legislature.ca.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['co','Colorado','https://leg.colorado.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['ct','Connecticut','https://www.cga.ct.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['de','Delaware','https://legis.delaware.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['fl','Florida','https://www.leg.state.fl.us/'], // DRAFT WORDING — awaiting Jason's audio review
     ['ga','Georgia','https://www.legis.ga.gov/'], // DRAFT WORDING — awaiting Jason's audio review
-    ['hi','Hawaii','https://www.capitol.hawaii.gov/'], // DRAFT WORDING — awaiting Jason's audio review
+    ['hi','Hawaii','https://portal.ehawaii.gov/government/hawaii-legislature/'], // DRAFT WORDING — awaiting Jason's audio review
     ['id','Idaho','https://legislature.idaho.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['il','Illinois','https://www.ilga.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['in','Indiana','https://iga.in.gov/'], // DRAFT WORDING — awaiting Jason's audio review
@@ -309,11 +310,11 @@ window.MischiefLegality=(()=>{
     ['la','Louisiana','https://www.legis.la.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['me','Maine','https://legislature.maine.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['md','Maryland','https://mgaleg.maryland.gov/'], // DRAFT WORDING — awaiting Jason's audio review
-    ['ma','Massachusetts','https://malegislature.gov/'], // DRAFT WORDING — awaiting Jason's audio review
+    ['ma','Massachusetts','https://malegislature.gov/Bills'], // DRAFT WORDING — awaiting Jason's audio review
     ['mi','Michigan','https://www.legislature.mi.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['mn','Minnesota','https://www.revisor.mn.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['ms','Mississippi','https://www.legislature.ms.gov/'], // DRAFT WORDING — awaiting Jason's audio review
-    ['mo','Missouri','https://www.moga.mo.gov/'], // DRAFT WORDING — awaiting Jason's audio review
+    ['mo','Missouri','https://revisor.mo.gov/main/Home.aspx'], // DRAFT WORDING — awaiting Jason's audio review
     ['mt','Montana','https://leg.mt.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['ne','Nebraska','https://nebraskalegislature.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['nv','Nevada','https://www.leg.state.nv.us/'], // DRAFT WORDING — awaiting Jason's audio review
@@ -351,14 +352,14 @@ window.MischiefLegality=(()=>{
     ['1 · Find the applicable law','Start federal: the Constitution and the U.S. Code (see the Law Library). Then your state: pick it in the drop-down below to reach its legislature’s official law pages. Then your county or city: its code and clerk’s office, found through your state’s official portal. The levels can overlap, so check all three.'], // DRAFT WORDING — awaiting Jason's audio review
     ['2 · Organizing','Hold a meeting, make a flyer that says honestly who made it, gather co-signers with a clear ask, and speak at public comment. These are the same steps this game’s workshops practice; in real life they are ordinary civic activities, and the rules for where and how depend on your state and county.'], // DRAFT WORDING — awaiting Jason's audio review
     ['3 · Getting a permit','Permit rules for signs, sound and gatherings are typically set by your county or city. Before you print or gather in real life, check the clerk’s official page. This game’s workshops are fiction and need no real permit.'], // DRAFT WORDING — awaiting Jason's audio review
-    ['4 · When the clerk is against you','Stay calm and keep everything in writing. Escalation, in order: ask again with a neighbor present; go to the mayor; go to the governor; and if you believe you were treated differently because of who you are, that is a civil-rights matter — the official pages are the U.S. Department of Justice Civil Rights Division and the FBI’s tips portal (links below). This game never contacts any of these offices; the links open official pages only.'] // DRAFT WORDING — awaiting Jason's audio review
+    ['4 · When the clerk is against you','Stay calm and keep everything in writing. Escalation, in order: ask again with a neighbor present; go to the mayor; go to the governor. If you believe you experienced discrimination, the U.S. Department of Justice Civil Rights Division has information on reporting possible violations. The FBI investigates possible federal criminal civil-rights violations, including certain hate crimes and law-enforcement misconduct. The official pages below explain where to report. This game never contacts any of these offices; the links open official pages only.'] // DRAFT WORDING — awaiting Jason's audio review
   ];
   // DRAFT WORDING — awaiting Jason's audio review (worksheet drop-down label)
   const WORKSHEET_PICK_LABEL='Choose your state';
   // DRAFT WORDING — awaiting Jason's audio review (worksheet note shown until a state is picked)
   const WORKSHEET_PICK='Pick a state above to see its official legislature link. You can also start from the official directory of state governments:';
   // DRAFT WORDING — awaiting Jason's audio review (worksheet per-state note)
-  const WORKSHEET_STATE_NOTE='This link opens your state legislature’s official website, where its constitution, statutes and rules are published. Rules vary by state; this is not legal advice.';
+  const WORKSHEET_STATE_NOTE='This link opens an official state legislature or statute resource. Follow the state’s links to its constitution, statutes and agency regulations. Rules vary by state; this is not legal advice.';
   // DRAFT WORDING — awaiting Jason's audio review (worksheet footer)
   const WORKSHEET_FOOTER='This is a fictional educational worksheet inside Mischiefville, not a real legal process. This is not legal advice. In real life, laws vary by place and circumstances; learn local rules from official sources and seek qualified legal help when needed.';
   // DRAFT WORDING — awaiting Jason's audio review (escalation links heading)
@@ -366,6 +367,8 @@ window.MischiefLegality=(()=>{
   // DRAFT WORDING — awaiting Jason's audio review (escalation links: name, URL)
   const ESCALATION_LINKS=[
     ['U.S. Department of Justice — Civil Rights Division','https://www.justice.gov/crt'], // DRAFT WORDING — awaiting Jason's audio review
+    ['Department of Justice — civil-rights reporting information','https://civilrights.justice.gov/'], // DRAFT WORDING — awaiting Jason's audio review
+    ['FBI — civil rights information','https://www.fbi.gov/investigate/civil-rights'], // DRAFT WORDING — awaiting Jason's audio review
     ['FBI — tips portal','https://tips.fbi.gov/'], // DRAFT WORDING — awaiting Jason's audio review
     ['USA.gov — state governments directory (find your governor and your legislature)','https://www.usa.gov/state-governments'] // DRAFT WORDING — awaiting Jason's audio review
   ];
