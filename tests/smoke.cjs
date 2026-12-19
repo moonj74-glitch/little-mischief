@@ -1,5 +1,6 @@
 // Real-browser smoke test for the independent Little Mischief Phase 1 foundation.
 // Start a static server in dist first. PORT defaults to 8715.
+//   CHROMIUM_PATH  optional browser binary; otherwise Playwright's own Chromium is used
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -9,7 +10,7 @@ const out=path.join(root,'test-artifacts');
 fs.mkdirSync(out,{recursive:true});
 const base=`http://127.0.0.1:${process.env.PORT||8715}/`;
 (async()=>{
-  const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
   const page=await browser.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
