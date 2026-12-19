@@ -129,7 +129,7 @@ function bootGame(saveObj,withLegality){
     'open/button/BEATS/ledger/state/save/advance/rally/close/training must all be unreachable from a later script');
   const reach=vm.runInContext('[typeof window.MischiefSave,typeof window.MischiefTune,typeof window.MischiefWorld].join("|")',g.ctx);
   assert.equal(reach,'object|object|function','only the window.Mischief* modules are reachable (MischiefWorld is a class)');
-  pass('globals probe: game.js is an IIFE (game.js:119-983) — open, button, BEATS, ledger, state, save, advance, rally, close, training are ALL unreachable from a later classic script; only window.MischiefSave/Tune/World are reachable');
+  pass('globals probe: game.js is an IIFE (game.js:119-985) — open, button, BEATS, ledger, state, save, advance, rally, close, training are ALL unreachable from a later classic script; only window.MischiefSave/Tune/World are reachable');
 }
 
 // ---------------------------------------------------------------- 2. pure module: table, canonicalize, classify

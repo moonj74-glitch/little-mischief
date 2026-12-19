@@ -1,6 +1,6 @@
 /* LITTLE MISCHIEF — section J: legality scoring system (STRUCTURE ONLY).
- * A pure, DOM-free module in the style of window.MischiefSave (game.js:5-61) and
- * window.MischiefTune (game.js:63+). It classifies the game's EXISTING actions as
+ * A pure, DOM-free module in the style of window.MischiefSave (game.js:5-62) and
+ * window.MischiefTune (game.js:64-115). It classifies the game's EXISTING actions as
  * lawful / risky / unlawful-in-fiction, scores a session, and builds a "Town Hearing"
  * consequence-review panel — a FICTIONAL town scene called by the mayor's office, never a
  * real-world legal claim, never a reward or trophy. Classifications rest only on what the
@@ -44,7 +44,7 @@ window.MischiefLegality=(()=>{
     ['train:2:0',RISKY,'The scene shows two neighbors freezing, scared, with nobody knowing where to go.'], // DRAFT WORDING — awaiting Jason's audio review
     ['train:2:1',RISKY,'The scene shows you losing track of your crew; Pip’s grown-up cannot find Pip. People first, the game says.'], // DRAFT WORDING — awaiting Jason's audio review
     ['train:2:2',LAWFUL,'You used the planned route to leave, helped anyone who needed it, and regrouped somewhere safe.'], // DRAFT WORDING — awaiting Jason's audio review
-    // Last Bus finale (game.js:505-506, 950): care and regroup are the game's own safe exits.
+    // Last Bus finale (game.js:505-506, 951): care and regroup are the game's own safe exits.
     ['finale:care',LAWFUL,'You moved away from the danger, helped neighbors exit, and kept organizing through safer channels — the finale’s own safe-exit framing.'], // DRAFT WORDING — awaiting Jason's audio review
     ['finale:regroup',LAWFUL,'You paused the action, regrouped somewhere safe, and planned the next lawful meeting, in the game’s own words.'], // DRAFT WORDING — awaiting Jason's audio review
     ['finale:reckless',RISKY,'The game’s own warning: staying near thrown objects risks injury and unwanted involvement. There is no bonus for danger, and the scene retries instead of continuing.'], // DRAFT WORDING — awaiting Jason's audio review
@@ -68,7 +68,7 @@ window.MischiefLegality=(()=>{
   for(const [id,tier,note] of TABLE)BY_ID[id]={id,tier,note};
   // Maps a raw data-act value from game.js to a canonical table id. Ids already in the table
   // pass through unchanged. round is the rehearsal round (0-2) for 'train:<option>' acts,
-  // whose raw value omits the round (game.js:397 builds 'train:'+optionIndex only).
+  // whose raw value omits the round (game.js:398 builds 'train:'+optionIndex only).
   const FAMILY=[['ride:','workshop:ride'],['chart:','workshop:chart'],['fact:','workshop:fact'],['verdict:','workshop:verdict'],
     ['record:','workshop:record'],['cabinet:','workshop:cabinet'],['ask:','workshop:ask'],['helper:','workshop:helper'],
     ['flyer:','workshop:flyer'],['story:','workshop:story'],['point:','workshop:point'],['reply:','workshop:reply'],
@@ -129,7 +129,7 @@ window.MischiefLegality=(()=>{
   const session=()=>log.slice();
   const resetSession=()=>{log.length=0};
   // --- The Town Hearing scene -------------------------------------------------------
-  // game.js's open/button/BEATS/state live inside its IIFE (game.js:119-983), so a later
+  // game.js's open/button/BEATS/state live inside its IIFE (game.js:119-985), so a later
   // classic script cannot call them. hearingPanel() therefore RETURNS the exact argument
   // tuple {eyebrow,title,html,sceneId} that the parent's one-line registration edit passes
   // to open(). The button markup below is byte-identical in shape to game.js:200.

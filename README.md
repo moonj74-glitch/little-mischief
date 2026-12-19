@@ -51,7 +51,7 @@ The Node checks need only Node. The browser checks use Playwright with Chromium;
 
 | Command | What it covers |
 |---|---|
-| `node --check dist/world.js` and `node --check dist/game.js` | Syntax. |
+| `node --check dist/world.js`, `node --check dist/game.js` and `node --check dist/legality.js` | Syntax. |
 | `node tests/logic.cjs` | The original six mission checks (fixtures). |
 | `node tests/regression.cjs` | The mural crash and notice-board slogan (fixtures). |
 | `node tests/backup.cjs` | Backup validation, restore, storage failures, second-tab conflict (fixtures). |
@@ -59,6 +59,7 @@ The Node checks need only Node. The browser checks use Playwright with Chromium;
 | `node tests/wayfinding.cjs` | The pointer, town objects, prompts, sound button (fixtures). |
 | `node tests/chant.cjs` | The tap-along chant and the tune, with a simulated clock and audio (fixtures). |
 | `node tests/town.cjs` | Neighbors by chapter, posters, banner, billboard, mural cards, chapter lines (fixtures). |
+| `node tests/legality.cjs` | Section J legality scoring: classification table, session score, warning threshold, Town Hearing scene, session-only guarantee (fixtures). All wording DRAFT, held for Jason's audio review. |
 | `SLOGAN=0\|1\|2 node tests/journey.cjs` | The whole story with real controls, then reload and restart. |
 | `node tests/backup-journey.cjs` | A real downloaded backup restored through the file picker in a fresh profile. |
 | `node tests/ink-journey.cjs` | Each ink, chosen in the poster panel, on the board. |
