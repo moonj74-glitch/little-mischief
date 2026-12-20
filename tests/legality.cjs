@@ -385,6 +385,9 @@ function bootGame(saveObj,withLegality){
     assert.ok(p.html.includes(r[4]),'panel must link the official source '+r[4]);
   }
   assert.ok(p.html.includes('uscode.house.gov'));
+  assert.ok(p.html.includes('govinfo.gov/app/collection/statute'),'enacted laws are separately available');
+  assert.ok(p.html.includes('govinfo.gov/app/collection/cfr'),'annual regulations are linked separately');
+  assert.ok(p.html.includes('usa.gov/local-governments'),'county and city directory is direct');
   assert.ok(p.html.includes('archives.gov'));
   assert.ok(p.html.includes('never contacts any office'));
   assert.ok(p.html.includes('not legal advice'));
@@ -411,6 +414,11 @@ function bootGame(saveObj,withLegality){
   assert.ok(p.html.includes('not legal advice'));
   // per-state official links and the fallback
   assert.ok(L.advocateLinksHtml('ca').includes('leginfo.legislature.ca.gov'));
+  assert.ok(L.advocateLinksHtml('al').includes('alaleg.gov/legislation-and-laws/laws'));
+  assert.ok(L.advocateLinksHtml('ar').includes('arkleg.state.ar.us'));
+  assert.ok(L.advocateLinksHtml('mo').includes('revisor.mo.gov/main/Home.aspx'));
+  assert.ok(p.html.includes('civilrights.justice.gov'));
+  assert.ok(p.html.includes('fbi.gov/investigate/civil-rights'));
   assert.ok(L.advocateLinksHtml('tx').includes('capitol.texas.gov'));
   assert.ok(L.advocateLinksHtml('xx').includes('usa.gov/state-governments'),'unknown code falls back to the official directory');
   assert.ok(L.advocatePanel('wy').html.includes('value="wy" selected'),'a given state is pre-selected');
