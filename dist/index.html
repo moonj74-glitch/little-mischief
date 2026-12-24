@@ -25,7 +25,7 @@
     <div class="quest-wrap" id="questWrap"><div class="quest-label">YOUR NEXT LITTLE PROBLEM</div><div id="questText">Talk to Jax outside the bus stop.</div><div id="questHint">Follow the bouncing yellow marker.</div></div>
     <div id="toast" aria-live="polite"></div>
     <div id="hintLive" class="visually-hidden" aria-live="polite"></div>
-    <div id="interact" class="hidden"><span class="interact-key" id="interactKey">E</span><div><strong id="interactLabel">Talk to Jax</strong><small id="interactSub">Press E or tap to interact</small></div></div>
+    <div id="interact" class="hidden" role="button" tabindex="0"><span class="interact-key" id="interactKey">E</span><div><strong id="interactLabel">Talk to Jax</strong><small id="interactSub">Press E or tap to interact</small></div></div>
     <div id="goalPointer" class="goal-pointer hidden" aria-hidden="true"><svg id="goalArrow" viewBox="0 0 24 24"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="goalPointerLabel"></span></div>
     <div class="world-caption" id="worldCaption">Mischiefville · Civic Square</div>
 
@@ -35,7 +35,7 @@
     </div>
 
     <section class="modal visible" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
-      <div class="intro-art"><div class="intro-shade"></div><span class="intro-kicker">WELCOME TO MISCHIEFVILLE</span><h1 id="introTitle">A little trouble.<br><em>A lot of good.</em></h1><p>When the mayor cancels the last bus, your crew learns how much trouble a little music can make.</p><button class="primary" id="startButton">LET'S MAKE TROUBLE <span>→</span></button><span class="intro-footnote">A nonviolent, comedy-first playable prototype · about 10 minutes</span></div>
+      <div class="intro-art"><div class="intro-shade"></div><span class="intro-kicker">WELCOME TO MISCHIEFVILLE</span><h1 id="introTitle">A little trouble.<br><em>A lot of good.</em></h1><p>When the mayor cancels the last bus, your crew learns how much trouble a little music can make.</p><button class="primary" id="startButton">LET'S MAKE TROUBLE <span>→</span></button><span class="intro-footnote">A nonviolent, comedy-first playable prototype · about 10 minutes</span><span class="intro-build" id="buildLabel"></span></div>
     </section>
 
     <section class="modal hidden" id="panelModal" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
@@ -47,10 +47,11 @@
       </div>
     </section>
 
-    <footer class="desktop-controls">WASD / arrows: walk <span>·</span> click: walk there <span>·</span> drag: look around <span>·</span> scroll: zoom <span>·</span> E: interact <span>·</span> Q/R: rotate</footer>
+    <footer class="desktop-controls">WASD / arrows: walk <span>·</span> click: walk there <span>·</span> drag: look around <span>·</span> scroll: zoom <span>·</span> E: interact <span>·</span> Q/R: rotate <span>·</span> +/−: zoom</footer>
     <a id="backupLink" hidden></a>
     <input type="file" id="backupFile" class="visually-hidden" accept="application/json,.json" tabindex="-1" aria-hidden="true">
   </main>
+  <script src="./content.js"></script>
   <script src="./world.js"></script>
   <script src="./game.js"></script>
   <script src="./legality.js"></script>
