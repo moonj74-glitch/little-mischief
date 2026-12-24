@@ -1,0 +1,20 @@
+{
+  "game": "little-mischief",
+  "kind": "story-backup",
+  "format": 1,
+  "exportedAt": "2026-12-24T10:32:54.034Z",
+  "story": {
+    "step": 3,
+    "poster": false,
+    "rally": false,
+    "chant": "",
+    "slogan": "",
+    "palette": "sunshine",
+    "training": 3,
+    "history": 1,
+    "crowd": "",
+    "x": 14.642076585152472,
+    "z": -7.09164864609031,
+    "started": true
+  }
+}

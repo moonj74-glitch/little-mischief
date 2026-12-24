@@ -8,6 +8,8 @@ This README describes the current private candidate on branch `repair/lmi-cloudv
 
 Open `dist/index.html` in a desktop browser. If local-file restrictions interfere with saving progress, serve `dist/` from any static HTTP server, for example `python3 -m http.server 8080 -d dist` from this directory, then open the printed address. No dependencies, login, analytics, or network requests are required by the game itself.
 
+After one visit to the website the game opens without a connection, on a very slow one (after 3 seconds) and while the website is busy (`dist/sw.js`; publish it beside `index.html`, without it the game runs as before). The website is always asked first, so a new version shows at the first visit; a half-published one never replaces the whole copy kept before. The story and its backups are not touched. On this computer's own address it starts only with `?offline-test`. Test: `node tests/offline-journey.cjs` (11 checks; December 24, 2026, Claude, claude-opus-5-6). Not checked: Safari, a real phone, the real website.
+
 Progress is stored locally in the browser, under the `localStorage` key `little-mischief-foundation-v11`, with the same twelve fields as FOUNDATIONv11. The Town Ledger can download a backup file and restore one, which is how a story moves between browsers or devices. A browser treats the opened file and a served address as different places, so each has its own saved story.
 
 Sound is off until the player turns it on, from the note button at the top right or from Jo's chant. All music is generated in code; there are no audio files.

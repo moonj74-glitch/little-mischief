@@ -988,3 +988,6 @@ window.MischiefTune=(()=>{
   window.addEventListener('storage',e=>{if(e.key!==null&&e.key!==SAVE)return;const now=readRaw();if(saveHold||!now.ok||now.raw===lastRaw)return;holdSaves('conflict')});
   setInterval(()=>{if(hasStarted&&!world.paused)save()},8000);
 })();
+/* Offline play: after one visit the game opens without a connection (sw.js; the story and its backups are not touched). Only on a
+   website; on this computer's own address only when a test asks, so files being worked on never come from a kept copy. */
+try{if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&(location.protocol==='https:'||(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]offline-test/.test(location.search))))navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(e){/* offline play is an extra */}
